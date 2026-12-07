@@ -1,0 +1,49 @@
+@model GrowSaleProducts.Models.Faq
+@{
+    ViewData["Title"] = "Add FAQ Item";
+}
+
+<div class="row justify-content-center">
+    <div class="col-xl-8">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <a asp-action="Index" class="text-decoration-none small text-muted">
+                    <i class="bi bi-arrow-left me-1"></i> Back to FAQs
+                </a>
+                <h2 class="h3 fw-bold mt-1 mb-0">Create FAQ Item</h2>
+            </div>
+        </div>
+
+        <form asp-action="Create" method="post" class="admin-form-card">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <div class="row g-3">
+                <div class="col-md-9">
+                    <label asp-for="Question" class="form-label">Question <span class="text-danger">*</span></label>
+                    <input asp-for="Question" class="form-control" placeholder="e.g. What is the turnaround time for bulk garment printing?" required />
+                    <span asp-validation-for="Question" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="DisplayOrder" class="form-label">Display Order</label>
+                    <input asp-for="DisplayOrder" class="form-control" type="number" min="1" required />
+                    <span asp-validation-for="DisplayOrder" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="Answer" class="form-label">Answer <span class="text-danger">*</span></label>
+                    <textarea asp-for="Answer" class="form-control" rows="5" placeholder="Provide a helpful, precise answer for customers..." required></textarea>
+                    <span asp-validation-for="Answer" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                <button type="submit" class="btn btn-admin-primary px-4">
+                    <i class="bi bi-check2-circle me-1"></i> Save FAQ
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

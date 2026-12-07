@@ -1,0 +1,83 @@
+@page
+@model GrowSaleProducts.Areas.Identity.Pages.Account.LoginModel
+
+@{
+    ViewData["Title"] = "Log In";
+    var sendingQuery = Model.ReturnUrl?.StartsWith("/Enquiry", StringComparison.OrdinalIgnoreCase) == true;
+    var businessPhone = Configuration["Business:DisplayPhone"] ?? Configuration["Business:Phone"] ?? "9724171394";
+    var businessEmail = Configuration["Business:Email"] ?? "growsale2000@gmail.com";
+}
+
+<div class="container py-5 my-3">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-5">
+            <div class="card border-0 shadow-sm p-4 p-md-5 bg-white rounded-3">
+                <div class="text-center mb-4">
+                    <span class="brand-mark mx-auto mb-3" style="width: 48px; height: 48px; font-size: 1.1rem; border-radius: 10px;">GS</span>
+                    <h1 class="h3 fw-bold mb-1">Grow Sale Products</h1>
+                    <p class="text-muted small mb-0">@(sendingQuery ? "Please log in or create a free account to send your request." : "Log in to see your quotes and orders.")</p>
+                </div>
+
+                <form id="account" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small mb-3" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Input.Email" class="form-label small fw-semibold text-secondary">Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-envelope"></i></span>
+                            <input asp-for="Input.Email" class="form-control border-start-0 ps-0" autocomplete="username" placeholder="you@example.com" required />
+                        </div>
+                        <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label asp-for="Input.Password" class="form-label small fw-semibold text-secondary mb-0">Password</label>
+                            <a asp-page="./ForgotPassword" class="text-decoration-none small text-brand fw-semibold">Forgot password?</a>
+                        </div>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-lock"></i></span>
+                            <input asp-for="Input.Password" class="form-control border-start-0 ps-0" autocomplete="current-password" minlength="6" maxlength="100" required />
+                        </div>
+                        <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="showPassword" data-show-password />
+                        <label class="form-check-label small text-muted" for="showPassword">Show password</label>
+                    </div>
+                    <div class="form-check mb-4">
+                        <input class="form-check-input" asp-for="Input.RememberMe" id="rememberMeCheck" />
+                        <label class="form-check-label small text-muted" for="rememberMeCheck">
+                            Remember me on this device
+                        </label>
+                    </div>
+
+                    <div class="d-grid mb-3">
+                        <button id="login-submit" type="submit" class="btn btn-brand py-2 fw-semibold">
+                            <i class="bi bi-box-arrow-in-right me-2"></i> Log In
+                        </button>
+                    </div>
+                </form>
+
+                <p class="text-center small text-muted mb-0">New customer? <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl" class="text-brand fw-semibold text-decoration-none">Create an account</a></p>
+
+                <div class="text-center pt-3 mt-3 border-top">
+                    <small class="text-muted d-block" style="font-size: 0.78rem;">
+                        Commercial Screen Printing &bull; Ahmedabad
+                    </small>
+                    <small class="text-secondary d-block mt-1" style="font-size: 0.72rem;">
+                        Helpline: @businessPhone &bull; @businessEmail
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

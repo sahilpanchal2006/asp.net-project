@@ -1,0 +1,204 @@
+@model Order
+@{
+    ViewData["Title"] = $"Order {Model.OrderNumber}";
+    var allowedStages = (string[])ViewBag.AllowedStages;
+    var canManage = User.IsInRole(AppRoles.Admin);
+    var canProof = User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.Designer);
+    var canUseMaterials = User.IsInRole(AppRoles.Admin) || User.IsInRole(AppRoles.ProductionStaff);
+    var designStage = Model.Stage == OrderStages.Confirmed || Model.Stage == OrderStages.InDesign;
+    var designers = ViewBag.Designers as IList<IdentityUser> ?? [];
+    var productionStaff = ViewBag.ProductionStaff as IList<IdentityUser> ?? [];
+    var materials = ViewBag.Materials as List<Material> ?? [];
+}
+
+<a asp-action="Index" class="small text-muted text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Back to @(canManage ? "orders" : "my jobs")</a>
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mt-2 mb-4">
+    <div>
+        <h2 class="h3 fw-bold mb-1">
+            @Model.OrderNumber
+            @if (Model.Priority == "Urgent") { <span class="badge bg-danger align-middle fs-6">Urgent</span> }
+        </h2>
+        <p class="text-muted mb-0">@Model.Title @(Model.DueDate.HasValue ? $"• Due {Model.DueDate:dd MMM yyyy}" : "")</p>
+    </div>
+    @if (canManage)
+    {
+        <div class="d-flex flex-wrap gap-2">
+            @if (Model.Invoice is null)
+            {
+                <form asp-controller="Invoices" asp-action="Create" method="post">
+                    <input type="hidden" name="orderId" value="@Model.Id" />
+                    <button type="submit" class="btn btn-admin-primary"><i class="bi bi-receipt me-1"></i> Create invoice</button>
+                </form>
+            }
+            else
+            {
+                <a asp-controller="Invoices" asp-action="Details" asp-route-id="@Model.Invoice.Id" class="btn btn-admin-outline"><i class="bi bi-receipt me-1"></i> @Model.Invoice.InvoiceNumber (@Model.Invoice.PaymentStatus)</a>
+            }
+        </div>
+    }
+</div>
+
+<partial name="_OrderProgress" model="Model" />
+
+<div class="row g-4 mt-1">
+    <div class="col-lg-8">
+        <section class="card border-0 shadow-sm rounded-3 p-4 mb-4">
+            <h3 class="h5 fw-bold mb-3">Design proofs</h3>
+            @foreach (var proof in Model.Proofs.OrderByDescending(x => x.Version))
+            {
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom pb-3 mb-3">
+                    <div>
+                        <strong>Version @proof.Version</strong>
+                        <span class="badge @StatusBadge.For(proof.Status) ms-1">@proof.Status</span>
+                        <span class="text-muted small d-block">@proof.UploadedBy &bull; @proof.UploadedAt.ToString("dd MMM yyyy, HH:mm")</span>
+                        @if (!string.IsNullOrWhiteSpace(proof.DesignerNote)) { <p class="small mb-1 mt-1">@proof.DesignerNote</p> }
+                        @if (!string.IsNullOrWhiteSpace(proof.CustomerFeedback)) { <p class="small mb-0 mt-1"><strong>Customer:</strong> @proof.CustomerFeedback</p> }
+                    </div>
+                    <a class="btn btn-sm btn-admin-outline" asp-action="ViewProof" asp-route-id="@proof.Id" target="_blank" rel="noopener"><i class="bi bi-eye me-1"></i> View</a>
+                </div>
+            }
+            @if (Model.Proofs.Count == 0)
+            {
+                <p class="text-muted">No proof has been uploaded yet.</p>
+            }
+            @if (canProof && designStage)
+            {
+                <form asp-action="UploadProof" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" class="row g-2 align-items-end">
+                    <div class="col-md-5"><label class="form-label small fw-semibold" for="proofFile">Proof file (JPG, PNG, WEBP or PDF, up to 10 MB)</label><input id="proofFile" type="file" name="file" class="form-control" accept=".jpg,.jpeg,.png,.webp,.pdf" required /></div>
+                    <div class="col-md-5"><label class="form-label small fw-semibold" for="proofNote">Note for the customer</label><input id="proofNote" name="note" class="form-control" maxlength="500" /></div>
+                    <div class="col-md-2"><button type="submit" class="btn btn-admin-primary w-100">Upload</button></div>
+                </form>
+            }
+        </section>
+
+        <section class="card border-0 shadow-sm rounded-3 p-4 mb-4">
+            <h3 class="h5 fw-bold mb-3">Conversation with the customer</h3>
+            <div class="message-thread d-flex flex-column gap-2 mb-3">
+                @foreach (var message in Model.Messages.OrderBy(x => x.SentAt))
+                {
+                    <div class="message-bubble @(message.FromStaff ? "mine" : "")">@message.Body<small class="text-muted d-block mt-1">@message.SenderName &bull; @message.SentAt.ToString("dd MMM, HH:mm")</small></div>
+                }
+                @if (Model.Messages.Count == 0) { <p class="text-muted mb-0">No messages yet.</p> }
+            </div>
+            <form asp-action="SendMessage" asp-route-id="@Model.Id" method="post" class="input-group">
+                <input name="body" class="form-control" maxlength="1000" placeholder="Write a message" aria-label="Message" required />
+                <button type="submit" class="btn btn-admin-primary">Send</button>
+            </form>
+            @if (Model.CustomerUserId is null) { <p class="small text-muted mt-2 mb-0">This client has no website login, so they will not see messages here.</p> }
+        </section>
+
+        <section class="card border-0 shadow-sm rounded-3 p-4">
+            <h3 class="h5 fw-bold mb-3">Materials used</h3>
+            @if (Model.MaterialsUsed.Count > 0)
+            {
+                <div class="table-responsive mb-3">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead><tr><th>Material</th><th class="text-end">Quantity</th><th>By</th><th>Date</th></tr></thead>
+                        <tbody>
+                            @foreach (var used in Model.MaterialsUsed.OrderByDescending(x => x.CreatedAt))
+                            {
+                                <tr><td>@used.Material?.Name</td><td class="text-end">@used.Quantity.ToString("0.##") @used.Material?.Unit</td><td class="small text-muted">@used.RecordedBy</td><td class="small text-nowrap">@used.CreatedAt.ToString("dd MMM yyyy")</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p class="text-muted">No materials recorded yet.</p>
+            }
+            @if (canUseMaterials)
+            {
+                <form asp-action="UseMaterial" asp-route-id="@Model.Id" method="post" class="row g-2 align-items-end">
+                    <div class="col-md-5">
+                        <label class="form-label small fw-semibold" for="materialId">Material</label>
+                        <select id="materialId" name="materialId" class="form-select" required>
+                            <option value="">Choose</option>
+                            @foreach (var material in materials)
+                            {
+                                <option value="@material.Id">@material.Name (@material.QuantityInStock.ToString("0.##") @material.Unit left)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2"><label class="form-label small fw-semibold" for="quantity">Quantity</label><input id="quantity" name="quantity" type="number" min="0.01" step="0.01" class="form-control" required /></div>
+                    <div class="col-md-3"><label class="form-label small fw-semibold" for="materialNote">Note</label><input id="materialNote" name="note" class="form-control" maxlength="200" /></div>
+                    <div class="col-md-2"><button type="submit" class="btn btn-admin-outline w-100">Record</button></div>
+                </form>
+            }
+        </section>
+    </div>
+
+    <div class="col-lg-4">
+        @if (allowedStages.Length > 0)
+        {
+            <section class="card border-0 shadow-sm rounded-3 p-4 mb-4">
+                <h3 class="h5 fw-bold mb-3">Move this job</h3>
+                <form asp-action="ChangeStage" asp-route-id="@Model.Id" method="post">
+                    <label class="form-label small fw-semibold" for="stage">Next stage</label>
+                    <select id="stage" name="stage" class="form-select mb-2">
+                        @foreach (var stage in allowedStages)
+                        {
+                            <option value="@stage">@stage</option>
+                        }
+                    </select>
+                    <label class="form-label small fw-semibold" for="stageNote">Note (optional)</label>
+                    <input id="stageNote" name="note" class="form-control mb-3" maxlength="500" />
+                    <button type="submit" class="btn btn-admin-primary w-100">Update stage</button>
+                </form>
+            </section>
+        }
+
+        @if (canManage)
+        {
+            <section class="card border-0 shadow-sm rounded-3 p-4 mb-4">
+                <h3 class="h5 fw-bold mb-3">Assignment</h3>
+                <form asp-action="Assign" asp-route-id="@Model.Id" method="post">
+                    <label class="form-label small fw-semibold" for="designerId">Designer</label>
+                    <select id="designerId" name="designerId" class="form-select mb-2">
+                        <option value="">Unassigned</option>
+                        @foreach (var designer in designers)
+                        {
+                            <option value="@designer.Id" selected="@(Model.DesignerId == designer.Id)">@designer.Email</option>
+                        }
+                    </select>
+                    <label class="form-label small fw-semibold" for="productionStaffId">Production staff</label>
+                    <select id="productionStaffId" name="productionStaffId" class="form-select mb-2">
+                        <option value="">Unassigned</option>
+                        @foreach (var member in productionStaff)
+                        {
+                            <option value="@member.Id" selected="@(Model.ProductionStaffId == member.Id)">@member.Email</option>
+                        }
+                    </select>
+                    <label class="form-label small fw-semibold" for="dueDate">Due date</label>
+                    <input id="dueDate" type="date" name="dueDate" value="@Model.DueDate?.ToString("yyyy-MM-dd")" class="form-control mb-2" />
+                    <label class="form-label small fw-semibold" for="priority">Priority</label>
+                    <select id="priority" name="priority" class="form-select mb-3">
+                        <option selected="@(Model.Priority == "Normal")">Normal</option>
+                        <option selected="@(Model.Priority == "Urgent")">Urgent</option>
+                    </select>
+                    <button type="submit" class="btn btn-admin-outline w-100">Save assignment</button>
+                </form>
+            </section>
+
+            <section class="card border-0 shadow-sm rounded-3 p-4 mb-4">
+                <h3 class="h5 fw-bold mb-3">Client and value</h3>
+                <strong>@Model.ClientName</strong>
+                <a class="d-block mt-1" href="tel:@Model.ClientPhone">@Model.ClientPhone</a>
+                @if (!string.IsNullOrWhiteSpace(Model.ClientEmail)) { <a class="d-block" href="mailto:@Model.ClientEmail">@Model.ClientEmail</a> }
+                <hr />
+                <div class="d-flex justify-content-between small"><span class="text-muted">Amount</span><span>₹@Model.Amount.ToString("N2")</span></div>
+                <div class="d-flex justify-content-between small"><span class="text-muted">GST @Model.GstPercent.ToString("0.##")%</span><span>₹@Model.GstAmount.ToString("N2")</span></div>
+                <div class="d-flex justify-content-between fw-bold mt-1"><span>Total</span><span>₹@Model.Total.ToString("N2")</span></div>
+                @if (Model.Quotation is not null)
+                {
+                    <a class="small d-block mt-2" asp-controller="Quotations" asp-action="Details" asp-route-id="@Model.QuotationId">From @Model.Quotation.QuoteNumber</a>
+                }
+            </section>
+        }
+
+        <section class="card border-0 shadow-sm rounded-3 p-4">
+            <h3 class="h5 fw-bold mb-3">History</h3>
+            <partial name="_OrderHistory" model="Model" />
+        </section>
+    </div>
+</div>

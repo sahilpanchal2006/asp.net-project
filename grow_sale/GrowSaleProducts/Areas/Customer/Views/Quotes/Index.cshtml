@@ -1,0 +1,36 @@
+@model List<Quotation>
+@{
+    ViewData["Title"] = "My Quotes";
+    ViewData["Heading"] = "My quotes";
+}
+<partial name="_PortalNav" />
+
+<div class="container py-4" style="max-width: 860px;">
+    <div class="card border-0 shadow-sm px-4 py-2">
+        @foreach (var quote in Model)
+        {
+            <a class="list-row" asp-action="Details" asp-route-id="@quote.Id">
+                <span><strong class="d-block">₹@quote.GrandTotal.ToString("N2")</strong><span class="small text-muted">@quote.QuoteNumber &bull; Valid until @quote.ValidUntil.ToString("dd MMM yyyy")</span></span>
+                @if (quote.IsExpired)
+                {
+                    <span class="badge bg-secondary">Expired</span>
+                }
+                else if (quote.Status == QuoteStatuses.Sent)
+                {
+                    <span class="badge bg-warning text-dark">Needs your answer</span>
+                }
+                else
+                {
+                    <span class="badge @StatusBadge.For(quote.Status)">@quote.Status</span>
+                }
+            </a>
+        }
+        @if (Model.Count == 0)
+        {
+            <div class="text-center py-5">
+                <p class="text-muted">You have no quotes yet.</p>
+                <a class="btn btn-brand" asp-area="" asp-controller="Enquiry" asp-action="Create">Get a free quote</a>
+            </div>
+        }
+    </div>
+</div>

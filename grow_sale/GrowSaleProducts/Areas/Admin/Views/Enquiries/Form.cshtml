@@ -1,0 +1,58 @@
+@model GrowSaleProducts.Models.Enquiry
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="ClientName" class="form-label">Client Name <span class="text-danger">*</span></label>
+        <input asp-for="ClientName" class="form-control" placeholder="Enter contact person name" required />
+        <span asp-validation-for="ClientName" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="CompanyName" class="form-label">Company / Brand Name</label>
+        <input asp-for="CompanyName" class="form-control" placeholder="Business name or store" />
+        <span asp-validation-for="CompanyName" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Phone" class="form-label">Phone Number <span class="text-danger">*</span></label>
+        <input asp-for="Phone" class="form-control" placeholder="e.g. 9724171394" required />
+        <span asp-validation-for="Phone" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Email" class="form-label">Email Address</label>
+        <input asp-for="Email" class="form-control" placeholder="client@example.com" type="email" />
+        <span asp-validation-for="Email" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="ServiceItemId" class="form-label">Service Category</label>
+        <select asp-for="ServiceItemId" class="form-select">
+            <option value="">Select a printing service</option>
+            <option value="0">Other / custom project</option>
+            @foreach (var service in (ViewBag.Services as List<GrowSaleProducts.Models.ServiceItem> ?? []))
+            {
+                <option value="@service.Id">@service.Title</option>
+            }
+        </select>
+        <span asp-validation-for="ServiceItemId" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Quantity" class="form-label">Order Quantity (Pieces / Units)</label>
+        <input asp-for="Quantity" class="form-control" placeholder="Minimum 100" type="number" min="100" max="1000000" step="1" />
+        <span asp-validation-for="Quantity" class="text-danger small"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="MaterialType" class="form-label">Material / Substrate Specification</label>
+        <input asp-for="MaterialType" class="form-control" placeholder="e.g. Bio-washed cotton, Non-woven fabric, Acrylic sheet, Vinyl" />
+        <span asp-validation-for="MaterialType" class="text-danger small"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="Message" class="form-label">Notes &amp; Project Requirements</label>
+        <textarea asp-for="Message" class="form-control" rows="4" placeholder="Client requirements, print colors, delivery timeframe, etc."></textarea>
+        <span asp-validation-for="Message" class="text-danger small"></span>
+    </div>
+</div>

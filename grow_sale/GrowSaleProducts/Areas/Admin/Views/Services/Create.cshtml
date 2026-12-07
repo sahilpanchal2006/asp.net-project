@@ -1,0 +1,98 @@
+@model GrowSaleProducts.Models.ServiceItem
+@{
+    ViewData["Title"] = "Add Printing Service";
+}
+
+<div class="row justify-content-center">
+    <div class="col-xl-9">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <a asp-action="Index" class="text-decoration-none small text-muted">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Services
+                </a>
+                <h2 class="h3 fw-bold mt-1 mb-0">Create Printing Service</h2>
+            </div>
+        </div>
+
+        <form asp-action="Create" method="post" enctype="multipart/form-data" class="admin-form-card">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <label asp-for="Title" class="form-label">Service Title <span class="text-danger">*</span></label>
+                    <input asp-for="Title" class="form-control" placeholder="e.g. Silk Screen T-Shirt Printing" required />
+                    <span asp-validation-for="Title" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="CategoryId" class="form-label">Printing Technology <span class="text-danger">*</span></label>
+                    <select asp-for="CategoryId" class="form-select" required>
+                        <option value="">Select a category</option>
+                        @foreach (var cat in (ViewBag.Categories as List<GrowSaleProducts.Models.ServiceCategory> ?? []))
+                        {
+                            <option value="@cat.Id">@cat.Name</option>
+                        }
+                    </select>
+                    <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                    @if ((ViewBag.Categories as List<GrowSaleProducts.Models.ServiceCategory> ?? []).Count == 0)
+                    {
+                        <span class="form-text text-danger">Create a service category before adding a service.</span>
+                    }
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="Slug" class="form-label">URL Slug (leave blank to auto-generate)</label>
+                    <input asp-for="Slug" class="form-control" placeholder="e.g. silk-screen-tshirt-printing" />
+                    <span asp-validation-for="Slug" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="PricingType" class="form-label">Pricing Label</label>
+                    <input asp-for="PricingType" class="form-control" placeholder="Request for Price" />
+                    <span asp-validation-for="PricingType" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="ShortDescription" class="form-label">Short Summary (for cards) <span class="text-danger">*</span></label>
+                    <input asp-for="ShortDescription" class="form-control" placeholder="Brief 1-2 sentence description" required />
+                    <span asp-validation-for="ShortDescription" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="FullDescription" class="form-label">Full Details &amp; Specifications</label>
+                    <textarea asp-for="FullDescription" class="form-control" rows="5" placeholder="Detailed printing techniques, suitable fabrics/materials, artwork guidelines..."></textarea>
+                    <span asp-validation-for="FullDescription" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="ImagePath" class="form-label">Image Path</label>
+                    <input asp-for="ImagePath" class="form-control" placeholder="/images/placeholder-print.svg" />
+                    <div class="form-text">Use an existing image path or upload a JPG, PNG, or WEBP image (up to 10 MB).</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="imageFile">Upload Service Image</label>
+                    <input id="imageFile" name="imageFile" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+                    <span class="text-danger small">@Html.ValidationMessage("imageFile")</span>
+                </div>
+
+                <div class="col-md-6 d-flex align-items-center">
+                    <div class="form-check mt-4">
+                        <input asp-for="IsFeatured" class="form-check-input" type="checkbox" id="isFeaturedCheck" />
+                        <label class="form-check-label fw-semibold" for="isFeaturedCheck">
+                            Feature this service on Homepage
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                <button type="submit" class="btn btn-admin-primary px-4">
+                    <i class="bi bi-check2-circle me-1"></i> Save Service
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

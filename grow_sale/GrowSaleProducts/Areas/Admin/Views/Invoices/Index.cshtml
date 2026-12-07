@@ -1,0 +1,54 @@
+@model List<Invoice>
+@{
+    ViewData["Title"] = "Invoices & Payments";
+    var currentStatus = ViewBag.Status as string;
+    var search = ViewBag.Search as string;
+}
+
+<div class="mb-4">
+    <h2 class="h3 fw-bold mb-1">Invoices &amp; payments</h2>
+    <p class="text-muted mb-0">Create an invoice from an order, then record each payment you receive.</p>
+</div>
+
+<div class="card border-0 shadow-sm p-3 mb-4 rounded-3">
+    <div class="d-flex flex-column flex-lg-row justify-content-between gap-3">
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <a class="filter-pill @(string.IsNullOrEmpty(currentStatus) ? "active" : "")" asp-action="Index" asp-route-search="@search">All</a>
+            @foreach (var status in new[] { "Unpaid", "Partly Paid", "Paid" })
+            {
+                <a class="filter-pill @(currentStatus == status ? "active" : "")" asp-action="Index" asp-route-status="@status" asp-route-search="@search">@status</a>
+            }
+        </div>
+        <form method="get" asp-action="Index" class="input-group" style="max-width: 360px;">
+            <input type="hidden" name="status" value="@currentStatus" />
+            <input type="search" name="search" value="@search" class="form-control" placeholder="Invoice, order or client" aria-label="Search invoices" />
+            <button class="btn btn-admin-outline" type="submit">Search</button>
+        </form>
+    </div>
+</div>
+
+<div class="admin-table-card">
+    <div class="table-responsive">
+        <table class="table admin-table align-middle">
+            <thead><tr><th>Invoice</th><th>Client</th><th class="text-end">Total</th><th class="text-end">Balance</th><th>Due</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var invoice in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold text-nowrap">@invoice.InvoiceNumber<span class="text-muted small fw-normal d-block">@invoice.Order?.OrderNumber</span></td>
+                        <td>@invoice.Order?.ClientName</td>
+                        <td class="text-end text-nowrap">₹@invoice.Total.ToString("N2")</td>
+                        <td class="text-end text-nowrap">₹@invoice.Balance.ToString("N2")</td>
+                        <td class="text-nowrap @(invoice.Balance > 0 && invoice.DueDate < DateTime.Today ? "text-danger fw-semibold" : "")">@invoice.DueDate.ToString("dd MMM yyyy")</td>
+                        <td><span class="badge @StatusBadge.For(invoice.PaymentStatus)">@invoice.PaymentStatus</span></td>
+                        <td class="text-end"><a class="btn btn-sm btn-admin-outline" asp-action="Details" asp-route-id="@invoice.Id">Open</a></td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-5"><i class="bi bi-receipt fs-1 d-block mb-2 opacity-50"></i>No invoices match this filter. Create one from an order's page.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

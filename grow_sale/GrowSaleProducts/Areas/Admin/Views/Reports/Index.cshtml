@@ -1,0 +1,82 @@
+@{
+    ViewData["Title"] = "Reports";
+    var from = ((DateTime)ViewBag.From).ToString("yyyy-MM-dd");
+    var to = ((DateTime)ViewBag.To).ToString("yyyy-MM-dd");
+    var enquiries = (int)ViewBag.Enquiries;
+    var quotes = (int)ViewBag.Quotes;
+    var accepted = (int)ViewBag.QuotesAccepted;
+    var orders = (int)ViewBag.Orders;
+    var topServices = (List<(string Service, int Quantity, decimal Value)>)ViewBag.TopServices;
+    var byMethod = (List<(string Method, decimal Amount)>)ViewBag.PaymentsByMethod;
+    var acceptRate = quotes == 0 ? 0 : accepted * 100 / quotes;
+}
+
+<div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-4">
+    <div>
+        <h2 class="h3 fw-bold mb-1">Business reports</h2>
+        <p class="text-muted mb-0">From first enquiry to money received, for the dates you choose.</p>
+    </div>
+    <form method="get" asp-action="Index" class="d-flex flex-wrap align-items-end gap-2">
+        <div><label class="form-label small fw-semibold mb-1" for="from">From</label><input id="from" type="date" name="from" value="@from" class="form-control form-control-sm" /></div>
+        <div><label class="form-label small fw-semibold mb-1" for="to">To</label><input id="to" type="date" name="to" value="@to" class="form-control form-control-sm" /></div>
+        <button class="btn btn-sm btn-admin-primary" type="submit">Apply</button>
+    </form>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3"><div class="admin-stat-card h-100"><span class="text-muted small fw-semibold text-uppercase">Revenue</span><h2 class="h3 fw-bold mb-0 mt-1">₹@(((decimal)ViewBag.Revenue).ToString("N0"))</h2><span class="small text-muted">Payments in this period</span></div></div>
+    <div class="col-6 col-xl-3"><div class="admin-stat-card h-100"><span class="text-muted small fw-semibold text-uppercase">Quoted value</span><h2 class="h3 fw-bold mb-0 mt-1">₹@(((decimal)ViewBag.QuotedValue).ToString("N0"))</h2><span class="small text-muted">@quotes quotations</span></div></div>
+    <div class="col-6 col-xl-3"><div class="admin-stat-card h-100"><span class="text-muted small fw-semibold text-uppercase">Outstanding</span><h2 class="h3 fw-bold mb-0 mt-1">₹@(((decimal)ViewBag.Outstanding).ToString("N0"))</h2><span class="small text-muted">@ViewBag.Overdue overdue invoices, all dates</span></div></div>
+    <div class="col-6 col-xl-3"><div class="admin-stat-card h-100"><span class="text-muted small fw-semibold text-uppercase">Quotes accepted</span><h2 class="h3 fw-bold mb-0 mt-1">@acceptRate%</h2><span class="small text-muted">@accepted of @quotes</span></div></div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <section class="card border-0 shadow-sm rounded-3 p-4 h-100">
+            <h3 class="h5 fw-bold mb-3">Sales funnel</h3>
+            <div class="d-flex justify-content-between border-bottom py-2"><span>Enquiries received</span><strong>@enquiries</strong></div>
+            <div class="d-flex justify-content-between border-bottom py-2"><span>Quotations made</span><strong>@quotes</strong></div>
+            <div class="d-flex justify-content-between border-bottom py-2"><span>Quotations accepted</span><strong>@accepted</strong></div>
+            <div class="d-flex justify-content-between border-bottom py-2"><span>Orders created</span><strong>@orders</strong></div>
+            <div class="d-flex justify-content-between py-2"><span>Orders delivered</span><strong>@ViewBag.OrdersDelivered</strong></div>
+        </section>
+    </div>
+    <div class="col-lg-4">
+        <section class="card border-0 shadow-sm rounded-3 p-4 h-100">
+            <h3 class="h5 fw-bold mb-3">Payments by method</h3>
+            @foreach (var row in byMethod)
+            {
+                <div class="d-flex justify-content-between border-bottom py-2"><span>@row.Method</span><strong>₹@row.Amount.ToString("N0")</strong></div>
+            }
+            @if (byMethod.Count == 0) { <p class="text-muted mb-0">No payments in this period.</p> }
+        </section>
+    </div>
+    <div class="col-lg-4">
+        <section class="card border-0 shadow-sm rounded-3 p-4 h-100">
+            <h3 class="h5 fw-bold mb-3">Export to Excel (CSV)</h3>
+            <p class="small text-muted">Uses the dates chosen above.</p>
+            <a class="btn btn-admin-outline w-100 mb-2" asp-action="ExportEnquiries" asp-route-from="@from" asp-route-to="@to"><i class="bi bi-download me-1"></i> Enquiries</a>
+            <a class="btn btn-admin-outline w-100 mb-2" asp-action="ExportOrders" asp-route-from="@from" asp-route-to="@to"><i class="bi bi-download me-1"></i> Orders</a>
+            <a class="btn btn-admin-outline w-100" asp-action="ExportPayments" asp-route-from="@from" asp-route-to="@to"><i class="bi bi-download me-1"></i> Payments</a>
+        </section>
+    </div>
+</div>
+
+<div class="admin-table-card">
+    <div class="p-3 px-4 border-bottom"><h3 class="h5 fw-bold mb-0">Top services by quoted value</h3></div>
+    <div class="table-responsive">
+        <table class="table admin-table align-middle">
+            <thead><tr><th>Service</th><th class="text-end">Quantity quoted</th><th class="text-end">Value before tax</th></tr></thead>
+            <tbody>
+                @foreach (var row in topServices)
+                {
+                    <tr><td>@row.Service</td><td class="text-end">@row.Quantity.ToString("N0")</td><td class="text-end">₹@row.Value.ToString("N2")</td></tr>
+                }
+                @if (topServices.Count == 0)
+                {
+                    <tr><td colspan="3" class="text-center text-muted py-4">No quotations in this period.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

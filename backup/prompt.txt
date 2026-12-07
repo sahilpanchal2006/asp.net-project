@@ -1,0 +1,931 @@
+# PROJECT: GROW SALE PRODUCTS
+
+## ASP.NET CORE MVC – FEATURE ENHANCEMENT
+
+I have an existing ASP.NET Core MVC web application named **Grow Sale Products**, which is a commercial printing business website.
+
+### Existing Technology Stack
+
+* ASP.NET Core MVC (.NET 8)
+* C#
+* Entity Framework Core 8
+* ASP.NET Core Identity
+* SQLite database
+* HTML, CSS, JavaScript
+* Bootstrap 5
+* Chart.js
+
+The project already has:
+
+* Customer registration and login.
+* Admin, Designer, Production Staff and Customer roles.
+* Services and categories.
+* Portfolio management.
+* Enquiry management.
+* Quotation management.
+* Order management.
+* Design proof and approval system.
+* Customer dashboard.
+* Staff dashboard.
+* Inventory management.
+* Invoices and payments.
+* Notifications.
+* Order tracking.
+* Reports and audit logs.
+
+**IMPORTANT:** Do not create a new project. First inspect the complete existing source code, database structure, models, controllers, services, views and existing workflows.
+
+Implement the following three major features by integrating them into the existing application.
+
+Do not remove or break any existing functionality.
+
+---
+
+# FEATURE 1: PRINT DESIGN CHECKER
+
+## Objective
+
+Create an intelligent Print Design Checker that automatically checks whether a customer's uploaded design is suitable for professional printing.
+
+Customers should be able to check their designs before submitting an enquiry or placing a printing order.
+
+## 1. Design Upload
+
+Create a dedicated Print Design Checker page.
+
+Allow customers to upload:
+
+* JPG
+* JPEG
+* PNG
+* WEBP
+* PDF
+
+Provide drag-and-drop upload functionality.
+
+Display:
+
+* Uploaded filename.
+* File size.
+* Image dimensions.
+* File format.
+* Preview of the uploaded design.
+
+Apply reasonable upload limits and validate file extensions, actual file contents and file sizes on the server.
+
+## 2. Printing Specifications
+
+After uploading a design, ask customers to select their intended printing specifications.
+
+Fields:
+
+* Printing Category.
+* Printing Type.
+* Final Printing Width.
+* Final Printing Height.
+* Measurement Unit (mm, cm, inches).
+* Intended Printing Material.
+* Printing Quantity.
+
+Allow the customer to select a relevant product or service from the existing Services database wherever possible.
+
+## 3. Automatic Design Analysis
+
+Analyze the uploaded design using image-processing techniques.
+
+Check the following:
+
+### A. Resolution Check
+
+* Detect image width and height in pixels.
+* Calculate effective DPI based on the selected final print dimensions.
+* Check whether the resolution is sufficient for the intended print size.
+* Display warnings for low-resolution images.
+
+Use configurable DPI recommendations rather than assuming that every printing category needs the same resolution.
+
+### B. Dimension Check
+
+* Compare uploaded image dimensions with the selected printing dimensions.
+* Detect incorrect aspect ratios.
+* Warn if the image may require cropping or stretching.
+* Display the difference between the uploaded ratio and required ratio.
+
+### C. File Format Check
+
+* Identify the uploaded file format.
+* Display whether it is supported.
+* Warn if the file format is unsuitable for the selected workflow.
+
+### D. Image Quality Check
+
+* Detect extremely small images.
+* Detect possible blurriness using image-processing techniques.
+* Warn about low-quality images.
+* Check whether the image contains transparency where relevant.
+
+### E. Print Safety Check
+
+* Warn about insufficient bleed where applicable.
+* Warn about important content positioned too close to the edges.
+* Warn when the design dimensions may cause unwanted cropping.
+
+Do not claim to detect CMYK accurately unless actual color-profile analysis is implemented.
+
+## 4. Design Checker Results
+
+After analysis, display a professional results dashboard.
+
+Show:
+
+* Overall result: Print Ready / Needs Attention / Not Recommended.
+* Image resolution.
+* Effective DPI.
+* Image dimensions.
+* Required dimensions.
+* Aspect ratio.
+* File format.
+* Quality warnings.
+* Recommendations.
+
+Use three status indicators:
+
+GREEN – Print Ready.
+
+YELLOW – Needs Attention.
+
+RED – Not Recommended.
+
+Example:
+
+PRINT DESIGN ANALYSIS
+
+Status: Needs Attention
+
+Image Resolution: 800 × 600 px
+
+Required Print Size: 24 × 36 inches
+
+Effective DPI: Approximately 22 DPI
+
+Warnings:
+
+* Resolution is too low.
+* Image may appear pixelated.
+* Upload a higher-resolution image.
+
+Recommendation:
+Upload a higher-quality image before submitting your printing request.
+
+## 5. Download Analysis Report
+
+Allow customers to download a simple PDF report containing:
+
+* Uploaded design information.
+* Printing specifications.
+* Analysis results.
+* Warnings.
+* Recommendations.
+* Analysis date.
+
+## 6. Integration With Existing Website
+
+Add a button:
+
+"Check My Design Before Printing"
+
+Allow customers to use the checker before submitting an enquiry.
+
+After checking, provide two buttons:
+
+* Submit This Design for Printing.
+* Upload Another Design.
+
+If the customer submits the design, attach the analysis information to the enquiry.
+
+Save relevant analysis results in the database.
+
+Admin and Designer should be able to view the analysis results when reviewing the customer's design.
+
+---
+
+# FEATURE 2: CUSTOM PRINT DESIGN STUDIO
+
+## Objective
+
+Create an interactive Design Studio where customers can create their own printing designs without needing professional graphic design software.
+
+The Design Studio must have TWO MAIN OPTIONS.
+
+OPTION A: CHOOSE A PREDEFINED DESIGN TEMPLATE.
+
+OPTION B: BUILD YOUR OWN DESIGN FROM SCRATCH.
+
+Display these options prominently when customers open the Design Studio.
+
+---
+
+## OPTION A: CHOOSE A PREDEFINED DESIGN
+
+### 1. Design Categories
+
+Display predefined templates according to the existing printing services and categories.
+
+Create categories such as:
+
+1. T-Shirt Printing.
+2. Business Cards.
+3. Wedding Invitations.
+4. Birthday Invitations.
+5. Flex Banners.
+6. Promotional Posters.
+7. Mugs.
+8. Corporate Gifts.
+9. Product Packaging.
+10. Stickers and Labels.
+
+Allow Admin to add new categories and templates.
+
+### 2. Template Gallery
+
+Display templates in a modern gallery layout.
+
+Each template should show:
+
+* Template preview image.
+* Template name.
+* Category.
+* Template description.
+* Available customization options.
+* Customize button.
+
+Provide:
+
+* Category filters.
+* Search functionality.
+* Popular templates.
+* Recently added templates.
+
+### 3. Template Customization Editor
+
+When a customer selects a template, open an interactive editor.
+
+Allow customers to customize:
+
+TEXT:
+
+* Edit existing text.
+* Add new text.
+* Change font family.
+* Change font size.
+* Change font colour.
+* Bold and italic.
+* Text alignment.
+
+IMAGES:
+
+* Upload personal images.
+* Upload company logos.
+* Resize images.
+* Move images.
+* Rotate images.
+* Delete images.
+
+COLORS:
+
+* Change background colour.
+* Change text colour.
+* Change element colours.
+
+ELEMENTS:
+
+* Add basic shapes.
+* Move elements.
+* Resize elements.
+* Rotate elements.
+* Delete elements.
+
+Provide:
+
+* Undo.
+* Redo.
+* Zoom in/out.
+* Reset design.
+* Preview design.
+
+### 4. Product Preview
+
+Show customers how their customized design will look on the actual product.
+
+Examples:
+
+* T-shirt design displayed on a T-shirt mockup.
+* Business card displayed as a front-and-back preview.
+* Mug design displayed on a mug mockup.
+* Banner displayed in a banner preview.
+
+Use suitable mockup images for each category.
+
+### 5. Save Customized Design
+
+Customers should be able to save their designs.
+
+Save:
+
+* Customer ID.
+* Template ID.
+* Design name.
+* Design category.
+* Design configuration.
+* Uploaded images.
+* Preview image.
+* Creation date.
+* Last updated date.
+
+Allow customers to:
+
+* Edit saved designs.
+* Duplicate designs.
+* Delete their own saved designs.
+* Download design previews.
+* Submit designs for printing.
+
+A customer must only be able to access their own saved designs.
+
+---
+
+## OPTION B: BUILD YOUR OWN DESIGN
+
+### Objective
+
+Allow customers to create completely new designs without selecting a predefined template.
+
+Build a simple Canva-inspired browser-based design editor.
+
+Do not attempt to recreate the entire Canva platform. Focus on essential design functionality.
+
+### 1. Design Canvas
+
+Create a large central design canvas.
+
+Before starting, ask the customer to select:
+
+* Printing Category.
+* Product Type.
+* Canvas Width.
+* Canvas Height.
+* Measurement Unit.
+* Orientation (Portrait or Landscape).
+
+Provide common predefined canvas sizes based on printing requirements.
+
+Allow custom dimensions as well.
+
+### 2. Editor Toolbar
+
+Create a professional editor with the following tools.
+
+TEXT TOOL:
+
+* Add text.
+* Edit text.
+* Change font family.
+* Change font size.
+* Change font colour.
+* Bold and italic.
+* Text alignment.
+* Letter spacing.
+
+IMAGE TOOL:
+
+* Upload JPG, PNG and WEBP.
+* Add company logos.
+* Resize images.
+* Rotate images.
+* Move images.
+* Crop images.
+* Delete images.
+
+SHAPES TOOL:
+
+* Rectangle.
+* Circle.
+* Triangle.
+* Line.
+* Basic decorative shapes.
+
+BACKGROUND:
+
+* Change background colour.
+* Upload background image.
+* Remove background.
+
+EDITING TOOLS:
+
+* Drag and drop.
+* Resize.
+* Rotate.
+* Undo.
+* Redo.
+* Copy.
+* Paste.
+* Duplicate.
+* Delete.
+* Zoom in/out.
+* Bring forward.
+* Send backward.
+
+### 3. Layers Management
+
+Display all design elements in a layers panel.
+
+Allow customers to:
+
+* Select layers.
+* Rename layers.
+* Hide and show layers.
+* Bring elements forward.
+* Send elements backward.
+* Delete layers.
+
+### 4. Preview
+
+Allow customers to preview their complete design.
+
+Provide:
+
+* Full-screen preview.
+* Actual-size preview.
+* Product mockup preview.
+* Front and back preview where applicable.
+
+### 5. Save and Submit
+
+Customers can save their unfinished designs and continue later.
+
+Save:
+
+* Customer ID.
+* Design name.
+* Category.
+* Product type.
+* Canvas dimensions.
+* Design JSON/configuration.
+* Preview image.
+* Uploaded assets.
+* Creation date.
+* Updated date.
+
+Provide the following buttons:
+
+* Save Design.
+* Download Preview.
+* Check Print Quality.
+* Submit for Printing.
+
+The Check Print Quality button must connect to FEATURE 1.
+
+The Submit for Printing button should open a printing request form.
+
+---
+
+## 6. ADMIN TEMPLATE MANAGEMENT
+
+Add a new section in the Admin Panel called:
+
+DESIGN STUDIO MANAGEMENT.
+
+Admin should be able to:
+
+* Add design categories.
+* Edit categories.
+* Delete categories when safe.
+* Upload new design templates.
+* Edit template information.
+* Upload template preview images.
+* Assign templates to printing categories.
+* Activate/deactivate templates.
+* View customer-created designs.
+* View submitted designs.
+* View design checker results.
+
+Admin should be able to add new templates without modifying source code.
+
+Designer should be able to review customer designs and upload revised proofs through the existing design approval workflow.
+
+---
+
+## 7. CUSTOMER DASHBOARD INTEGRATION
+
+Add a new section called:
+
+MY DESIGNS.
+
+Display:
+
+* Saved Designs.
+* Submitted Designs.
+* Designs Under Review.
+* Approved Designs.
+* Rejected Designs (if applicable).
+
+Customers should be able to open and edit saved drafts.
+
+Submitted designs should follow the existing enquiry, quotation, order and design approval workflows.
+
+Do not allow customers to modify an already approved production design without creating a new revision.
+
+---
+
+# FEATURE 3: URGENT / EXPRESS PRINTING
+
+## Objective
+
+Introduce an Express Printing option that allows customers to request urgent printing with priority handling.
+
+This feature should be integrated into the existing enquiry and quotation system.
+
+## 1. Express Printing Selection
+
+Add a new field to the enquiry form:
+
+PRINTING PRIORITY
+
+Options:
+
+1. Standard Printing.
+2. Express Printing.
+3. Super Express Printing.
+
+Display a short description of each option.
+
+Example:
+
+STANDARD PRINTING:
+Normal production schedule.
+
+EXPRESS PRINTING:
+Priority handling with a shorter estimated completion time.
+
+SUPER EXPRESS PRINTING:
+Highest production priority, subject to availability and admin approval.
+
+Do not guarantee completion times automatically.
+
+---
+
+## 2. Urgent Printing Request Form
+
+When a customer selects Express or Super Express, display additional fields:
+
+* Required Completion Date.
+* Preferred Pickup Date.
+* Required Quantity.
+* Reason for Urgent Request (optional).
+* Additional Instructions.
+
+Show a warning:
+
+"Express printing requests are subject to production capacity, material availability and admin approval. Final completion dates will be confirmed after reviewing your request."
+
+---
+
+## 3. Express Printing Charges
+
+Introduce additional charges for urgent printing.
+
+Example pricing configuration:
+
+STANDARD:
+No additional charge.
+
+EXPRESS:
+Additional 15% of the base quotation amount.
+
+SUPER EXPRESS:
+Additional 25% of the base quotation amount.
+
+These values should be configurable by Admin.
+
+Do not hardcode these percentages.
+
+Admin should be able to:
+
+* Enable or disable Express Printing.
+* Enable or disable Super Express Printing.
+* Set additional percentage charges.
+* Set minimum urgent order amounts.
+* Configure estimated processing times.
+* Set availability rules.
+
+Apply the urgent charge transparently in quotations.
+
+Show:
+
+Base Printing Cost: ₹5,000
+
+Express Charge (15%): ₹750
+
+Subtotal: ₹5,750
+
+GST: Calculated according to existing quotation rules.
+
+Final Amount: ₹6,785 (if GST is 18%).
+
+Use the existing quotation calculation logic wherever possible.
+
+---
+
+## 4. Admin Approval System
+
+When an urgent request arrives:
+
+* Display an URGENT badge in the Admin Dashboard.
+* Send an admin notification.
+* Highlight the required completion date.
+* Show the selected priority.
+* Display the customer's requested quantity.
+
+Admin can:
+
+* Approve urgent printing.
+* Reject urgent printing.
+* Suggest an alternative completion date.
+* Convert the request to standard printing.
+* Add internal notes.
+
+If approved, the order receives priority status.
+
+If rejected, Admin must provide a reason.
+
+The customer receives a notification about the decision.
+
+---
+
+## 5. Production Staff Integration
+
+Display urgent orders prominently in the Production Staff Dashboard.
+
+Use priority labels:
+
+* NORMAL
+* EXPRESS
+* SUPER EXPRESS
+
+Add:
+
+* Priority-based order sorting.
+* Required completion date.
+* Remaining time until deadline.
+* Overdue warnings.
+* Production schedule.
+
+Allow Admin to override priority where necessary.
+
+Production Staff should be able to see the priority but should not be able to change the customer's priority or additional charges.
+
+---
+
+## 6. Customer Order Tracking
+
+Display priority information in the customer order details.
+
+Example:
+
+ORDER: ORD-2026-0001
+
+Priority: EXPRESS
+
+Requested Completion: 3 November
+
+Confirmed Completion: 4 November
+
+Status: In Production
+
+Display a clear notification if the completion date changes.
+
+---
+
+# FEATURE 4: GENERAL WEBSITE CHANGES
+
+## 1. REMOVE WHATSAPP INQUIRY
+
+Remove WhatsApp inquiry functionality from the website.
+
+Remove:
+
+* Floating WhatsApp inquiry button.
+* WhatsApp enquiry buttons.
+* WhatsApp enquiry links in relevant sections.
+* Prepared WhatsApp enquiry messages.
+
+Replace enquiry-related calls to action with:
+
+* Submit an Inquiry.
+* Create Your Own Design.
+* Open Design Studio.
+
+Keep the business phone number and email address in the Contact section if required.
+
+Do not remove unrelated contact information.
+
+## 2. HOMEPAGE UPDATES
+
+Add a prominent section:
+
+CREATE YOUR OWN PRINT DESIGN.
+
+Display three cards:
+
+1. Choose a Template.
+2. Build Your Own Design.
+3. Check Print Quality.
+
+Add another section:
+
+NEED IT URGENTLY?
+
+Display an Express Printing call to action.
+
+Add appropriate animations, icons and responsive layouts.
+
+Maintain the existing CMYK-inspired visual theme.
+
+---
+
+# DATABASE AND ARCHITECTURE REQUIREMENTS
+
+Inspect the existing database and reuse existing entities wherever possible.
+
+Create new entities only when necessary.
+
+Suggested new entities:
+
+1. DesignTemplates
+2. DesignCategories
+3. CustomerDesigns
+4. DesignAssets
+5. DesignAnalyses
+6. ExpressPrintingSettings
+
+Modify existing Enquiry, Quotation and Order entities to support printing priority where appropriate.
+
+Potential fields:
+
+PRINTING PRIORITY:
+
+* PriorityType.
+* RequestedCompletionDate.
+* ConfirmedCompletionDate.
+* ExpressCharge.
+* ExpressApprovalStatus.
+* ExpressAdminNotes.
+
+CUSTOMER DESIGN:
+
+* Id.
+* CustomerId.
+* TemplateId (nullable for original designs).
+* DesignName.
+* CategoryId.
+* CanvasWidth.
+* CanvasHeight.
+* DesignJson.
+* PreviewImagePath.
+* Status.
+* CreatedAt.
+* UpdatedAt.
+
+DESIGN ANALYSIS:
+
+* Id.
+* CustomerDesignId or EnquiryId.
+* ImageWidth.
+* ImageHeight.
+* EffectiveDpi.
+* FileFormat.
+* AspectRatio.
+* AnalysisStatus.
+* Warnings.
+* Recommendations.
+* CreatedAt.
+
+These are suggested structures. Adapt them to the existing project conventions and relationships.
+
+Create proper EF Core migrations.
+
+Do not delete existing customer records, orders, quotations, invoices or other data.
+
+---
+
+# SECURITY REQUIREMENTS
+
+* Customers can only access their own designs and enquiries.
+* Only Admin can manage design templates and express pricing settings.
+* Designer can access designs assigned to their jobs.
+* Production Staff can only access assigned production jobs.
+* Validate all uploads on the server.
+* Validate file contents, not just file extensions.
+* Prevent unauthorized file access.
+* Protect all forms using anti-forgery tokens.
+* Validate all important inputs on the server.
+* Never trust client-side pricing calculations.
+* Prevent customers from changing approved quotation amounts.
+* Use proper role-based authorization.
+* Store uploaded files using safe randomized filenames.
+
+---
+
+# USER INTERFACE REQUIREMENTS
+
+The new features should look like a professional commercial printing platform.
+
+Maintain the existing design system:
+
+* Dark ink: #0F172A
+* Magenta: #D81B60
+* Cyan: #0099CC
+* Background: #FAF9F6
+* Bootstrap 5.
+* Poppins font.
+
+Requirements:
+
+* Fully responsive.
+* Professional cards.
+* Clean navigation.
+* Modern dashboard.
+* Proper loading indicators.
+* Clear success and error messages.
+* Confirmation dialogs.
+* Mobile-friendly design editor.
+* Consistent design across customer and staff portals.
+
+Do not redesign the entire website unnecessarily.
+
+---
+
+# IMPLEMENTATION INSTRUCTIONS
+
+Follow this order:
+
+PHASE 1:
+Inspect the complete existing project and identify the best integration points.
+
+PHASE 2:
+Implement the Print Design Checker.
+
+PHASE 3:
+Implement Custom Print Design Studio – Option A (Templates).
+
+PHASE 4:
+Implement Custom Print Design Studio – Option B (Build Your Own).
+
+PHASE 5:
+Implement Urgent / Express Printing.
+
+PHASE 6:
+Integrate all features with existing enquiries, quotations, orders, customer dashboards and staff dashboards.
+
+PHASE 7:
+Update the Admin Panel with template management and express printing settings.
+
+PHASE 8:
+Create and apply database migrations.
+
+PHASE 9:
+Test the complete workflow using different user roles.
+
+PHASE 10:
+Fix errors and verify that all existing features continue working.
+
+# IMPORTANT FINAL INSTRUCTIONS
+
+1. Do not create a separate application.
+2. Do not replace the existing authentication system.
+3. Do not remove existing functionality.
+4. Do not create duplicate controllers or database entities unnecessarily.
+5. Follow the existing project architecture and coding conventions.
+6. Use reusable services and components.
+7. Keep the code clean and maintainable.
+8. Do not use fake functionality or buttons that do nothing.
+9. Implement real database operations.
+10. Do not use hardcoded customer data or pricing.
+11. Do not claim that a feature works unless it has been implemented and tested.
+12. Update README and testing documentation after implementation.
+
+Before making major changes, explain your implementation plan and identify the existing files that need modification.
+
+After implementation, provide:
+
+* List of new features.
+* List of modified files.
+* New database tables.
+* Database migration instructions.
+* Any additional packages installed.
+* Testing results.
+* Any remaining limitations.
+
+**FINAL GOAL:**
+
+Transform Grow Sale Products into a professional printing business management platform with an interactive Design Studio, intelligent Print Design Checker and Express Printing Management System.

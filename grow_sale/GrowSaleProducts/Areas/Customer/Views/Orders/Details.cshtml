@@ -1,0 +1,137 @@
+@model Order
+@{
+    ViewData["Title"] = $"Order {Model.OrderNumber}";
+    ViewData["Heading"] = Model.Title;
+    var hasReview = (bool)ViewBag.HasReview;
+    var firstItem = Model.Quotation?.Items.FirstOrDefault();
+    var pendingProof = Model.Stage == OrderStages.ProofApproval
+        ? Model.Proofs.Where(x => x.Status == ProofStatuses.Pending).OrderByDescending(x => x.Version).FirstOrDefault()
+        : null;
+    var earlierProofs = Model.Proofs.Where(x => x != pendingProof).OrderByDescending(x => x.Version).ToList();
+    bool IsImage(string fileName) => !fileName.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase);
+}
+<partial name="_PortalNav" />
+
+<div class="container py-4" style="max-width: 860px;">
+    <p class="small text-muted mb-3">Order @Model.OrderNumber @(Model.DueDate.HasValue && Model.Stage != OrderStages.Delivered ? $"• Expected by {Model.DueDate:dd MMM yyyy}" : "")</p>
+
+    <partial name="_CustomerProgress" model="Model" />
+
+    @if (pendingProof is not null)
+    {
+        <section class="card border-0 shadow-sm p-4 mt-4" aria-labelledby="proof-heading">
+            <h2 id="proof-heading" class="h5 fw-bold mb-1">Check your design</h2>
+            <p class="small text-muted">Look at the spelling, colours and logo. We print exactly what you approve.</p>
+            @if (!string.IsNullOrWhiteSpace(pendingProof.DesignerNote))
+            {
+                <p class="small"><strong>Note from our designer:</strong> @pendingProof.DesignerNote</p>
+            }
+            @if (IsImage(pendingProof.FileName))
+            {
+                <a asp-action="Proof" asp-route-id="@pendingProof.Id" target="_blank" rel="noopener" class="d-block text-center bg-light rounded p-2 mb-3">
+                    <img src="@Url.Action("Proof", new { id = pendingProof.Id })" alt="Your design, version @pendingProof.Version" class="img-fluid rounded" style="max-height: 420px;" />
+                </a>
+            }
+            else
+            {
+                <a class="btn btn-outline-dark mb-3" asp-action="Proof" asp-route-id="@pendingProof.Id" target="_blank" rel="noopener"><i class="bi bi-file-earmark-pdf me-1"></i>Open your design (PDF)</a>
+            }
+            <form asp-action="ReviewProof" asp-route-id="@pendingProof.Id" method="post">
+                <button type="submit" name="approve" value="true" class="btn btn-brand btn-lg w-100 mb-3" onclick="return confirm('Approve this design? We will start printing it.');"><i class="bi bi-check2 me-1"></i>Looks good, print it</button>
+                <details>
+                    <summary class="small">I want changes</summary>
+                    <div class="pt-3">
+                        <label class="form-label small fw-semibold" for="feedback">What should we change?</label>
+                        <textarea id="feedback" name="feedback" rows="3" maxlength="1000" class="form-control mb-2"></textarea>
+                        <button type="submit" name="approve" value="false" class="btn btn-outline-dark">Send my changes</button>
+                    </div>
+                </details>
+            </form>
+        </section>
+    }
+
+    @if (Model.Stage == OrderStages.Delivered)
+    {
+        <section class="card border-0 shadow-sm p-4 mt-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <h2 class="h5 fw-bold mb-1">Need this again?</h2>
+                    <p class="small text-muted mb-0">We will fill in the request for you.</p>
+                </div>
+                <a class="btn btn-brand" asp-area="" asp-controller="Enquiry" asp-action="Create" asp-route-service="@firstItem?.ServiceItemId" asp-route-quantity="@firstItem?.Quantity" asp-route-repeatOf="@Model.OrderNumber"><i class="bi bi-arrow-repeat me-1"></i>Order again</a>
+            </div>
+            @if (hasReview)
+            {
+                <p class="small text-muted border-top pt-3 mt-3 mb-0"><i class="bi bi-check-circle me-1"></i>Thank you for your review.</p>
+            }
+            else
+            {
+                <details class="border-top pt-3 mt-3">
+                    <summary class="small">Leave a review</summary>
+                    <form asp-action="Review" asp-route-id="@Model.Id" method="post" class="pt-3">
+                        <label class="form-label small fw-semibold" for="rating">Rating</label>
+                        <select id="rating" name="rating" class="form-select mb-2" style="max-width: 200px;">
+                            @for (var stars = 5; stars >= 1; stars--)
+                            {
+                                <option value="@stars">@stars out of 5</option>
+                            }
+                        </select>
+                        <label class="form-label small fw-semibold" for="message">Your review</label>
+                        <textarea id="message" name="message" rows="3" maxlength="500" class="form-control mb-2" required></textarea>
+                        <button type="submit" class="btn btn-outline-dark">Send review</button>
+                    </form>
+                </details>
+            }
+        </section>
+    }
+
+    <section class="card border-0 shadow-sm p-4 mt-4">
+        <h2 class="h5 fw-bold mb-3">Ask us a question</h2>
+        @if (Model.Messages.Count > 0)
+        {
+            <div class="message-thread d-flex flex-column gap-2 mb-3">
+                @foreach (var message in Model.Messages.OrderBy(x => x.SentAt))
+                {
+                    <div class="message-bubble @(message.FromStaff ? "" : "mine")">@message.Body<small class="text-muted d-block mt-1">@(message.FromStaff ? "Grow Sale Products" : "You") &bull; @message.SentAt.ToString("dd MMM, HH:mm")</small></div>
+                }
+            </div>
+        }
+        <form asp-action="SendMessage" asp-route-id="@Model.Id" method="post" class="input-group">
+            <input name="body" class="form-control" maxlength="1000" placeholder="Type your question" aria-label="Your question" required />
+            <button type="submit" class="btn btn-brand">Send</button>
+        </form>
+    </section>
+
+    <section class="card border-0 shadow-sm p-4 mt-4">
+        <h2 class="h5 fw-bold mb-3">Payment</h2>
+        @if (Model.Invoice is not null)
+        {
+            <div class="d-flex justify-content-between"><span class="text-muted">Total</span><span>₹@Model.Invoice.Total.ToString("N2")</span></div>
+            <div class="d-flex justify-content-between"><span class="text-muted">Paid</span><span>₹@Model.Invoice.PaidAmount.ToString("N2")</span></div>
+            <div class="d-flex justify-content-between fw-bold mb-3"><span>Left to pay</span><span>₹@Model.Invoice.Balance.ToString("N2")</span></div>
+            <a class="btn btn-sm btn-outline-dark align-self-start" asp-action="Invoice" asp-route-id="@Model.Id" target="_blank"><i class="bi bi-receipt me-1"></i>View invoice</a>
+        }
+        else
+        {
+            <div class="d-flex justify-content-between fw-bold"><span>Total, including GST</span><span>₹@Model.Total.ToString("N2")</span></div>
+            <p class="small text-muted mt-2 mb-0">We will send you the invoice soon.</p>
+        }
+    </section>
+
+    <details class="mt-4">
+        <summary class="small text-muted">Order history and earlier designs</summary>
+        <div class="pt-3">
+            <partial name="_OrderHistory" model="Model" />
+            @foreach (var proof in earlierProofs)
+            {
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-top pt-2 mt-2 small">
+                    <span>
+                        Design version @proof.Version: @proof.Status
+                        @if (!string.IsNullOrWhiteSpace(proof.CustomerFeedback)) { <span class="text-muted d-block">You said: @proof.CustomerFeedback</span> }
+                    </span>
+                    <a asp-action="Proof" asp-route-id="@proof.Id" target="_blank" rel="noopener">View</a>
+                </div>
+            }
+        </div>
+    </details>
+</div>

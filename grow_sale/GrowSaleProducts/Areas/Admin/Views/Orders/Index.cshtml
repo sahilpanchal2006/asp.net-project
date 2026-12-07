@@ -1,0 +1,59 @@
+@model List<Order>
+@{
+    ViewData["Title"] = User.IsInRole(AppRoles.Admin) ? "Orders" : "My Jobs";
+    var currentStage = ViewBag.Stage as string;
+    var search = ViewBag.Search as string;
+}
+
+<div class="mb-4">
+    <h2 class="h3 fw-bold mb-1">@ViewData["Title"]</h2>
+    <p class="text-muted mb-0">@(User.IsInRole(AppRoles.Admin) ? "Every job from confirmation to delivery." : "Only the jobs assigned to you appear here.")</p>
+</div>
+
+<div class="card border-0 shadow-sm p-3 mb-4 rounded-3">
+    <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+        <a class="filter-pill @(string.IsNullOrEmpty(currentStage) ? "active" : "")" asp-action="Index" asp-route-search="@search">All</a>
+        @foreach (var stage in OrderStages.All)
+        {
+            <a class="filter-pill @(currentStage == stage ? "active" : "")" asp-action="Index" asp-route-stage="@stage" asp-route-search="@search">@stage</a>
+        }
+    </div>
+    <form method="get" asp-action="Index" class="input-group" style="max-width: 420px;">
+        <input type="hidden" name="stage" value="@currentStage" />
+        <input type="search" name="search" value="@search" class="form-control" placeholder="Order number, client or job" aria-label="Search orders" />
+        <button class="btn btn-admin-outline" type="submit">Search</button>
+    </form>
+</div>
+
+<div class="admin-table-card">
+    <div class="table-responsive">
+        <table class="table admin-table align-middle">
+            <thead><tr><th>Order</th><th>Job</th><th>Stage</th><th>Due</th><th>Team</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var order in Model)
+                {
+                    var overdue = order.DueDate < DateTime.Today && order.Stage != OrderStages.Delivered && order.Stage != OrderStages.Cancelled;
+                    <tr>
+                        <td class="fw-semibold text-nowrap">
+                            @order.OrderNumber
+                            @if (order.Priority == "Urgent") { <span class="badge bg-danger ms-1">Urgent</span> }
+                        </td>
+                        <td>@order.Title<span class="text-muted small d-block">@order.ClientName</span></td>
+                        <td><span class="badge @StatusBadge.For(order.Stage)">@order.Stage</span></td>
+                        <td class="text-nowrap @(overdue ? "text-danger fw-semibold" : "")">@order.DueDate?.ToString("dd MMM yyyy")</td>
+                        <td class="small text-muted">
+                            <span class="d-block"><i class="bi bi-palette me-1"></i>@(order.Designer?.Email ?? "Unassigned")</span>
+                            <span class="d-block"><i class="bi bi-gear me-1"></i>@(order.ProductionStaff?.Email ?? "Unassigned")</span>
+                        </td>
+                        <td class="text-end"><a class="btn btn-sm btn-admin-outline" asp-action="Details" asp-route-id="@order.Id">Open</a></td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-5"><i class="bi bi-kanban fs-1 d-block mb-2 opacity-50"></i>No orders match this filter.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<partial name="_Pager" />

@@ -1,0 +1,28 @@
+@{
+    var current = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+<div class="portal-head">
+    <div class="container">
+        <h1>@ViewData["Heading"]</h1>
+        <nav class="d-flex flex-wrap gap-2" aria-label="My account">
+            <a class="btn btn-sm @(current == "Dashboard" ? "btn-dark" : "btn-outline-dark")" asp-area="Customer" asp-controller="Dashboard" asp-action="Index">Home</a>
+            <a class="btn btn-sm @(current == "Quotes" ? "btn-dark" : "btn-outline-dark")" asp-area="Customer" asp-controller="Quotes" asp-action="Index">My Quotes</a>
+            <a class="btn btn-sm @(current == "Orders" ? "btn-dark" : "btn-outline-dark")" asp-area="Customer" asp-controller="Orders" asp-action="Index">My Orders</a>
+            <a class="btn btn-sm btn-outline-dark" asp-area="" asp-controller="Profile" asp-action="Index">My Details</a>
+        </nav>
+    </div>
+</div>
+
+@if (TempData["Success"] != null || TempData["Error"] != null)
+{
+    <div class="container pt-4">
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success mb-0" role="status">@TempData["Success"]</div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger mb-0" role="alert">@TempData["Error"]</div>
+        }
+    </div>
+}

@@ -1,0 +1,43 @@
+@model GrowSaleProducts.Models.Enquiry
+@{
+    ViewData["Title"] = "New Commercial Enquiry";
+}
+
+<div class="row justify-content-center">
+    <div class="col-xl-9">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <a asp-action="Index" class="text-decoration-none small text-muted">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Enquiries
+                </a>
+                <h2 class="h3 fw-bold mt-1 mb-0">Record New Enquiry</h2>
+            </div>
+        </div>
+
+        <form asp-action="Create" method="post" class="admin-form-card">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <partial name="Form" model="Model" />
+
+            <div class="row mt-4 pt-3 border-top g-3">
+                <div class="col-md-6">
+                    <label asp-for="Status" class="form-label">Initial Status</label>
+                    <select asp-for="Status" class="form-select">
+                        <option value="New">New (Needs Follow-up)</option>
+                        <option value="Contacted">Contacted</option>
+                        <option value="Quoted">Quoted</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                <button type="submit" class="btn btn-admin-primary px-4">
+                    <i class="bi bi-check2-circle me-1"></i> Save Enquiry
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

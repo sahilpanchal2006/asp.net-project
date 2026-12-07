@@ -1,0 +1,147 @@
+@model QuotationForm
+@{
+    ViewData["Title"] = Model.Id.HasValue ? "Edit Quotation" : "New Quotation";
+    var services = (List<ServiceItem>)ViewBag.Services;
+    var customers = (List<IdentityUser>)ViewBag.Customers;
+}
+
+<a asp-action="Index" class="small text-muted text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Back to quotations</a>
+<h2 class="h3 fw-bold mt-2 mb-4">@ViewData["Title"]</h2>
+
+<form asp-action="@(Model.Id.HasValue ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post" class="admin-form-card">
+    <div asp-validation-summary="All" class="alert alert-danger small"></div>
+    <input type="hidden" asp-for="EnquiryId" />
+
+    <h3 class="h6 fw-bold mb-3">Client</h3>
+    <div class="row g-3 mb-4">
+        <div class="col-md-6"><label asp-for="ClientName"></label><input asp-for="ClientName" class="form-control" /><span asp-validation-for="ClientName" class="text-danger small"></span></div>
+        <div class="col-md-6"><label asp-for="CompanyName"></label><input asp-for="CompanyName" class="form-control" /></div>
+        <div class="col-md-6"><label asp-for="ClientPhone"></label><input asp-for="ClientPhone" class="form-control" /><span asp-validation-for="ClientPhone" class="text-danger small"></span></div>
+        <div class="col-md-6"><label asp-for="ClientEmail"></label><input asp-for="ClientEmail" class="form-control" /><span asp-validation-for="ClientEmail" class="text-danger small"></span></div>
+        <div class="col-12">
+            <label asp-for="CustomerUserId"></label>
+            <select asp-for="CustomerUserId" class="form-select">
+                <option value="">No login (phone or walk-in customer)</option>
+                @foreach (var customer in customers)
+                {
+                    <option value="@customer.Id">@customer.Email</option>
+                }
+            </select>
+            <div class="form-text">Link a login so the customer can answer this quotation in their portal.</div>
+        </div>
+    </div>
+
+    <h3 class="h6 fw-bold mb-3">Line items</h3>
+    <div id="quote-lines">
+        @for (var i = 0; i < Model.Items.Count; i++)
+        {
+            <div class="row g-2 align-items-end quote-line-row" data-line>
+                <div class="col-md-3">
+                    <label>Service</label>
+                    <select name="Items[@i].ServiceItemId" class="form-select" data-service>
+                        <option value="">Other</option>
+                        @foreach (var service in services)
+                        {
+                            <option value="@service.Id" selected="@(Model.Items[i].ServiceItemId == service.Id)">@service.Title</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4"><label>Description</label><input name="Items[@i].Description" value="@Model.Items[i].Description" class="form-control" maxlength="200" required data-description /></div>
+                <div class="col-4 col-md-2"><label>Quantity</label><input name="Items[@i].Quantity" value="@Model.Items[i].Quantity" type="number" min="1" class="form-control" required data-quantity /></div>
+                <div class="col-5 col-md-2"><label>Unit price (₹)</label><input name="Items[@i].UnitPrice" value="@Model.Items[i].UnitPrice" type="number" min="0" step="0.01" class="form-control" required data-price /></div>
+                <div class="col-3 col-md-1"><button type="button" class="btn btn-outline-danger w-100" data-remove aria-label="Remove line"><i class="bi bi-trash"></i></button></div>
+            </div>
+        }
+    </div>
+    <button type="button" class="btn btn-admin-outline btn-sm mt-3 mb-4" id="add-line"><i class="bi bi-plus-lg me-1"></i> Add line</button>
+
+    <div class="row g-3">
+        <div class="col-6 col-md-3"><label asp-for="DiscountAmount"></label><input asp-for="DiscountAmount" type="number" min="0" step="0.01" class="form-control" data-discount /><span asp-validation-for="DiscountAmount" class="text-danger small"></span></div>
+        <div class="col-6 col-md-3"><label asp-for="GstPercent"></label><input asp-for="GstPercent" type="number" min="0" max="28" step="0.01" class="form-control" data-gst /></div>
+        <div class="col-md-3"><label asp-for="ValidUntil"></label><input asp-for="ValidUntil" class="form-control" /><span asp-validation-for="ValidUntil" class="text-danger small"></span></div>
+        <div class="col-md-3 d-flex flex-column justify-content-end text-md-end">
+            <span class="small text-muted">Grand total</span>
+            <strong class="fs-4" id="quote-total">₹0.00</strong>
+        </div>
+        <div class="col-12"><label asp-for="Notes"></label><textarea asp-for="Notes" rows="3" class="form-control"></textarea></div>
+    </div>
+
+    <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-admin-primary"><i class="bi bi-check2 me-1"></i> Save draft</button>
+        <a asp-action="Index" class="btn btn-admin-outline">Cancel</a>
+    </div>
+</form>
+
+<template id="line-template">
+    <div class="row g-2 align-items-end quote-line-row" data-line>
+        <div class="col-md-3">
+            <label>Service</label>
+            <select class="form-select" data-name="ServiceItemId" data-service>
+                <option value="">Other</option>
+                @foreach (var service in services)
+                {
+                    <option value="@service.Id">@service.Title</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4"><label>Description</label><input class="form-control" maxlength="200" required data-name="Description" data-description /></div>
+        <div class="col-4 col-md-2"><label>Quantity</label><input type="number" min="1" value="1" class="form-control" required data-name="Quantity" data-quantity /></div>
+        <div class="col-5 col-md-2"><label>Unit price (₹)</label><input type="number" min="0" step="0.01" value="0" class="form-control" required data-name="UnitPrice" data-price /></div>
+        <div class="col-3 col-md-1"><button type="button" class="btn btn-outline-danger w-100" data-remove aria-label="Remove line"><i class="bi bi-trash"></i></button></div>
+    </div>
+</template>
+
+@section Scripts {
+    <script>
+        const lines = document.getElementById('quote-lines');
+
+        // ASP.NET binds a list only when the indexes run 0, 1, 2 with no gaps,
+        // so the names are rewritten whenever a line is added or removed.
+        function renumber() {
+            lines.querySelectorAll('[data-line]').forEach((line, index) => {
+                line.querySelector('[data-service]').name = `Items[${index}].ServiceItemId`;
+                line.querySelector('[data-description]').name = `Items[${index}].Description`;
+                line.querySelector('[data-quantity]').name = `Items[${index}].Quantity`;
+                line.querySelector('[data-price]').name = `Items[${index}].UnitPrice`;
+            });
+        }
+
+        function updateTotal() {
+            let subtotal = 0;
+            lines.querySelectorAll('[data-line]').forEach(line => {
+                subtotal += (Number(line.querySelector('[data-quantity]').value) || 0) * (Number(line.querySelector('[data-price]').value) || 0);
+            });
+            const discount = Number(document.querySelector('[data-discount]').value) || 0;
+            const gst = Number(document.querySelector('[data-gst]').value) || 0;
+            const taxable = Math.max(0, subtotal - discount);
+            const total = taxable + taxable * gst / 100;
+            document.getElementById('quote-total').textContent = '₹' + total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        document.getElementById('add-line').addEventListener('click', () => {
+            lines.appendChild(document.getElementById('line-template').content.cloneNode(true));
+            renumber();
+        });
+
+        lines.addEventListener('click', event => {
+            const button = event.target.closest('[data-remove]');
+            if (button && lines.querySelectorAll('[data-line]').length > 1) {
+                button.closest('[data-line]').remove();
+                renumber();
+                updateTotal();
+            }
+        });
+
+        // Choosing a service fills an empty description, which saves typing.
+        lines.addEventListener('change', event => {
+            if (event.target.matches('[data-service]')) {
+                const description = event.target.closest('[data-line]').querySelector('[data-description]');
+                if (!description.value && event.target.value) description.value = event.target.selectedOptions[0].text;
+            }
+        });
+
+        document.querySelector('form.admin-form-card').addEventListener('input', updateTotal);
+        renumber();
+        updateTotal();
+    </script>
+}

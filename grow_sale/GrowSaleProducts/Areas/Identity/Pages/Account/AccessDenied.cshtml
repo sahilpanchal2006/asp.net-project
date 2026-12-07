@@ -1,0 +1,11 @@
+@page
+@{
+    ViewData["Title"] = "Access Denied";
+}
+
+<div class="container py-5 text-center">
+    <i class="bi bi-shield-lock display-1 text-brand" aria-hidden="true"></i>
+    <h1 class="h3 fw-bold mt-3">You do not have access to this page</h1>
+    <p class="text-muted">Your account's role does not include this area. If you need it, please ask an administrator.</p>
+    <a class="btn btn-brand" asp-area="" asp-controller="Home" asp-action="Index">Back to home</a>
+</div>

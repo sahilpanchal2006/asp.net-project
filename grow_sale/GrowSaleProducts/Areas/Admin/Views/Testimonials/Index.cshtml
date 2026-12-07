@@ -1,0 +1,90 @@
+@model IEnumerable<GrowSaleProducts.Models.Testimonial>
+@{
+    ViewData["Title"] = "Customer Testimonials";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="h3 fw-bold mb-1">Customer Reviews &amp; Testimonials</h2>
+        <p class="text-muted mb-0">Manage client feedback and control which approved reviews are shown on the website.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-admin-primary">
+        <i class="bi bi-plus-lg me-1"></i> Add Testimonial
+    </a>
+</div>
+
+<div class="admin-table-card">
+    <div class="table-responsive">
+        <table class="table admin-table align-middle">
+            <thead>
+                <tr>
+                    <th>Customer &amp; Company</th>
+                    <th>Rating</th>
+                    <th style="min-width: 320px;">Review Message</th>
+                    <th>Approval Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            <strong class="text-dark fs-6 d-block">@item.CustomerName</strong>
+                            @if (!string.IsNullOrWhiteSpace(item.Company))
+                            {
+                                <span class="badge bg-light text-secondary border small">@item.Company</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="text-warning small text-nowrap">
+                                @for (var i = 1; i <= 5; i++)
+                                {
+                                    <i class="bi @(i <= item.Rating ? "bi-star-fill" : "bi-star")"></i>
+                                }
+                                <span class="text-muted ms-1">(@item.Rating/5)</span>
+                            </div>
+                        </td>
+                        <td>
+                            <p class="small text-secondary mb-0" style="max-width: 450px; white-space: normal; font-style: italic;">
+                                "@item.Message"
+                            </p>
+                        </td>
+                        <td>
+                            <form asp-action="ToggleApproval" asp-route-id="@item.Id" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm @(item.IsApproved ? "btn-success" : "btn-outline-warning")" title="Click to toggle approval">
+                                    <i class="bi @(item.IsApproved ? "bi-check-circle-fill" : "bi-hourglass-split") me-1"></i>
+                                    @(item.IsApproved ? "Approved" : "Pending")
+                                </button>
+                            </form>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-admin-outline" title="Edit testimonial">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Delete review from @item.CustomerName?');">
+                                @Html.AntiForgeryToken()
+                                <button class="btn btn-sm btn-outline-danger" title="Delete testimonial">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-5">
+                            <i class="bi bi-chat-square-quote fs-1 d-block mb-2 text-muted opacity-50"></i>
+                            No reviews added yet.
+                            <div class="mt-2">
+                                <a asp-action="Create" class="btn btn-sm btn-admin-primary">Add Customer Review</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,30 @@
+@model Material
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Add Material" : "Edit Material";
+}
+
+<a asp-action="Index" class="small text-muted text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Back to inventory</a>
+<h2 class="h3 fw-bold mt-2 mb-4">@ViewData["Title"]</h2>
+
+<form asp-action="@(isNew ? "Create" : "Edit")" method="post" class="admin-form-card" style="max-width: 640px;">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
+    <div class="row g-3">
+        <div class="col-md-8"><label asp-for="Name"></label><input asp-for="Name" class="form-control" /><span asp-validation-for="Name" class="text-danger small"></span></div>
+        <div class="col-md-4"><label asp-for="Unit"></label><input asp-for="Unit" class="form-control" placeholder="pcs, kg, litre" /><span asp-validation-for="Unit" class="text-danger small"></span></div>
+        @if (isNew)
+        {
+            <div class="col-md-4"><label asp-for="QuantityInStock"></label><input asp-for="QuantityInStock" type="number" min="0" step="0.01" class="form-control" /><span asp-validation-for="QuantityInStock" class="text-danger small"></span></div>
+        }
+        <div class="col-md-4"><label asp-for="ReorderLevel"></label><input asp-for="ReorderLevel" type="number" min="0" step="0.01" class="form-control" /><span asp-validation-for="ReorderLevel" class="text-danger small"></span></div>
+        <div class="col-md-4"><label asp-for="CostPerUnit"></label><input asp-for="CostPerUnit" type="number" min="0" step="0.01" class="form-control" /><span asp-validation-for="CostPerUnit" class="text-danger small"></span></div>
+    </div>
+    @if (!isNew)
+    {
+        <p class="small text-muted mt-3 mb-0">Stock is changed with the In/Out form on the inventory page, so every change appears in the history.</p>
+    }
+    <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-admin-primary">Save</button>
+        <a asp-action="Index" class="btn btn-admin-outline">Cancel</a>
+    </div>
+</form>

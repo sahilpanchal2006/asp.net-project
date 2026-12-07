@@ -1,0 +1,191 @@
+@model GrowSaleProducts.Models.Enquiry
+@{
+    ViewData["Title"] = "Enquiry Details";
+    var serviceName = Model.ServiceItem?.Title ?? "Other / custom project";
+}
+
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+    <div>
+        <a asp-action="Index" class="small text-muted text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Back to enquiries</a>
+        <h2 class="h3 fw-bold mb-1 mt-2">Enquiry from @Model.ClientName</h2>
+        <p class="text-muted mb-0">Received @Model.CreatedAt.ToString("dd MMM yyyy, HH:mm")</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        @if (User.IsInRole(AppRoles.Admin))
+        {
+            <form asp-action="Delete" method="post" onsubmit="return confirm('Permanently delete this enquiry from @Model.ClientName?');">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+                <button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash me-1"></i> Delete</button>
+            </form>
+        }
+        <a asp-controller="Quotations" asp-action="Create" asp-route-enquiryId="@Model.Id" class="btn btn-admin-primary"><i class="bi bi-file-earmark-text me-1"></i> Create quotation</a>
+        <a href="@GrowSaleProducts.Models.EnquiryWhatsAppComposer.BuildUrl(Model)" target="_blank" rel="noopener" class="btn btn-success">
+            <i class="bi bi-whatsapp me-1"></i> Follow up on WhatsApp
+        </a>
+        <a href="tel:@Model.Phone" class="btn btn-admin-outline"><i class="bi bi-telephone me-1"></i> Call</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <section class="card border-0 shadow-sm rounded-3 h-100">
+            <div class="card-header bg-white p-4 border-bottom">
+                <h3 class="h5 fw-bold mb-1">Customer’s original request</h3>
+                <p class="small text-muted mb-0">Submitted details are preserved as received. Use the follow-up tools to work this lead.</p>
+            </div>
+            <div class="card-body p-4">
+                <dl class="row mb-4">
+                    <dt class="col-sm-4 text-muted fw-semibold">Contact name</dt>
+                    <dd class="col-sm-8">@Model.ClientName</dd>
+                    @if (!string.IsNullOrWhiteSpace(Model.CompanyName))
+                    {
+                        <dt class="col-sm-4 text-muted fw-semibold">Company</dt>
+                        <dd class="col-sm-8">@Model.CompanyName</dd>
+                    }
+                    <dt class="col-sm-4 text-muted fw-semibold">Phone</dt>
+                    <dd class="col-sm-8"><a href="tel:@Model.Phone">@Model.Phone</a></dd>
+                    @if (!string.IsNullOrWhiteSpace(Model.Email))
+                    {
+                        <dt class="col-sm-4 text-muted fw-semibold">Email</dt>
+                        <dd class="col-sm-8"><a href="mailto:@Model.Email">@Model.Email</a></dd>
+                    }
+                    <dt class="col-sm-4 text-muted fw-semibold">Service</dt>
+                    <dd class="col-sm-8">@serviceName</dd>
+                    <dt class="col-sm-4 text-muted fw-semibold">Quantity</dt>
+                    <dd class="col-sm-8">@(Model.Quantity.HasValue ? $"{Model.Quantity.Value:N0} pieces" : "Not provided")</dd>
+                    @if (!string.IsNullOrWhiteSpace(Model.MaterialType))
+                    {
+                        <dt class="col-sm-4 text-muted fw-semibold">Material / substrate</dt>
+                        <dd class="col-sm-8">@Model.MaterialType</dd>
+                    }
+                </dl>
+
+                <h4 class="h6 fw-bold">Project requirements and message</h4>
+                @if (!string.IsNullOrWhiteSpace(Model.Message))
+                {
+                    <div class="p-3 bg-light rounded border" style="white-space: pre-wrap; overflow-wrap: anywhere;">@Model.Message</div>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">No additional message was provided.</p>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(Model.DesignFilePath))
+                {
+                    var ext = System.IO.Path.GetExtension(Model.DesignFilePath).ToLowerInvariant();
+                    var isImage = new[] { ".jpg", ".jpeg", ".png", ".webp", ".gif" }.Contains(ext);
+                    var isPdf = ext == ".pdf";
+
+                    <div class="mt-4 p-3 bg-light rounded-3 border">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                            <div>
+                                <h5 class="h6 fw-bold mb-1 text-dark">
+                                    <i class="bi bi-paperclip text-brand me-1"></i> Attached Customer Artwork
+                                </h5>
+                                <span class="text-muted small">File: @System.IO.Path.GetFileName(Model.DesignFilePath)</span>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <a asp-action="ViewDesign" asp-route-id="@Model.Id" target="_blank" rel="noopener" class="btn btn-sm btn-dark">
+                                    <i class="bi bi-eye me-1"></i> See Attachment <i class="bi bi-box-arrow-up-right ms-1"></i>
+                                </a>
+                                <a asp-action="DownloadDesign" asp-route-id="@Model.Id" class="btn btn-sm btn-primary">
+                                    <i class="bi bi-download me-1"></i> Download
+                                </a>
+                            </div>
+                        </div>
+
+                        @if (isImage)
+                        {
+                            <div class="text-center bg-white p-3 rounded border">
+                                <a asp-action="ViewDesign" asp-route-id="@Model.Id" target="_blank" rel="noopener" title="Click to open attachment full size">
+                                    <img src="@Url.Action("ViewDesign", new { id = Model.Id })" alt="Customer design attachment" class="img-fluid rounded shadow-sm" style="max-height: 400px; object-fit: contain;" />
+                                </a>
+                                <div class="mt-2">
+                                    <a asp-action="ViewDesign" asp-route-id="@Model.Id" target="_blank" rel="noopener" class="small text-decoration-none text-muted">
+                                        <i class="bi bi-arrows-fullscreen me-1"></i> Click image to open in full size in a new tab
+                                    </a>
+                                </div>
+                            </div>
+                        }
+                        else if (isPdf)
+                        {
+                            <div class="bg-white p-3 rounded border text-center">
+                                <i class="bi bi-file-earmark-pdf text-danger fs-1 d-block mb-2"></i>
+                                <span class="d-block fw-semibold mb-2 text-dark">PDF Document Attached</span>
+                                <div class="d-flex justify-content-center gap-2">
+                                    <a asp-action="ViewDesign" asp-route-id="@Model.Id" target="_blank" rel="noopener" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-file-pdf me-1"></i> View / Open PDF
+                                    </a>
+                                    <a asp-action="DownloadDesign" asp-route-id="@Model.Id" class="btn btn-sm btn-danger">
+                                        <i class="bi bi-download me-1"></i> Download PDF
+                                    </a>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </section>
+    </div>
+
+    <div class="col-lg-4">
+        <section class="card border-0 shadow-sm rounded-3 mb-4">
+            <div class="card-body p-4">
+                <h3 class="h5 fw-bold mb-3">Follow-up status</h3>
+                <p class="text-muted small">Track where this request is in your quote process.</p>
+                <form asp-action="Status" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <input type="hidden" name="returnDetails" value="true" />
+                    <label for="status" class="form-label">Current status</label>
+                    <select id="status" name="status" class="form-select mb-3">
+                        @foreach (var status in new[] { "New", "Contacted", "Quoted", "Completed" })
+                        {
+                            <option value="@status" selected="@(Model.Status == status)">@status</option>
+                        }
+                    </select>
+                    <button type="submit" class="btn btn-admin-primary w-100"><i class="bi bi-check2 me-1"></i> Update status</button>
+                </form>
+            </div>
+        </section>
+
+        <section class="card border-0 shadow-sm rounded-3 mb-4">
+            <div class="card-body p-4">
+                <h3 class="h5 fw-bold mb-3">Assigned to</h3>
+                <form asp-action="Assign" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <select name="assignedToUserId" class="form-select mb-3" aria-label="Assigned to">
+                        <option value="">Nobody yet</option>
+                        @foreach (var member in (IList<IdentityUser>)ViewBag.Admins)
+                        {
+                            <option value="@member.Id" selected="@(Model.AssignedToUserId == member.Id)">@member.Email</option>
+                        }
+                    </select>
+                    <button type="submit" class="btn btn-admin-outline w-100">Save assignment</button>
+                </form>
+            </div>
+        </section>
+
+        @if (((List<Quotation>)ViewBag.Quotations).Count > 0)
+        {
+            <section class="card border-0 shadow-sm rounded-3 mb-4">
+                <div class="card-body p-4">
+                    <h3 class="h5 fw-bold mb-3">Quotations</h3>
+                    @foreach (var quote in (List<Quotation>)ViewBag.Quotations)
+                    {
+                        <a class="admin-content-link" asp-controller="Quotations" asp-action="Details" asp-route-id="@quote.Id">@quote.QuoteNumber<span class="ms-auto">@quote.Status</span></a>
+                    }
+                </div>
+            </section>
+        }
+
+        <section class="card border-0 shadow-sm rounded-3">
+            <div class="card-body p-4">
+                <h3 class="h6 fw-bold">Suggested next step</h3>
+                <p class="text-muted small mb-0">Contact the customer to confirm artwork, quantity, specifications, and delivery timing before preparing a quote.</p>
+            </div>
+        </section>
+    </div>
+</div>

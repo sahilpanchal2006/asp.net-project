@@ -1,0 +1,1560 @@
+/* ==========================================================================
+   GROW SALE PRODUCTS - COMMERCIAL PRINT STUDIO & MANUFACTURING STYLESHEET
+   Genre: Commercial Screen Printing, Luxury Business Cards, Bill Books,
+          Event Invitations, Flex Banners, LED Glow Signs, Merchandise & Apparel
+   Palette: Process CMYK Inks, Archival Paper Stock, Fine Registration Guides
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. DESIGN TOKENS & VARIABLES
+   -------------------------------------------------------------------------- */
+:root {
+  /* CMYK Inks & Brand Colors */
+  --ink: #0f172a;               /* Deep Carbon Black (Key Ink) */
+  --ink-light: #1e293b;         /* Slate Graphite */
+  --ink-rgb: 15, 23, 42;
+  
+  --paper: #faf9f6;             /* Warm Archival Linen/Paper Base */
+  --paper-card: #ffffff;        /* Pure White Cardstock */
+  --paper-soft: #f2eee8;        /* Natural Kraft / Sample Board */
+  --paper-cream: #fbf8f2;       /* Shimmer Cream */
+  --paper-dark: #121a24;        /* Dark Press Substrate */
+
+  /* Authentic CMYK Process Colors */
+  --cmyk-cyan: #0099cc;         /* Process Cyan / Registration Blue */
+  --cmyk-cyan-light: #e0f2fe;
+  --cmyk-magenta: #d81b60;      /* Process Magenta / Carmine Brand Red */
+  --cmyk-magenta-hover: #b7154f;
+  --cmyk-magenta-light: rgba(216, 27, 96, 0.08);
+  --cmyk-yellow: #f59e0b;       /* Process Yellow / Warm Gold Foil */
+  --cmyk-yellow-light: #fef3c7;
+  --cmyk-key: #0f172a;          /* Process Key Black */
+
+  /* Semantic Brand Aliases */
+  --magenta: var(--cmyk-magenta);
+  --magenta-hover: var(--cmyk-magenta-hover);
+  --yellow: var(--cmyk-yellow);
+  --cyan: var(--cmyk-cyan);
+
+  /* Lines & Borders (Hairline Registration Rules) */
+  --line: #e2ddd5;
+  --line-strong: #c8c2b7;
+  --line-dark: rgba(255, 255, 255, 0.12);
+
+  /* Typography Colors */
+  --text-main: #0f172a;
+  --text-muted: #536171;
+  --text-light: #8896a6;
+
+  /* Accent & Status Colors */
+  --success-green: #16a34a;
+
+  /* Border Radii */
+  --radius-xs: 3px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 9999px;
+
+  /* Shadows (Tactile Paper & Foil Depths) */
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --shadow-md: 0 4px 14px -2px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 12px 28px -4px rgba(15, 23, 42, 0.12), 0 4px 12px -2px rgba(15, 23, 42, 0.06);
+  --shadow-xl: 0 24px 48px -12px rgba(15, 23, 42, 0.18);
+  --shadow-brand: 0 8px 24px -4px rgba(216, 27, 96, 0.35);
+  --shadow-gold: 14px 14px 0 var(--cmyk-yellow);
+}
+
+/* --------------------------------------------------------------------------
+   2. GLOBAL RESETS & TYPOGRAPHY
+   -------------------------------------------------------------------------- */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  text-size-adjust: 100%;
+}
+
+body {
+  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: var(--text-main);
+  background-color: var(--paper);
+  font-size: 15px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--ink);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: clamp(2.4rem, 5.5vw, 4.5rem);
+  line-height: 1.05;
+}
+
+h2 {
+  font-size: clamp(1.85rem, 3.8vw, 3rem);
+  line-height: 1.12;
+}
+
+h3 {
+  font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+}
+
+p {
+  margin-bottom: 1rem;
+}
+
+a {
+  color: var(--magenta);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+a:hover {
+  color: var(--magenta-hover);
+}
+
+/* Selection Highlight */
+::selection {
+  background-color: var(--magenta);
+  color: #ffffff;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--cmyk-cyan);
+  outline-offset: 3px;
+}
+
+section[id],
+div[id^="cat-"] {
+  scroll-margin-top: 6rem;
+}
+
+/* --------------------------------------------------------------------------
+   3. PRINT SPECIFIC ACCENTS & CMYK STRIP
+   -------------------------------------------------------------------------- */
+/* CMYK Calibration Strip running on bars */
+.cmyk-bar {
+  display: flex;
+  width: 100%;
+  height: 4px;
+}
+
+.cmyk-bar span {
+  flex: 1;
+  height: 100%;
+}
+
+.cmyk-bar .cmyk-c { background-color: var(--cmyk-cyan); }
+.cmyk-bar .cmyk-m { background-color: var(--cmyk-magenta); }
+.cmyk-bar .cmyk-y { background-color: var(--cmyk-yellow); }
+.cmyk-bar .cmyk-k { background-color: var(--cmyk-key); }
+
+/* Eyebrow / Kicker text (Press Stamp style) */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--magenta);
+  margin-bottom: 0.6rem;
+}
+
+.eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background-color: currentColor;
+  border-radius: 1px;
+}
+
+.hero .eyebrow {
+  color: var(--yellow);
+}
+
+.hero .eyebrow::before {
+  background-color: var(--yellow);
+}
+
+.text-brand {
+  color: var(--magenta) !important;
+}
+
+.text-gold {
+  color: var(--yellow) !important;
+}
+
+/* --------------------------------------------------------------------------
+   4. TOP BAR & NOTIFICATION HEADER
+   -------------------------------------------------------------------------- */
+.topline {
+  background: var(--ink);
+  color: #ffffff;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  position: relative;
+}
+
+/* CMYK hairline accent directly under topline */
+.topline::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, 
+    var(--cmyk-cyan) 0% 25%, 
+    var(--cmyk-magenta) 25% 50%, 
+    var(--cmyk-yellow) 50% 75%, 
+    #ffffff 75% 100%
+  );
+  opacity: 0.85;
+}
+
+.topline a {
+  color: #ffffff;
+  transition: opacity 0.2s ease, color 0.2s ease;
+}
+
+.topline a:hover {
+  color: var(--yellow);
+  opacity: 1;
+}
+
+.topline .tracking-wider {
+  letter-spacing: 0.12em;
+  font-size: 0.72rem;
+}
+
+/* --------------------------------------------------------------------------
+   5. NAVBAR & BRAND IDENTITY
+   -------------------------------------------------------------------------- */
+.navbar {
+  background: rgba(250, 249, 246, 0.95) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line) !important;
+  padding: 0.8rem 0;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.navbar-brand {
+  letter-spacing: -0.04em;
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--ink) !important;
+  display: inline-flex;
+  align-items: center;
+}
+
+.navbar-brand em {
+  font-style: normal;
+  color: var(--magenta);
+  font-weight: 700;
+  margin-left: 3px;
+}
+
+/* Embossed Print Stamp Brand Mark */
+.brand-mark {
+  display: inline-grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--cmyk-magenta) 0%, #a21345 100%);
+  color: #ffffff;
+  width: 34px;
+  height: 34px;
+  margin-right: 10px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 2px 6px rgba(216, 27, 96, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  position: relative;
+}
+
+.brand-logo {
+  display: block;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+}
+
+.navbar-brand .brand-logo {
+  margin-right: 10px;
+}
+
+.nav-link {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink) !important;
+  padding: 0.5rem 0.85rem !important;
+  position: relative;
+  transition: color 0.2s ease;
+}
+
+.nav-link:hover,
+.nav-link:focus,
+.nav-link.active {
+  color: var(--magenta) !important;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0.85rem;
+  right: 0.85rem;
+  height: 2px;
+  background: var(--magenta);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.25s ease;
+}
+
+.nav-link:hover::after,
+.nav-link.active::after {
+  transform: scaleX(1);
+}
+
+/* --------------------------------------------------------------------------
+   6. BUTTONS & INTERACTIVE ELEMENTS
+   -------------------------------------------------------------------------- */
+.btn {
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 0.9rem;
+  letter-spacing: -0.01em;
+  border-radius: var(--radius-sm);
+  padding: 0.7rem 1.35rem;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  position: relative;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+/* Primary Brand Button (Process Magenta Press Action) */
+.btn-brand {
+  background-color: var(--magenta);
+  border-color: var(--magenta);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(216, 27, 96, 0.3);
+}
+
+.btn-brand:hover,
+.btn-brand:focus {
+  background-color: var(--magenta-hover);
+  border-color: var(--magenta-hover);
+  color: #ffffff;
+  box-shadow: 0 6px 20px rgba(216, 27, 96, 0.45);
+}
+
+.btn-brand i {
+  transition: transform 0.2s ease;
+}
+
+.btn-brand:hover i {
+  transform: translate(2px, -2px);
+}
+
+/* Outline Light Button for Dark Sections */
+.btn-outline-light {
+  border-color: rgba(255, 255, 255, 0.4);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(4px);
+}
+
+.btn-outline-light:hover {
+  background-color: #ffffff;
+  border-color: #ffffff;
+  color: var(--ink);
+}
+
+/* Underline link with animated border */
+.under-link {
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 600;
+  border-bottom: 2px solid var(--magenta);
+  padding-bottom: 3px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+
+.under-link:hover {
+  color: var(--magenta);
+  border-color: var(--ink);
+  transform: translateX(3px);
+}
+
+/* --------------------------------------------------------------------------
+   7. HERO SECTION (Dark Press Atmosphere)
+   -------------------------------------------------------------------------- */
+.hero {
+  background: var(--ink);
+  color: #ffffff;
+  min-height: 640px;
+  position: relative;
+  overflow: hidden;
+  padding: 60px 0;
+}
+
+/* Technical Press Grid Pattern */
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  background-image: 
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(circle at 60% 40%, #000000 30%, transparent 85%);
+  pointer-events: none;
+}
+
+/* Ambient CMYK Ink Glow */
+.hero::after {
+  content: "";
+  position: absolute;
+  width: 580px;
+  height: 580px;
+  border-radius: 50%;
+  right: -240px;
+  top: -200px;
+  background: radial-gradient(circle, rgba(216, 27, 96, 0.55) 0%, rgba(216, 27, 96, 0) 70%);
+  filter: blur(40px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  width: 450px;
+  height: 450px;
+  border-radius: 50%;
+  left: -200px;
+  bottom: -200px;
+  background: radial-gradient(circle, rgba(0, 153, 204, 0.25) 0%, rgba(0, 153, 204, 0) 70%);
+  filter: blur(50px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero h1 {
+  color: #ffffff;
+  font-size: clamp(3rem, 6.5vw, 5.8rem);
+  line-height: 0.96;
+  margin: 1.2rem 0;
+  letter-spacing: -0.04em;
+}
+
+.hero h1 span,
+.page-head h1 span,
+h1 span {
+  color: var(--yellow);
+  position: relative;
+  display: inline-block;
+}
+
+.hero .lead {
+  max-width: 620px;
+  font-size: 1.08rem;
+  line-height: 1.75;
+  color: rgba(255, 255, 255, 0.85) !important;
+}
+
+/* Inspected Master Print Proof Frame */
+.hero-photo {
+  height: 440px;
+  width: min(100%, 380px);
+  margin-left: auto;
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  background: #1e293b;
+  border: 10px solid #ffffff;
+  border-radius: var(--radius-xs);
+  box-shadow: var(--shadow-gold), 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+  transform: rotate(2.5deg);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
+}
+
+.hero-photo:hover {
+  transform: rotate(0deg) scale(1.02);
+  box-shadow: 16px 16px 0 var(--magenta), 0 30px 60px -12px rgba(0, 0, 0, 0.6);
+}
+
+.hero-photo > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.95) contrast(1.05);
+}
+
+.hero-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 35%, rgba(15, 23, 42, 0.92) 85%);
+  pointer-events: none;
+}
+
+.hero-photo-caption {
+  position: absolute;
+  inset: auto 24px 24px;
+  color: #ffffff;
+  z-index: 2;
+}
+
+.hero-photo-caption span,
+.hero-photo-caption small {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--yellow);
+  text-transform: uppercase;
+}
+
+.hero-photo-caption strong {
+  display: block;
+  font-size: 2.5rem;
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+  margin: 10px 0;
+  color: #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+   8. CATALOG & PORTFOLIO CARDS (Fixing Overlay & Truncation Bugs)
+   -------------------------------------------------------------------------- */
+.section-intro {
+  padding-top: 80px !important;
+}
+
+/* Universal Work & Service Card */
+.work-card {
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: #ffffff;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-md);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+  display: flex;
+  flex-direction: column;
+  min-height: 290px;
+}
+
+.work-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-xl);
+  border-color: var(--magenta);
+}
+
+.work-card img,
+.work-card .catalog-img {
+  display: block;
+  width: 100%;
+  height: 240px;
+  object-fit: cover;
+  object-position: center;
+  padding: 0;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s ease;
+  filter: saturate(0.95);
+  background: #ffffff;
+  flex-shrink: 0;
+}
+
+.work-card:hover img,
+.work-card:hover .catalog-img {
+  transform: scale(1.05);
+  filter: saturate(1.1) brightness(1.02);
+}
+
+/* Scrim Overlay with High Legibility */
+.work-card > div {
+  position: relative;
+  padding: 18px 20px 20px;
+  background: #ffffff;
+  width: 100%;
+  margin-top: auto;
+  border-top: 1px solid var(--line);
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 132px;
+}
+
+.card-link-overlay {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  cursor: pointer;
+}
+
+.card-link-overlay:focus-visible {
+  outline: 0;
+  box-shadow: inset 0 0 0 4px var(--cmyk-cyan);
+}
+
+.work-card small {
+  display: block;
+  color: var(--magenta);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.work-card strong {
+  display: block;
+  font-size: 1.08rem;
+  line-height: 1.3;
+  color: var(--ink);
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.service-card-description {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  margin: 0 0 4px;
+}
+
+.featured-work-card .service-card-description {
+  -webkit-line-clamp: 2;
+}
+
+/* Featured Work Card Specifics */
+.featured-work-card {
+  min-height: 320px;
+}
+
+.featured-work-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--magenta);
+  text-decoration: none;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-top: 8px;
+  border-bottom: 1.5px solid currentColor;
+  padding-bottom: 2px;
+  transition: all 0.2s ease;
+  align-self: flex-start;
+}
+
+.featured-work-link:hover {
+  color: var(--magenta-hover);
+  border-color: currentColor;
+  transform: translateX(3px);
+}
+
+.featured-work-link i {
+  font-size: 0.75rem;
+}
+
+/* Service Index Card Specifics */
+.service-work-card {
+  min-height: 330px;
+}
+
+.service-work-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.service-work-actions a:last-child {
+  position: relative;
+  z-index: 2;
+}
+
+/* Catalog Card Style (Grid item) */
+.catalog-card {
+  background: var(--paper-card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.catalog-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--magenta);
+}
+
+.catalog-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #e2ddd5;
+}
+
+.catalog-tag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: rgba(15, 23, 42, 0.88);
+  backdrop-filter: blur(4px);
+  color: #ffffff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 4px 10px;
+  text-transform: uppercase;
+  border-radius: var(--radius-xs);
+  z-index: 2;
+}
+
+.catalog-index {
+  position: absolute;
+  bottom: 10px;
+  right: 12px;
+  background: var(--yellow);
+  color: var(--ink);
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  letter-spacing: 0.05em;
+  border-radius: var(--radius-xs);
+  z-index: 2;
+}
+
+.catalog-body {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+.catalog-body h5 {
+  font-size: 1.18rem;
+  margin-bottom: 8px;
+  line-height: 1.3;
+}
+
+.catalog-body p {
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+  margin-bottom: 18px;
+}
+
+.catalog-actions {
+  margin-top: auto;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+/* --------------------------------------------------------------------------
+   9. CATEGORY NAVIGATION PILLS
+   -------------------------------------------------------------------------- */
+.category-nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 18px;
+  background: var(--paper-card);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin: 0 6px 10px 0;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.category-nav-pill:hover,
+.category-nav-pill.active {
+  background: var(--ink);
+  color: #ffffff;
+  border-color: var(--ink);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+  transform: translateY(-2px);
+}
+
+.portfolio-filter {
+  margin: 0;
+}
+
+.portfolio-search {
+  position: relative;
+  display: block;
+  width: min(100%, 380px);
+  flex-shrink: 0;
+}
+
+.portfolio-search .bi-search {
+  position: absolute;
+  top: 50%;
+  left: 15px;
+  z-index: 1;
+  color: var(--text-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.portfolio-search .form-control {
+  min-height: 44px;
+  padding-left: 42px;
+  border-color: var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: #ffffff;
+}
+
+#portfolio-grid [hidden] {
+  display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   10. SOFT SECTION & STATS COUNTERS
+   -------------------------------------------------------------------------- */
+.section-soft {
+  background: var(--paper-soft);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 60px 0;
+  position: relative;
+}
+
+.section-soft h2 em {
+  color: var(--magenta);
+  font-style: normal;
+  font-weight: 800;
+}
+
+.counter {
+  border-top: 3px solid var(--ink);
+  padding-top: 16px;
+  position: relative;
+}
+
+/* Printer's registration dot above counter */
+.counter::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  background-color: var(--magenta);
+  border-radius: 50%;
+}
+
+.counter strong {
+  display: block;
+  font-size: clamp(2.4rem, 4.2vw, 3.4rem);
+  letter-spacing: -0.06em;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.counter span {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  font-weight: 500;
+  margin-top: 8px;
+  display: block;
+}
+
+/* --------------------------------------------------------------------------
+   11. SERVICE DETAIL HERO & SPECIFICATIONS
+   -------------------------------------------------------------------------- */
+.service-hero-art {
+  box-shadow: var(--shadow-gold), 0 20px 40px rgba(15, 23, 42, 0.12);
+  border: 4px solid #ffffff;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  max-height: 400px;
+  background: #ffffff;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.service-hero-art:hover {
+  transform: translateY(-4px);
+  box-shadow: 16px 16px 0 var(--magenta), 0 24px 48px rgba(15, 23, 42, 0.16);
+}
+
+.service-hero-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Feature Spec Cards */
+.spec-card,
+.border.bg-white {
+  border: 1.5px solid var(--line) !important;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.border.bg-white:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--magenta) !important;
+}
+
+/* --------------------------------------------------------------------------
+   12. CALL TO ACTION (CTA) BANNER
+   -------------------------------------------------------------------------- */
+.cta {
+  background: linear-gradient(135deg, var(--cmyk-magenta) 0%, #ad1457 60%, #880e4f 100%);
+  color: #ffffff;
+  padding: 56px 48px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-brand);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Subtle print halftone overlay pattern */
+.cta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1.5px, transparent 1.5px);
+  background-size: 20px 20px;
+  pointer-events: none;
+}
+
+.cta > div {
+  position: relative;
+  z-index: 1;
+}
+
+.cta h2 {
+  color: #ffffff;
+  margin: 0.4rem 0 0.8rem;
+  font-size: clamp(1.8rem, 3.2vw, 2.6rem);
+}
+
+.cta p {
+  color: rgba(255, 255, 255, 0.9);
+  max-width: 600px;
+  margin-bottom: 0;
+  font-size: 1rem;
+}
+
+.cta .eyebrow {
+  color: var(--yellow);
+}
+
+.cta .eyebrow::before {
+  background-color: var(--yellow);
+}
+
+.cta .btn-light {
+  background-color: #ffffff;
+  color: var(--magenta);
+  font-weight: 700;
+  border: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.cta .btn-light:hover {
+  background-color: var(--paper-soft);
+  color: var(--magenta-hover);
+}
+
+/* --------------------------------------------------------------------------
+   13. PAGE HEADERS (Inner Pages)
+   -------------------------------------------------------------------------- */
+.page-head {
+  background: var(--paper-soft);
+  border-bottom: 1px solid var(--line);
+  padding: 70px 0 60px;
+  position: relative;
+}
+
+.page-head h1 {
+  font-size: clamp(2.6rem, 5.5vw, 4.8rem);
+  line-height: 0.98;
+  margin-top: 0.8rem;
+}
+
+/* --------------------------------------------------------------------------
+   14. FORMS & INPUTS (Enquiry & Contact)
+   -------------------------------------------------------------------------- */
+.form-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+
+.form-control,
+.form-select {
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 0.7rem 1rem;
+  font-size: 0.92rem;
+  color: var(--ink);
+  background-color: #ffffff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--magenta);
+  box-shadow: 0 0 0 3.5px rgba(216, 27, 96, 0.15);
+  outline: none;
+}
+
+.form-control[type="file"] {
+  padding: 0.55rem 0.85rem;
+}
+
+.form-text {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* Cards on Enquiry Page */
+.card {
+  border-radius: var(--radius-md);
+  border-color: var(--line);
+}
+
+/* --------------------------------------------------------------------------
+   15. ACCORDION / FAQ
+   -------------------------------------------------------------------------- */
+.accordion-item {
+  border: 1.5px solid var(--line) !important;
+  border-radius: var(--radius-sm) !important;
+  margin-bottom: 12px;
+  overflow: hidden;
+  background-color: #ffffff;
+}
+
+.accordion-button {
+  font-weight: 600;
+  font-size: 1.02rem;
+  color: var(--ink);
+  padding: 1.15rem 1.4rem;
+  background-color: #ffffff;
+}
+
+.accordion-button:not(.collapsed) {
+  background-color: var(--paper-soft);
+  color: var(--magenta);
+  box-shadow: none;
+  border-left: 4px solid var(--magenta);
+}
+
+.accordion-button:focus {
+  box-shadow: none;
+  border-color: var(--line);
+}
+
+.accordion-body {
+  padding: 1.2rem 1.4rem;
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+
+/* --------------------------------------------------------------------------
+   16. FOOTER & CMYK TEST BAR
+   -------------------------------------------------------------------------- */
+.footer {
+  background: var(--ink);
+  color: #ffffff;
+  position: relative;
+  overflow: hidden;
+}
+
+/* CMYK Color Control Bar across footer top */
+.footer::before {
+  content: "";
+  display: block;
+  height: 4px;
+  width: 100%;
+  background: linear-gradient(90deg, 
+    var(--cmyk-cyan) 0% 25%, 
+    var(--cmyk-magenta) 25% 50%, 
+    var(--cmyk-yellow) 50% 75%, 
+    #ffffff 75% 100%
+  );
+}
+
+.footer h5,
+.footer h6 {
+  color: #ffffff;
+  letter-spacing: -0.02em;
+}
+
+.footer-title {
+  font-size: clamp(2rem, 3.5vw, 3rem);
+  line-height: 1;
+  margin: 1rem 0;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.footer-kicker {
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  color: var(--yellow);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.footer-link {
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 0.88rem;
+  font-weight: 600;
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.4);
+  padding-bottom: 3px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+
+.footer-link:hover {
+  color: var(--yellow);
+  border-color: var(--yellow);
+  transform: translateX(3px);
+}
+
+/* --------------------------------------------------------------------------
+   18. UTILITY COMPONENTS (Map, Success Icon, Badges)
+   -------------------------------------------------------------------------- */
+.map {
+  width: 100%;
+  height: 320px;
+  border: 0;
+  border-radius: var(--radius-sm);
+}
+
+.success-icon {
+  margin: 0 auto 24px;
+  width: 76px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+  background: var(--success-green);
+  color: #ffffff;
+  border-radius: 50%;
+  font-size: 2.2rem;
+  box-shadow: 0 8px 24px rgba(22, 163, 74, 0.35);
+}
+
+/* Substrate & Finish Tags */
+.badge-finish {
+  background-color: rgba(216, 27, 96, 0.1);
+  color: var(--magenta);
+  border: 1px solid rgba(216, 27, 96, 0.25);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: var(--radius-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.work-detail-image {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: #ffffff;
+  box-shadow: var(--shadow-lg);
+}
+
+.work-detail-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.work-detail-info {
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: #ffffff;
+  box-shadow: var(--shadow-md);
+}
+
+.work-detail-list > div {
+  display: grid;
+  grid-template-columns: minmax(90px, 120px) 1fr;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.work-detail-list dt {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.work-detail-list dd {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   19. RESPONSIVE MEDIA QUERIES
+   -------------------------------------------------------------------------- */
+@media (max-width: 991.98px) {
+  .hero {
+    min-height: auto;
+    padding: 40px 0 60px;
+  }
+  
+  .navbar-nav {
+    padding-top: 1rem;
+    gap: 0.5rem;
+  }
+  
+  .nav-link::after {
+    display: none;
+  }
+
+  .cta {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 40px 28px;
+  }
+  
+  .cta .btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .topline span:last-child {
+    display: none;
+  }
+  
+  .topline {
+    font-size: 0.65rem;
+  }
+
+  .hero h1 {
+    font-size: 2.75rem;
+  }
+  
+  .hero-photo {
+    transform: none !important;
+    margin: 20px auto 0;
+    width: 100%;
+    height: 360px;
+  }
+
+  .page-head {
+    padding: 50px 0 40px;
+  }
+  
+  .page-head h1 {
+    font-size: 2.4rem;
+  }
+
+  .section-intro {
+    padding-top: 50px !important;
+  }
+  
+  .work-card img,
+  .work-card .catalog-img {
+    height: 200px;
+  }
+  
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   20. PRINT MEDIA STYLES
+   -------------------------------------------------------------------------- */
+@media print {
+  .topline,
+  .navbar,
+  .cta,
+  footer {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 12pt;
+  }
+
+  .container {
+    max-width: 100% !important;
+    width: 100% !important;
+    padding: 0 !important;
+  }
+
+  .work-card,
+  .catalog-card {
+    border: 1pt solid #ccc !important;
+    box-shadow: none !important;
+    page-break-inside: avoid;
+  }
+}
+
+/* Order progress, shared by the staff pages, customer portal and public tracker */
+.order-progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.order-progress li {
+  flex: 1 1 110px;
+  padding: 0.5rem 0.6rem;
+  border-radius: 8px;
+  background: #f1f5f9;
+  color: #64748b;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.order-progress li.done {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.order-progress li.current {
+  background: #c2185b;
+  color: #fff;
+}
+
+.order-history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.order-history li {
+  border-left: 2px solid #e2e8f0;
+  padding: 0 0 1rem 1rem;
+}
+
+.order-history li:last-child {
+  padding-bottom: 0;
+}
+
+.message-thread {
+  max-height: 340px;
+  overflow-y: auto;
+}
+
+.message-bubble {
+  max-width: 85%;
+  padding: 0.6rem 0.85rem;
+  border-radius: 10px;
+  background: #f1f5f9;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.message-bubble.mine {
+  margin-left: auto;
+  background: #fdf2f8;
+}
+
+.notification-bell {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
+  color: inherit;
+  text-decoration: none;
+  font-size: 1.15rem;
+}
+
+.notification-bell .badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-size: 0.62rem;
+}
+
+/* Customer-friendly pages */
+.how-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1rem;
+  list-style: none;
+  counter-reset: step;
+  margin: 0;
+  padding: 0;
+}
+
+.how-steps li {
+  counter-increment: step;
+  position: relative;
+  padding-left: 2.75rem;
+}
+
+.how-steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #c2185b;
+  color: #fff;
+  font-weight: 700;
+}
+
+.how-steps strong,
+.how-steps span {
+  display: block;
+}
+
+.how-steps span {
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+.portal-head {
+  border-bottom: 1px solid #e2e8f0;
+  padding: 1.5rem 0 1rem;
+}
+
+.portal-head h1 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+
+.todo-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid #fbcfe8;
+  border-radius: 10px;
+  background: #fdf2f8;
+}
+
+.todo-item + .todo-item {
+  margin-top: 0.6rem;
+}
+
+.list-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid #e2e8f0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.list-row:last-child {
+  border-bottom: 0;
+}
+
+.list-row:hover {
+  color: #c2185b;
+}
+
+details > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.enquiry-form label {
+  font-weight: 600;
+}
+
+.navbar .nav-link,
+.navbar .btn {
+  white-space: nowrap;
+}

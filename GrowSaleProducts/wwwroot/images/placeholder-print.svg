@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Grow Sale Products placeholder">
+  <rect width="800" height="600" fill="#f4ecdc"/>
+  <circle cx="560" cy="210" r="130" fill="#c8281c"/>
+  <rect x="120" y="120" width="220" height="220" fill="#1a4e9e"/>
+  <path d="M240 480L400 240L560 480Z" fill="#f5b700"/>
+  <rect x="0" y="520" width="800" height="80" fill="#161616"/>
+</svg>

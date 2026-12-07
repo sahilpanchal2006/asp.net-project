@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1a1a1a"/>
+      <stop offset="100%" stop-color="#2d2d2d"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#g1)"/>
+  <!-- T-shirt graphic -->
+  <path d="M260,180 L340,210 C360,230 440,230 460,210 L540,180 L590,260 L530,300 L530,500 L270,500 L270,300 L210,260 Z" fill="#222" stroke="#c2185b" stroke-width="4"/>
+  <!-- Screen print artwork on t-shirt -->
+  <circle cx="400" cy="350" r="70" fill="#c2185b" opacity="0.9"/>
+  <polygon points="400,305 450,385 350,385" fill="#ffc107"/>
+  <circle cx="400" cy="355" r="22" fill="#00acc1"/>
+  <rect x="330" y="420" width="140" height="18" rx="9" fill="#fff" opacity="0.9"/>
+  <!-- Mesh grid lines -->
+  <line x1="230" y1="140" x2="570" y2="140" stroke="#444" stroke-dasharray="6,6"/>
+  <text x="50" y="550" font-family="'Poppins', Arial, sans-serif" font-weight="700" font-size="28" fill="#ffffff">CUSTOM APPAREL &amp; T-SHIRTS</text>
+  <text x="50" y="575" font-family="'Poppins', Arial, sans-serif" font-weight="500" font-size="16" fill="#ffc107">SILK SCREEN &amp; PIGMENT PRINTING</text>
+</svg>

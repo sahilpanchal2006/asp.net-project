@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="g3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1f1a24"/>
+      <stop offset="100%" stop-color="#321e3c"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#g3)"/>
+  <!-- Polo Uniform Outline -->
+  <path d="M280,200 L350,220 L370,190 L430,190 L450,220 L520,200 L560,270 L510,290 L510,480 L290,480 L290,290 L240,270 Z" fill="#2d1b38" stroke="#ffc107" stroke-width="3"/>
+  <!-- Collar buttons -->
+  <rect x="390" y="220" width="20" height="70" rx="3" fill="#ffc107" opacity="0.8"/>
+  <circle cx="400" cy="240" r="4" fill="#222"/>
+  <circle cx="400" cy="265" r="4" fill="#222"/>
+  <!-- Chest Emblem Badge -->
+  <rect x="440" y="270" width="45" height="40" rx="4" fill="#c2185b"/>
+  <text x="448" y="295" font-family="'Poppins', Arial, sans-serif" font-weight="700" font-size="16" fill="#ffffff">GS</text>
+  <text x="50" y="550" font-family="'Poppins', Arial, sans-serif" font-weight="700" font-size="28" fill="#ffffff">CORPORATE STAFF UNIFORMS</text>
+  <text x="50" y="575" font-family="'Poppins', Arial, sans-serif" font-weight="500" font-size="16" fill="#ffc107">CHEST EMBLEM &amp; BACK LOGO BRANDING</text>
+</svg>

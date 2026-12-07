@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="bgFlex" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0a0f1d"/>
+      <stop offset="100%" stop-color="#141c2e"/>
+    </linearGradient>
+    <filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="8" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="shadowFlex" x="-20%" y="-20%" width="150%" height="150%">
+      <feDropShadow dx="8" dy="14" stdDeviation="12" flood-color="#000" flood-opacity="0.6"/>
+    </filter>
+  </defs>
+
+  <rect width="800" height="600" fill="url(#bgFlex)"/>
+
+  <!-- LED GLOW SIGN BOARD (TOP/BACKLIT 3D ILLUMINATED BOX) -->
+  <g transform="translate(100, 50)" filter="url(#shadowFlex)">
+    <!-- Metal Frame Enclosure -->
+    <rect width="600" height="180" rx="10" fill="#1e2430" stroke="#475569" stroke-width="4"/>
+    <rect x="12" y="12" width="576" height="156" rx="6" fill="#0b1329" stroke="#00acc1" stroke-width="2"/>
+    
+    <!-- Neon LED Accent Backlight Glow -->
+    <rect x="25" y="25" width="550" height="130" rx="4" fill="#00e5ff0d"/>
+    
+    <!-- Glowing 3D Sign Content -->
+    <g filter="url(#neonGlow)">
+      <circle cx="90" cy="90" r="38" fill="none" stroke="#00e5ff" stroke-width="3"/>
+      <text x="90" y="101" text-anchor="middle" font-family="'Poppins', sans-serif" font-weight="900" font-size="28" fill="#00e5ff">GS</text>
+      
+      <text x="150" y="85" font-family="'Poppins', sans-serif" font-weight="900" font-size="34" fill="#ffffff" letter-spacing="2">GROW SALE</text>
+      <text x="150" y="118" font-family="'Poppins', sans-serif" font-weight="700" font-size="16" fill="#ffeb3b" letter-spacing="4">LED BACKLIT GLOW SIGN BOARD</text>
+    </g>
+
+    <rect x="490" y="45" width="75" height="24" rx="4" fill="#ef4444"/>
+    <text x="527" y="61" text-anchor="middle" font-family="'Poppins', sans-serif" font-weight="800" font-size="10" fill="#ffffff">24/7 LIGHT</text>
+  </g>
+
+  <!-- OUTDOOR FRONTLIT FLEX BANNER WITH GROMMETS (LOWER SECTION) -->
+  <g transform="translate(120, 260)" filter="url(#shadowFlex)">
+    <!-- Heavy Duty Flex Banner Surface -->
+    <rect width="560" height="200" rx="4" fill="#c2185b" stroke="#ffffff" stroke-width="3"/>
+    
+    <!-- Inner Border Pattern -->
+    <rect x="15" y="15" width="530" height="170" fill="none" stroke="#ffc107" stroke-width="2"/>
+    
+    <!-- Metal Eyelets/Grommets on Corners & Edges -->
+    <circle cx="8" cy="8" r="5" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
+    <circle cx="280" cy="8" r="5" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
+    <circle cx="552" cy="8" r="5" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
+    <circle cx="8" cy="192" r="5" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
+    <circle cx="280" cy="192" r="5" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
+    <circle cx="552" cy="192" r="5" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
+
+    <!-- Banner Content -->
+    <rect x="35" y="30" width="220" height="30" rx="15" fill="#ffc107"/>
+    <text x="145" y="50" text-anchor="middle" font-family="'Poppins', sans-serif" font-weight="900" font-size="12" fill="#111827" letter-spacing="1">HEAVY DUTY STAR FLEX</text>
+
+    <text x="35" y="105" font-family="'Poppins', sans-serif" font-weight="900" font-size="30" fill="#ffffff">WEATHERPROOF FLEX BANNER</text>
+    <text x="35" y="135" font-family="'Poppins', sans-serif" font-weight="600" font-size="13" fill="#fef08a">SHOP HOARDINGS · EXHIBITIONS · ROLL-UP STANDEES · PROMOTIONS</text>
+    
+    <g transform="translate(35, 155)" font-family="'Poppins', sans-serif" font-size="11" fill="#ffffff">
+      <text x="0" y="10">✔ UV Resistant Eco-Solvent Ink</text>
+      <text x="210" y="10">✔ Brass Eyelets &amp; Welded Edges</text>
+      <text x="410" y="10">✔ Custom Sizes &amp; Standees</text>
+    </g>
+  </g>
+
+  <!-- Bottom Banner Details -->
+  <rect x="0" y="500" width="800" height="100" fill="#080c16"/>
+  <line x1="0" y1="500" x2="800" y2="500" stroke="#c2185b" stroke-width="3"/>
+  
+  <text x="50" y="542" font-family="'Poppins', sans-serif" font-weight="800" font-size="24" fill="#ffffff" letter-spacing="1">FLEX BANNERS &amp; LED GLOW SIGN BOARDS</text>
+  <text x="50" y="572" font-family="'Poppins', sans-serif" font-weight="600" font-size="14" fill="#ffc107" letter-spacing="2">NORMAL FRONTLIT FLEX · BACKLIT LED GLOW SIGNS · STAR FLEX · ROLL-UP STANDEES</text>
+</svg>

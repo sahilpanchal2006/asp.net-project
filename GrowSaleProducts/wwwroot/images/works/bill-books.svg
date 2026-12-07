@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="bgBill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#111827"/>
+      <stop offset="100%" stop-color="#1f2937"/>
+    </linearGradient>
+    <filter id="shadowBill" x="-20%" y="-20%" width="150%" height="150%">
+      <feDropShadow dx="10" dy="16" stdDeviation="14" flood-color="#000" flood-opacity="0.6"/>
+    </filter>
+  </defs>
+
+  <rect width="800" height="600" fill="url(#bgBill)"/>
+
+  <!-- Triplicate Yellow Page Underneath -->
+  <g transform="translate(190, 80) rotate(5)" filter="url(#shadowBill)">
+    <rect width="440" height="380" rx="4" fill="#fff9c4" stroke="#d4cb7c" stroke-width="1.5"/>
+    <text x="360" y="30" font-family="'Poppins', sans-serif" font-weight="700" font-size="10" fill="#b7a634">TRIPLICATE</text>
+  </g>
+
+  <!-- Duplicate Pink Page Underneath -->
+  <g transform="translate(175, 75) rotate(-3)" filter="url(#shadowBill)">
+    <rect width="440" height="380" rx="4" fill="#fce4ec" stroke="#f48fb1" stroke-width="1.5"/>
+    <text x="360" y="30" font-family="'Poppins', sans-serif" font-weight="700" font-size="10" fill="#ad1457">DUPLICATE</text>
+  </g>
+
+  <!-- Main Bill Book Front (Original White Copy) -->
+  <g transform="translate(170, 60)" filter="url(#shadowBill)">
+    <!-- Bound Spine at top -->
+    <rect width="440" height="395" rx="6" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+    
+    <!-- Hardbound Black/Red Header Strip -->
+    <rect width="440" height="36" rx="4" fill="#991b1b"/>
+    <line x1="0" y1="36" x2="440" y2="36" stroke="#ffffff30" stroke-width="1"/>
+    
+    <!-- Perforation Dots -->
+    <line x1="0" y1="46" x2="440" y2="46" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+    <!-- Bill Header Content -->
+    <text x="25" y="24" font-family="'Poppins', sans-serif" font-weight="800" font-size="14" fill="#ffffff">ORIGINAL TAX INVOICE / CASH MEMO</text>
+    <text x="350" y="24" font-family="'Poppins', sans-serif" font-weight="600" font-size="12" fill="#fef08a">1 + 2 NCR COPIES</text>
+
+    <!-- Company Name and Info -->
+    <text x="25" y="80" font-family="'Poppins', sans-serif" font-weight="900" font-size="18" fill="#111827">GROW SALE PRODUCTS</text>
+    <text x="25" y="98" font-family="'Poppins', sans-serif" font-weight="500" font-size="10" fill="#4b5563">Commercial Printing &amp; Custom Packaging Solutions · Ahmedabad</text>
+    <text x="25" y="112" font-family="'Poppins', sans-serif" font-weight="500" font-size="10" fill="#4b5563">GSTIN: 24AAACG0000A1Z5 | Mo: 9724171394</text>
+
+    <!-- Sequential Number Badge -->
+    <rect x="290" y="68" width="125" height="32" rx="4" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+    <text x="300" y="89" font-family="'Courier New', monospace" font-weight="800" font-size="15" fill="#dc2626">No. 004821</text>
+
+    <!-- Date & Customer Info Lines -->
+    <line x1="25" y1="130" x2="415" y2="130" stroke="#111827" stroke-width="1.5"/>
+    
+    <text x="25" y="148" font-family="'Poppins', sans-serif" font-size="10" fill="#374151">M/s: <tspan font-weight="600">Apex Apparel &amp; Corporate Ltd.</tspan></text>
+    <text x="310" y="148" font-family="'Poppins', sans-serif" font-size="10" fill="#374151">Date: <tspan font-weight="600">27/10/2026</tspan></text>
+    
+    <!-- Table Header -->
+    <rect x="25" y="165" width="390" height="24" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1"/>
+    <text x="32" y="181" font-family="'Poppins', sans-serif" font-weight="700" font-size="9" fill="#111827">SR</text>
+    <text x="65" y="181" font-family="'Poppins', sans-serif" font-weight="700" font-size="9" fill="#111827">ITEM DESCRIPTION</text>
+    <text x="250" y="181" font-family="'Poppins', sans-serif" font-weight="700" font-size="9" fill="#111827">QTY</text>
+    <text x="300" y="181" font-family="'Poppins', sans-serif" font-weight="700" font-size="9" fill="#111827">RATE</text>
+    <text x="355" y="181" font-family="'Poppins', sans-serif" font-weight="700" font-size="9" fill="#111827">AMOUNT</text>
+
+    <!-- Table Grid Rows -->
+    <g stroke="#e5e7eb" stroke-width="1">
+      <line x1="25" y1="215" x2="415" y2="215"/>
+      <line x1="25" y1="245" x2="415" y2="245"/>
+      <line x1="25" y1="275" x2="415" y2="275"/>
+      <line x1="25" y1="305" x2="415" y2="305"/>
+      <!-- Vertical Columns -->
+      <line x1="55" y1="165" x2="55" y2="335"/>
+      <line x1="240" y1="165" x2="240" y2="335"/>
+      <line x1="290" y1="165" x2="290" y2="335"/>
+      <line x1="345" y1="165" x2="345" y2="335"/>
+    </g>
+    <rect x="25" y="165" width="390" height="170" fill="none" stroke="#9ca3af" stroke-width="1"/>
+
+    <!-- Sample Row Content -->
+    <text x="36" y="205" font-family="'Poppins', sans-serif" font-size="10" fill="#111827">1</text>
+    <text x="65" y="205" font-family="'Poppins', sans-serif" font-size="10" fill="#111827">Screen Printed Cotton Bags</text>
+    <text x="255" y="205" font-family="'Poppins', sans-serif" font-size="10" fill="#111827">500</text>
+    <text x="305" y="205" font-family="'Poppins', sans-serif" font-size="10" fill="#111827">₹24</text>
+    <text x="360" y="205" font-family="'Poppins', sans-serif" font-weight="600" font-size="10" fill="#111827">₹12,000</text>
+
+    <text x="36" y="235" font-family="'Poppins', sans-serif" font-size="10" fill="#111827">2</text>
+    <text x="65" y="235" font-family="'Poppins', sans-serif" font-size="10" fill="#111827">Visiting Cards Velvet Matte</text>
+    <text x="255" y="235" font-family="'Poppins', sans-serif" font-size="10" fill="#111827">1,000</text>
+    <text x="305" y="235" font-family="'Poppins', sans-serif" font-size="10" fill="#111827">₹1.5</text>
+    <text x="360" y="235" font-family="'Poppins', sans-serif" font-weight="600" font-size="10" fill="#111827">₹1,500</text>
+
+    <!-- Total and Signature -->
+    <rect x="240" y="305" width="175" height="30" fill="#f9fafb"/>
+    <text x="250" y="325" font-family="'Poppins', sans-serif" font-weight="700" font-size="10" fill="#111827">TOTAL:</text>
+    <text x="355" y="325" font-family="'Poppins', sans-serif" font-weight="800" font-size="11" fill="#dc2626">₹13,500</text>
+
+    <!-- Rubber Stamp and Sign -->
+    <g transform="translate(300, 345)">
+      <circle cx="50" cy="20" r="18" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="3 2" opacity="0.8"/>
+      <text x="50" y="23" text-anchor="middle" font-family="'Poppins', sans-serif" font-weight="700" font-size="7" fill="#2563eb">FOR GROW SALE</text>
+      <text x="50" y="42" text-anchor="middle" font-family="'Poppins', sans-serif" font-size="8" fill="#4b5563">Auth. Signatory</text>
+    </g>
+  </g>
+
+  <!-- Bottom Banner Details -->
+  <rect x="0" y="500" width="800" height="100" fill="#0b0f19"/>
+  <line x1="0" y1="500" x2="800" y2="500" stroke="#c2185b" stroke-width="3"/>
+  
+  <text x="50" y="542" font-family="'Poppins', sans-serif" font-weight="800" font-size="24" fill="#ffffff" letter-spacing="1">CARBONLESS NCR BILL BOOKS &amp; INVOICE BOOKS</text>
+  <text x="50" y="572" font-family="'Poppins', sans-serif" font-weight="600" font-size="14" fill="#ffc107" letter-spacing="2">DUPLICATE / TRIPLICATE NCR · GST INVOICES · CHALLANS · SERIAL NUMBERING</text>
+</svg>

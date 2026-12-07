@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="bgMerch" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="bottleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="40%" stop-color="#64748b"/>
+      <stop offset="70%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <filter id="shadowMerch" x="-20%" y="-20%" width="150%" height="150%">
+      <feDropShadow dx="8" dy="16" stdDeviation="14" flood-color="#000" flood-opacity="0.6"/>
+    </filter>
+  </defs>
+
+  <rect width="800" height="600" fill="url(#bgMerch)"/>
+
+  <!-- Showcase Platform Surface -->
+  <ellipse cx="400" cy="420" rx="360" ry="70" fill="#00000040"/>
+
+  <!-- 1. Custom Ceramic Mug (Left) -->
+  <g transform="translate(100, 180)" filter="url(#shadowMerch)">
+    <!-- Mug Handle -->
+    <path d="M 40,60 C -10,60 -10,140 40,140" fill="none" stroke="#e2e8f0" stroke-width="20" stroke-linecap="round"/>
+    <!-- Mug Body -->
+    <rect x="30" y="30" width="160" height="180" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+    <ellipse cx="110" cy="30" rx="80" ry="16" fill="#e2e8f0"/>
+    <!-- Custom Screen/Sublimation Print on Mug -->
+    <rect x="50" y="70" width="120" height="90" rx="8" fill="#c2185b"/>
+    <circle cx="110" cy="105" r="24" fill="#ffffff20"/>
+    <text x="110" y="112" text-anchor="middle" font-family="'Poppins', sans-serif" font-weight="900" font-size="20" fill="#ffffff">GS</text>
+    <text x="110" y="145" text-anchor="middle" font-family="'Poppins', sans-serif" font-weight="700" font-size="10" fill="#ffc107" letter-spacing="2">GROW SALE</text>
+    <text x="110" y="240" text-anchor="middle" font-family="'Poppins', sans-serif" font-weight="700" font-size="12" fill="#94a3b8">Ceramic Coffee Mug</text>
+  </g>
+
+  <!-- 2. Stainless Steel Sipper Bottle (Middle-Left) -->
+  <g transform="translate(320, 100)" filter="url(#shadowMerch)">
+    <!-- Bottle Cap -->
+    <rect x="30" y="0" width="50" height="24" rx="6" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
+    <rect x="42" y="24" width="26" height="15" fill="#475569"/>
+    <!-- Bottle Body -->
+    <rect x="15" y="39" width="80" height="250" rx="20" fill="url(#bottleGrad)" stroke="#64748b" stroke-width="2"/>
+    <!-- Metallic Laser Engraving / UV Print Logo -->
+    <text x="55" y="130" text-anchor="middle" font-family="'Poppins', sans-serif" font-weight="900" font-size="16" fill="#ffffff">GROW</text>
+    <text x="55" y="150" text-anchor="middle" font-family="'Poppins', sans-serif" font-weight="900" font-size="16" fill="#00acc1">SALE</text>
+    <line x1="30" y1="165" x2="80" y2="165" stroke="#ffffff50" stroke-width="1"/>
+    <text x="55" y="185" text-anchor="middle" font-family="'Poppins', sans-serif" font-weight="600" font-size="8" fill="#e2e8f0" letter-spacing="1">PREMIUM BOTTLE</text>
+    <text x="55" y="320" text-anchor="middle" font-family="'Poppins', sans-serif" font-weight="700" font-size="12" fill="#94a3b8">Insulated Sipper</text>
+  </g>
+
+  <!-- 3. Branded Corporate Diary & Pen (Right) -->
+  <g transform="translate(470, 160)" filter="url(#shadowMerch)">
+    <!-- Hardcover Notebook Diary -->
+    <rect width="220" height="270" rx="10" fill="#18181b" stroke="#3f3f46" stroke-width="3"/>
+    <!-- Bookmark Ribbon -->
+    <rect x="30" y="0" width="18" height="295" fill="#c2185b" rx="2"/>
+    <polygon points="30,295 39,285 48,295 48,270 30,270" fill="#c2185b"/>
+    <!-- Embossed Corporate Badge on Diary -->
+    <rect x="70" y="70" width="110" height="70" rx="6" fill="#27272a" stroke="#52525b" stroke-width="1.5"/>
+    <circle cx="125" cy="98" r="15" fill="#ffc107"/>
+    <text x="125" y="103" text-anchor="middle" font-family="'Poppins', sans-serif" font-weight="900" font-size="14" fill="#18181b">GS</text>
+    <text x="125" y="128" text-anchor="middle" font-family="'Poppins', sans-serif" font-weight="700" font-size="9" fill="#ffffff" letter-spacing="1">EXECUTIVE DIARY</text>
+
+    <!-- Metal Ballpoint Pen -->
+    <g transform="translate(200, 40) rotate(15)">
+      <rect width="14" height="220" rx="7" fill="#d4af37" stroke="#996515" stroke-width="1"/>
+      <rect x="2" y="20" width="10" height="30" rx="2" fill="#18181b"/>
+      <polygon points="7,230 0,220 14,220" fill="#475569"/>
+    </g>
+    <text x="110" y="295" text-anchor="middle" font-family="'Poppins', sans-serif" font-weight="700" font-size="12" fill="#94a3b8">Diary &amp; Metal Pen Set</text>
+  </g>
+
+  <!-- Bottom Banner Details -->
+  <rect x="0" y="500" width="800" height="100" fill="#090d16"/>
+  <line x1="0" y1="500" x2="800" y2="500" stroke="#c2185b" stroke-width="3"/>
+  
+  <text x="50" y="542" font-family="'Poppins', sans-serif" font-weight="800" font-size="24" fill="#ffffff" letter-spacing="1">CUSTOM MERCHANDISE &amp; PROMOTIONAL PRINTING</text>
+  <text x="50" y="572" font-family="'Poppins', sans-serif" font-weight="600" font-size="14" fill="#ffc107" letter-spacing="2">CERAMIC MUGS · STAINLESS BOTTLES · HOODIES &amp; CAPS · CORPORATE DIARIES &amp; GIFTS</text>
+</svg>

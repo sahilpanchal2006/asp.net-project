@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1100" role="img" aria-labelledby="title desc">
+  <title id="title">Print studio materials</title>
+  <desc id="desc">An editorial illustration of printed cards, ink swatches and a screen-printing frame.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#293b49"/>
+      <stop offset="1" stop-color="#17202a"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fffdf7"/>
+      <stop offset="1" stop-color="#e4e0d8"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#080d12" flood-opacity=".42"/>
+    </filter>
+  </defs>
+  <rect width="900" height="1100" fill="url(#bg)"/>
+  <circle cx="760" cy="145" r="220" fill="#b82e61" opacity=".8"/>
+  <circle cx="140" cy="930" r="260" fill="#f3c969" opacity=".9"/>
+  <path d="M0 810C180 730 320 850 470 790s280-70 430 25v285H0Z" fill="#10181f" opacity=".55"/>
+  <g transform="translate(95 145) rotate(-8 260 360)" filter="url(#shadow)">
+    <rect width="520" height="720" rx="8" fill="#10181f" stroke="#f3c969" stroke-width="18"/>
+    <rect x="34" y="34" width="452" height="652" rx="3" fill="none" stroke="#f8f7f4" stroke-width="5" opacity=".8"/>
+    <path d="M78 510h360M78 560h240" stroke="#f8f7f4" stroke-width="8" opacity=".8"/>
+    <path d="M78 111h250" stroke="#f3c969" stroke-width="12"/>
+    <text x="78" y="225" fill="#f8f7f4" font-family="Arial,sans-serif" font-size="68" font-weight="700" letter-spacing="-4">INK</text>
+    <text x="82" y="276" fill="#f3c969" font-family="Arial,sans-serif" font-size="23" letter-spacing="5">MAKE IT LAST</text>
+    <circle cx="385" cy="165" r="56" fill="#b82e61"/>
+    <path d="M360 165h50M385 140v50" stroke="#f8f7f4" stroke-width="7"/>
+  </g>
+  <g transform="translate(455 435) rotate(13 165 235)" filter="url(#shadow)">
+    <rect width="330" height="470" rx="6" fill="url(#paper)"/>
+    <rect x="34" y="35" width="262" height="150" fill="#b82e61"/>
+    <rect x="34" y="213" width="125" height="125" fill="#f3c969"/>
+    <rect x="171" y="213" width="125" height="125" fill="#293b49"/>
+    <path d="M34 380h230" stroke="#17202a" stroke-width="12"/>
+    <path d="M34 412h168" stroke="#66707a" stroke-width="7"/>
+  </g>
+  <g transform="translate(555 80) rotate(20 110 75)" filter="url(#shadow)">
+    <rect width="220" height="150" rx="5" fill="#f8f7f4"/>
+    <rect x="20" y="20" width="180" height="35" fill="#f3c969"/>
+    <rect x="20" y="77" width="116" height="10" fill="#17202a"/>
+    <rect x="20" y="101" width="155" height="8" fill="#66707a"/>
+  </g>
+  <g opacity=".8">
+    <circle cx="720" cy="825" r="16" fill="#f8f7f4"/>
+    <circle cx="770" cy="865" r="9" fill="#b82e61"/>
+    <path d="M690 910h120" stroke="#f3c969" stroke-width="7"/>
+  </g>
+</svg>

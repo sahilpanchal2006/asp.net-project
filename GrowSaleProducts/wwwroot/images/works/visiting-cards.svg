@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f1115"/>
+      <stop offset="100%" stop-color="#1e222b"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffe27a"/>
+      <stop offset="50%" stop-color="#d4af37"/>
+      <stop offset="100%" stop-color="#aa8012"/>
+    </linearGradient>
+    <linearGradient id="cardDark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1f232a"/>
+      <stop offset="100%" stop-color="#121417"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="150%" height="150%">
+      <feDropShadow dx="12" dy="18" stdDeviation="15" flood-color="#000" flood-opacity="0.6"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="600" fill="url(#bg)"/>
+  
+  <!-- Subtle Grid Accent -->
+  <g stroke="#ffffff0a" stroke-width="1">
+    <line x1="0" y1="150" x2="800" y2="150"/>
+    <line x1="0" y1="300" x2="800" y2="300"/>
+    <line x1="0" y1="450" x2="800" y2="450"/>
+    <line x1="200" y1="0" x2="200" y2="600"/>
+    <line x1="400" y1="0" x2="400" y2="600"/>
+    <line x1="600" y1="0" x2="600" y2="600"/>
+  </g>
+
+  <!-- Background Card (Angled Back) -->
+  <g transform="translate(140, 110) rotate(-8)" filter="url(#shadow)">
+    <rect width="380" height="220" rx="12" fill="url(#cardDark)" stroke="#3a404d" stroke-width="2"/>
+    <rect x="25" y="25" width="330" height="170" rx="8" fill="none" stroke="#ffffff10" stroke-width="1"/>
+    <!-- Spot UV Geometric Pattern -->
+    <circle cx="310" cy="110" r="60" fill="#ffffff08"/>
+    <path d="M 40,70 L 140,70" stroke="url(#gold)" stroke-width="3"/>
+    <text x="40" y="110" font-family="'Poppins', sans-serif" font-weight="800" font-size="22" fill="#fff" letter-spacing="1">GROW SALE</text>
+    <text x="40" y="132" font-family="'Poppins', sans-serif" font-weight="600" font-size="11" fill="url(#gold)" letter-spacing="3">PRINT &amp; PACKAGING</text>
+    <text x="40" y="170" font-family="'Poppins', sans-serif" font-weight="400" font-size="10" fill="#8892a4">MATTE FINISH · SPOT UV · EMBOSSING</text>
+  </g>
+
+  <!-- Foreground Luxury Card (Gold Foil Front) -->
+  <g transform="translate(240, 180) rotate(4)" filter="url(#shadow)">
+    <rect width="400" height="235" rx="14" fill="#181a1f" stroke="url(#gold)" stroke-width="2.5"/>
+    <rect x="18" y="18" width="364" height="199" rx="10" fill="none" stroke="url(#gold)" stroke-width="1" stroke-dasharray="4 4" opacity="0.6"/>
+    
+    <!-- Logo Icon / Crest -->
+    <g transform="translate(50, 48)">
+      <polygon points="20,0 40,15 40,45 20,60 0,45 0,15" fill="none" stroke="url(#gold)" stroke-width="2.5"/>
+      <text x="20" y="38" text-anchor="middle" font-family="'Poppins', sans-serif" font-weight="900" font-size="20" fill="url(#gold)">GS</text>
+    </g>
+
+    <!-- Company & Details -->
+    <text x="110" y="70" font-family="'Poppins', sans-serif" font-weight="800" font-size="22" fill="#ffffff" letter-spacing="1">GROW SALE</text>
+    <text x="110" y="92" font-family="'Poppins', sans-serif" font-weight="700" font-size="11" fill="url(#gold)" letter-spacing="3">PREMIUM BUSINESS CARDS</text>
+    
+    <!-- Divider -->
+    <line x1="50" y1="125" x2="350" y2="125" stroke="url(#gold)" stroke-width="1.5" opacity="0.5"/>
+
+    <!-- Contact & Specifications Icons/Text -->
+    <g transform="translate(50, 145)" font-family="'Poppins', sans-serif" font-size="11" fill="#e2e8f0">
+      <circle cx="6" cy="6" r="4" fill="url(#gold)"/>
+      <text x="18" y="10" font-weight="600">350 - 450 GSM Velvet Touch &amp; Metallic Stock</text>
+      
+      <circle cx="6" cy="30" r="4" fill="url(#gold)"/>
+      <text x="18" y="34" font-weight="600">Single &amp; Double Sided Multi-Color Printing</text>
+      
+      <circle cx="6" cy="54" r="4" fill="url(#gold)"/>
+      <text x="18" y="58" font-weight="600">Gold / Silver Foil Stamping &amp; Raised Spot UV</text>
+    </g>
+  </g>
+
+  <!-- Bottom Banner Details -->
+  <rect x="0" y="500" width="800" height="100" fill="#0d0f13"/>
+  <line x1="0" y1="500" x2="800" y2="500" stroke="#c2185b" stroke-width="3"/>
+  
+  <text x="50" y="542" font-family="'Poppins', sans-serif" font-weight="800" font-size="24" fill="#ffffff" letter-spacing="1">BUSINESS CARDS &amp; VISITING CARDS</text>
+  <text x="50" y="572" font-family="'Poppins', sans-serif" font-weight="600" font-size="14" fill="#ffc107" letter-spacing="2">LUXURY MATTE · GLOSS · SPOT UV · EMBOSSED GOLD FOIL</text>
+</svg>

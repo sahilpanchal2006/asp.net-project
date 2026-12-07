@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffd54f"/>
+      <stop offset="50%" stop-color="#ffb300"/>
+      <stop offset="100%" stop-color="#ff8f00"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="#1e1814"/>
+  <!-- Card Base -->
+  <rect x="250" y="160" width="300" height="300" rx="8" fill="#2d221b" stroke="url(#gold)" stroke-width="4"/>
+  <rect x="270" y="180" width="260" height="260" rx="4" fill="none" stroke="url(#gold)" stroke-width="1.5" stroke-dasharray="4,4"/>
+  <!-- Ornate Center Pattern -->
+  <circle cx="400" cy="310" r="50" fill="none" stroke="url(#gold)" stroke-width="3"/>
+  <polygon points="400,270 425,310 400,350 375,310" fill="url(#gold)"/>
+  <circle cx="400" cy="310" r="10" fill="#c2185b"/>
+  <text x="50" y="550" font-family="'Poppins', Arial, sans-serif" font-weight="700" font-size="28" fill="#ffffff">SERIGRAPHY &amp; METALLIC FOIL</text>
+  <text x="50" y="575" font-family="'Poppins', Arial, sans-serif" font-weight="500" font-size="16" fill="#ffd54f">FINE ART, INVITATIONS &amp; LUXURY PAPERS</text>
+</svg>

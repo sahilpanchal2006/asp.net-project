@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="bgInvite" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#140a12"/>
+      <stop offset="100%" stop-color="#2c0f24"/>
+    </linearGradient>
+    <linearGradient id="goldInvite" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff0aa"/>
+      <stop offset="50%" stop-color="#e2ba4d"/>
+      <stop offset="100%" stop-color="#b88d22"/>
+    </linearGradient>
+    <linearGradient id="cardInvite" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2a0d22"/>
+      <stop offset="100%" stop-color="#190614"/>
+    </linearGradient>
+    <filter id="shadowInvite" x="-20%" y="-20%" width="150%" height="150%">
+      <feDropShadow dx="8" dy="16" stdDeviation="14" flood-color="#000" flood-opacity="0.7"/>
+    </filter>
+  </defs>
+
+  <rect width="800" height="600" fill="url(#bgInvite)"/>
+
+  <!-- Envelope in Background -->
+  <g transform="translate(160, 60)" filter="url(#shadowInvite)">
+    <polygon points="0,0 480,0 240,160" fill="#38102e" stroke="url(#goldInvite)" stroke-width="1.5"/>
+    <rect y="70" width="480" height="260" rx="8" fill="#25091e" stroke="url(#goldInvite)" stroke-width="1.5"/>
+    <polygon points="0,330 480,330 240,190" fill="#2d0b25" opacity="0.8"/>
+    <!-- Wax Seal -->
+    <circle cx="240" cy="180" r="28" fill="#9d1249" stroke="url(#goldInvite)" stroke-width="2"/>
+    <circle cx="240" cy="180" r="22" fill="#750b35"/>
+    <text x="240" y="187" text-anchor="middle" font-family="'Poppins', serif" font-weight="900" font-size="18" fill="url(#goldInvite)">GS</text>
+  </g>
+
+  <!-- Foreground Elegant Invitation Card -->
+  <g transform="translate(200, 110)" filter="url(#shadowInvite)">
+    <rect width="400" height="360" rx="12" fill="url(#cardInvite)" stroke="url(#goldInvite)" stroke-width="2.5"/>
+    
+    <!-- Ornate Inner Border -->
+    <rect x="18" y="18" width="364" height="324" rx="8" fill="none" stroke="url(#goldInvite)" stroke-width="1" stroke-dasharray="8 4" opacity="0.8"/>
+    <rect x="26" y="26" width="348" height="308" rx="6" fill="none" stroke="url(#goldInvite)" stroke-width="1.5" opacity="0.5"/>
+    
+    <!-- Corner Ornaments -->
+    <circle cx="26" cy="26" r="6" fill="url(#goldInvite)"/>
+    <circle cx="374" cy="26" r="6" fill="url(#goldInvite)"/>
+    <circle cx="26" cy="334" r="6" fill="url(#goldInvite)"/>
+    <circle cx="374" cy="334" r="6" fill="url(#goldInvite)"/>
+
+    <!-- Floral / Crest Motif Top -->
+    <path d="M 180,65 Q 200,45 220,65 Q 200,55 180,65 Z" fill="url(#goldInvite)"/>
+    <circle cx="200" cy="50" r="5" fill="url(#goldInvite)"/>
+
+    <!-- Main Headings -->
+    <text x="200" y="95" text-anchor="middle" font-family="'Georgia', serif" font-style="italic" font-size="16" fill="url(#goldInvite)" letter-spacing="3">Cordially Invited</text>
+    <text x="200" y="135" text-anchor="middle" font-family="'Georgia', serif" font-weight="700" font-size="28" fill="#ffffff" letter-spacing="2">ROYAL INVITATION</text>
+    <text x="200" y="165" text-anchor="middle" font-family="'Poppins', sans-serif" font-weight="600" font-size="12" fill="url(#goldInvite)" letter-spacing="4">WEDDINGS &amp; CEREMONIES</text>
+    
+    <line x1="80" y1="185" x2="320" y2="185" stroke="url(#goldInvite)" stroke-width="1.2" opacity="0.7"/>
+
+    <!-- Features Body -->
+    <g transform="translate(60, 210)" font-family="'Poppins', sans-serif" font-size="12" fill="#fce4ec">
+      <text x="0" y="10" font-weight="500">✨ Premium Imported Shimmer &amp; Textured Board</text>
+      <text x="0" y="38" font-weight="500">✨ Gold, Silver &amp; Rose Gold Hot Foil Stamping</text>
+      <text x="0" y="66" font-weight="500">✨ Precision Laser-Cut Floral &amp; Traditional Motifs</text>
+      <text x="0" y="94" font-weight="500">✨ Custom Monogram Wax Seals &amp; Designer Envelopes</text>
+    </g>
+  </g>
+
+  <!-- Bottom Banner Details -->
+  <rect x="0" y="500" width="800" height="100" fill="#0d080c"/>
+  <line x1="0" y1="500" x2="800" y2="500" stroke="#c2185b" stroke-width="3"/>
+  
+  <text x="50" y="542" font-family="'Poppins', sans-serif" font-weight="800" font-size="24" fill="#ffffff" letter-spacing="1">CUSTOM INVITATION CARDS &amp; WEDDING STATIONERY</text>
+  <text x="50" y="572" font-family="'Poppins', sans-serif" font-weight="600" font-size="14" fill="#ffc107" letter-spacing="2">WEDDING INVITATIONS · EVENT INVITES · METALLIC FOIL · DIE-CUT CARDS</text>
+</svg>

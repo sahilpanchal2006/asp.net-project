@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" role="img" aria-labelledby="poster-title">
+  <title id="poster-title">Grow Sale Products poster: print with purpose</title>
+  <rect width="400" height="500" fill="#fffdf6"/>
+  <circle cx="290" cy="130" r="92" fill="#c8281c"/>
+  <path d="M0 0H170V170A170 170 0 0 1 0 0Z" fill="#1a4e9e"/>
+  <rect x="0" y="210" width="120" height="120" fill="#f5b700"/>
+  <path d="M120 330L240 210V330Z" fill="#161616"/>
+  <g transform="rotate(-45 200 300)">
+    <rect x="-120" y="262" width="640" height="16" fill="#1a4e9e"/>
+    <rect x="-120" y="284" width="640" height="6" fill="#161616"/>
+  </g>
+  <rect x="0" y="360" width="400" height="140" fill="#161616"/>
+  <rect x="0" y="352" width="100" height="8" fill="#c8281c"/>
+  <rect x="100" y="352" width="100" height="8" fill="#1a4e9e"/>
+  <rect x="200" y="352" width="100" height="8" fill="#f5b700"/>
+  <rect x="300" y="352" width="100" height="8" fill="#fffdf6"/>
+  <text x="24" y="412" fill="#fffdf6" font-family="Futura, 'Century Gothic', 'Trebuchet MS', Arial, sans-serif" font-size="44" font-weight="800" letter-spacing="1">PRINT WITH</text>
+  <text x="24" y="460" fill="#f5b700" font-family="Futura, 'Century Gothic', 'Trebuchet MS', Arial, sans-serif" font-size="44" font-weight="800" letter-spacing="1">PURPOSE</text>
+  <text x="24" y="486" fill="#fffdf6" font-family="Futura, 'Century Gothic', 'Trebuchet MS', Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="3">GROW SALE PRODUCTS, EST. 2000</text>
+</svg>

@@ -1,0 +1,86 @@
+@model Invoice
+@{
+    ViewData["Title"] = $"Invoice {Model.InvoiceNumber}";
+    var methods = (string[])ViewBag.PaymentMethods;
+}
+
+<a asp-action="Index" class="small text-muted text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Back to invoices</a>
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mt-2 mb-4">
+    <div>
+        <h2 class="h3 fw-bold mb-1">@Model.InvoiceNumber <span class="badge @StatusBadge.For(Model.PaymentStatus) align-middle fs-6">@Model.PaymentStatus</span></h2>
+        <p class="text-muted mb-0">Issued @Model.IssueDate.ToString("dd MMM yyyy") &bull; Due @Model.DueDate.ToString("dd MMM yyyy") &bull; <a asp-controller="Orders" asp-action="Details" asp-route-id="@Model.OrderId">@Model.Order?.OrderNumber</a></p>
+    </div>
+    <a asp-action="Print" asp-route-id="@Model.Id" target="_blank" class="btn btn-admin-outline"><i class="bi bi-printer me-1"></i> Print / PDF</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="admin-table-card mb-4">
+            <div class="p-3 px-4 border-bottom"><h3 class="h5 fw-bold mb-0">Payments received</h3></div>
+            <div class="table-responsive">
+                <table class="table admin-table align-middle">
+                    <thead><tr><th>Date</th><th>Method</th><th>Reference</th><th>Recorded by</th><th class="text-end">Amount</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var payment in Model.Payments.OrderByDescending(x => x.PaidOn))
+                        {
+                            <tr>
+                                <td class="text-nowrap">@payment.PaidOn.ToString("dd MMM yyyy")</td>
+                                <td>@payment.Method</td>
+                                <td>@payment.Reference</td>
+                                <td class="small text-muted">@payment.RecordedBy</td>
+                                <td class="text-end text-nowrap">₹@payment.Amount.ToString("N2")</td>
+                                <td class="text-end">
+                                    @if (User.IsInRole(AppRoles.Admin) && !payment.OnlinePaymentId.HasValue)
+                                    {
+                                        <form asp-action="DeletePayment" asp-route-id="@payment.Id" method="post" onsubmit="return confirm('Remove this payment?');">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Remove payment"><i class="bi bi-trash"></i></button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                        @if (Model.Payments.Count == 0)
+                        {
+                            <tr><td colspan="6" class="text-center text-muted py-4">No payments recorded yet.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        @if (Model.Balance > 0)
+        {
+            <form asp-action="AddPayment" asp-route-id="@Model.Id" method="post" class="admin-form-card">
+                <h3 class="h5 fw-bold mb-3">Record a payment</h3>
+                <div class="row g-3">
+                    <div class="col-md-3"><label for="amount">Amount (₹)</label><input id="amount" name="amount" type="number" min="0.01" step="0.01" max="@Model.Balance" value="@Model.Balance" class="form-control" required /></div>
+                    <div class="col-md-3">
+                        <label for="method">Method</label>
+                        <select id="method" name="method" class="form-select">
+                            @foreach (var method in methods)
+                            {
+                                <option>@method</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3"><label for="paidOn">Date</label><input id="paidOn" name="paidOn" type="date" value="@DateTime.Today.ToString("yyyy-MM-dd")" max="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" required /></div>
+                    <div class="col-md-3"><label for="reference">Reference</label><input id="reference" name="reference" class="form-control" maxlength="100" placeholder="UPI or cheque no." /></div>
+                </div>
+                <button type="submit" class="btn btn-admin-primary mt-3"><i class="bi bi-check2 me-1"></i> Record payment</button>
+            </form>
+        }
+    </div>
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-3 p-4">
+            <h3 class="h5 fw-bold mb-3">Summary</h3>
+            <strong>@Model.Order?.ClientName</strong>
+            <span class="text-muted small d-block mb-3">@Model.Order?.Title</span>
+            <div class="d-flex justify-content-between small"><span class="text-muted">Amount</span><span>₹@Model.Amount.ToString("N2")</span></div>
+            <div class="d-flex justify-content-between small"><span class="text-muted">GST @Model.GstPercent.ToString("0.##")%</span><span>₹@Model.GstAmount.ToString("N2")</span></div>
+            <div class="d-flex justify-content-between fw-bold mt-1"><span>Total</span><span>₹@Model.Total.ToString("N2")</span></div>
+            <hr />
+            <div class="d-flex justify-content-between small"><span class="text-muted">Paid</span><span>₹@Model.PaidAmount.ToString("N2")</span></div>
+            <div class="d-flex justify-content-between fw-bold mt-1"><span>Balance</span><span>₹@Model.Balance.ToString("N2")</span></div>
+        </div>
+    </div>
+</div>

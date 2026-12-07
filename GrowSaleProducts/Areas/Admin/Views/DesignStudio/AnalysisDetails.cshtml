@@ -1,0 +1,52 @@
+@model DesignAnalysis
+@using GrowSaleProducts.Services
+@{
+    ViewData["Title"] = "Design Check";
+    var isPdf = Model.FileFormat == UploadInspector.Pdf;
+}
+
+<a asp-action="Analyses" class="small text-muted text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Back to results</a>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2 mb-3">
+    <h2 class="h3 fw-bold mb-0 text-break">@Model.OriginalFileName</h2>
+    <div class="d-flex flex-wrap gap-2">
+        @if (Model.EnquiryId.HasValue)
+        {
+            <a class="btn btn-admin-outline" asp-controller="Enquiries" asp-action="Details" asp-route-id="@Model.EnquiryId">Enquiry #@Model.EnquiryId</a>
+        }
+        @if (Model.CustomerDesignId.HasValue)
+        {
+            <a class="btn btn-admin-outline" asp-action="DesignDetails" asp-route-id="@Model.CustomerDesignId">Open design</a>
+        }
+        <a class="btn btn-admin-primary" asp-area="" asp-controller="DesignChecker" asp-action="Report" asp-route-id="@Model.Id"><i class="bi bi-file-earmark-pdf me-1"></i>PDF report</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <partial name="_DesignAnalysisPanel" model="Model" />
+    </div>
+    <div class="col-lg-4">
+        <section class="card border-0 shadow-sm rounded-3 p-4">
+            <div class="file-preview-media mb-3">
+                @if (isPdf)
+                {
+                    <iframe src="@Url.Action("Design", "DesignChecker", new { area = "", id = Model.Id })" title="PDF preview"></iframe>
+                }
+                else
+                {
+                    <img src="@Url.Action("Design", "DesignChecker", new { area = "", id = Model.Id })" alt="The checked design" />
+                }
+            </div>
+            <dl class="file-facts mb-0">
+                <dt>Customer</dt><dd>@Model.Owner?.Email</dd>
+                <dt>File size</dt><dd>@((Model.FileSize / 1024.0 / 1024.0).ToString("0.##")) MB</dd>
+                <dt>Printing type</dt><dd>@Model.PrintTypeName</dd>
+                @if (Model.ServiceCategory is not null) { <dt>Category</dt><dd>@Model.ServiceCategory.Name</dd> }
+                @if (Model.ServiceItem is not null) { <dt>Service</dt><dd>@Model.ServiceItem.Title</dd> }
+                @if (!string.IsNullOrWhiteSpace(Model.Material)) { <dt>Material</dt><dd>@Model.Material</dd> }
+                @if (Model.Quantity.HasValue) { <dt>Quantity</dt><dd>@Model.Quantity.Value.ToString("N0")</dd> }
+                <dt>Checked on</dt><dd>@Model.CreatedAt.ToString("dd MMM yyyy, HH:mm")</dd>
+            </dl>
+        </section>
+    </div>
+</div>

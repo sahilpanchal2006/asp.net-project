@@ -1,0 +1,308 @@
+@model GrowSaleProducts.Models.Enquiry
+@{
+    ViewData["Title"] = "Enquiry Details";
+    var serviceName = Model.ServiceItem?.Title ?? "Other / custom project";
+    var analyses = (List<DesignAnalysis>)ViewBag.Analyses;
+    var quotations = (List<Quotation>)ViewBag.Quotations;
+    var admins = (IList<IdentityUser>)ViewBag.Admins;
+    var hasUrgentRequest = Model.ExpressApprovalStatus != ExpressApprovalStatuses.NotRequired;
+    var canDecide = Model.ExpressApprovalStatus is ExpressApprovalStatuses.Pending or ExpressApprovalStatuses.AlternativeSuggested;
+    var currentStep = EnquiryStatuses.StepIndex(Model.Status);
+
+    var order = quotations.Select(x => x.Order).FirstOrDefault(x => x is not null);
+    var accepted = quotations.FirstOrDefault(x => x.Status == QuoteStatuses.Accepted);
+    var liveQuote = quotations.FirstOrDefault(x => x.Status == QuoteStatuses.Sent && !x.IsExpired);
+    var expiredQuote = liveQuote is null ? quotations.FirstOrDefault(x => x.IsExpired) : null;
+    var draft = quotations.FirstOrDefault(x => x.Status == QuoteStatuses.Draft);
+    var rejected = quotations.FirstOrDefault(x => x.Status == QuoteStatuses.Rejected);
+    var finished = Model.Status is EnquiryStatuses.Closed or EnquiryStatuses.Completed;
+    var canQuote = !finished && order is null && accepted is null && liveQuote is null;
+}
+
+<a asp-action="Index" class="small text-muted text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Back to enquiries</a>
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mt-2 mb-4">
+    <div>
+        <h2 class="h3 fw-bold mb-1">
+            @Model.ClientName
+            <span class="badge align-middle @StatusBadge.For(Model.Status)">@Model.Status</span>
+        </h2>
+        <p class="text-muted mb-0">Enquiry #@Model.Id &bull; Received @Model.CreatedAt.ToString("dd MMM yyyy, HH:mm")</p>
+    </div>
+    <a href="tel:@Model.Phone" class="btn btn-admin-outline"><i class="bi bi-telephone me-1"></i> Call @Model.Phone</a>
+</div>
+
+@if (currentStep >= 0)
+{
+    <ol class="order-progress" aria-label="Enquiry progress">
+        @for (var i = 0; i < EnquiryStatuses.Steps.Length; i++)
+        {
+            var done = i < currentStep || Model.Status == EnquiryStatuses.Completed;
+            <li class="@(done ? "done" : i == currentStep ? "current" : "")" aria-current="@(i == currentStep ? "step" : null)">
+                @if (done) { <i class="bi bi-check-lg me-1" aria-hidden="true"></i> }
+                @EnquiryStatuses.Steps[i]
+            </li>
+        }
+    </ol>
+}
+
+@* Only what can be done right now. Every order starts from a quotation the customer has accepted. *@
+<section class="card border-0 shadow-sm rounded-3 p-4 mt-4 mb-4" aria-labelledby="next-step-heading">
+    <span class="small text-muted text-uppercase fw-semibold">Next step</span>
+    @if (order is not null)
+    {
+        <h3 id="next-step-heading" class="h4 fw-bold mb-1">@(order.Stage == OrderStages.Delivered ? "Order delivered" : order.Stage == OrderStages.Cancelled ? "Order cancelled" : "Order in progress")</h3>
+        <p class="text-muted mb-3">Order @order.OrderNumber is at <strong>@order.Stage</strong>.</p>
+        <div><a asp-controller="Orders" asp-action="Details" asp-route-id="@order.Id" class="btn btn-admin-primary"><i class="bi bi-kanban me-1"></i> Open order</a></div>
+    }
+    else if (Model.Status == EnquiryStatuses.Closed)
+    {
+        <h3 id="next-step-heading" class="h4 fw-bold mb-1">Closed</h3>
+        <p class="text-muted mb-0">This enquiry is closed and cannot be reopened. If the customer still needs this, record a new enquiry.</p>
+    }
+    else if (accepted is not null)
+    {
+        <h3 id="next-step-heading" class="h4 fw-bold mb-1">Quotation accepted</h3>
+        <p class="text-muted mb-3">@accepted.QuoteNumber was accepted. Convert it to an order, then assign your staff.</p>
+        <form asp-controller="Quotations" asp-action="ConvertToOrder" asp-route-id="@accepted.Id" method="post">
+            <button type="submit" class="btn btn-admin-primary"><i class="bi bi-kanban me-1"></i> Convert to order</button>
+        </form>
+    }
+    else if (liveQuote is not null)
+    {
+        <h3 id="next-step-heading" class="h4 fw-bold mb-1">Waiting for the customer</h3>
+        <p class="text-muted mb-3">@liveQuote.QuoteNumber was sent and is valid until @liveQuote.ValidUntil.ToString("dd MMM yyyy"). @(liveQuote.CustomerUserId is null ? "This client has no login, so record their answer on the quotation." : "They answer it in their account.")</p>
+        <div><a asp-controller="Quotations" asp-action="Details" asp-route-id="@liveQuote.Id" class="btn btn-admin-primary"><i class="bi bi-file-earmark-text me-1"></i> Open quotation</a></div>
+    }
+    else
+    {
+        <h3 id="next-step-heading" class="h4 fw-bold mb-1">
+            @(canDecide ? "Decide the urgent request" : draft is not null ? "Finish and send the quotation" : rejected is not null ? "Quotation rejected" : expiredQuote is not null ? "Quotation expired" : "Create a quotation")
+        </h3>
+        <p class="text-muted mb-3">
+            @if (canDecide)
+            {
+                <text>Answer the urgent request below, so the customer's quotation has the right price and date.</text>
+            }
+            else if (draft is not null)
+            {
+                <text>@draft.QuoteNumber is saved as a draft. The customer sees it once you send it.</text>
+            }
+            else if (rejected is not null)
+            {
+                <text>@rejected.QuoteNumber was rejected@(string.IsNullOrWhiteSpace(rejected.CustomerResponse) ? "." : $": \"{rejected.CustomerResponse}\""). Send a revised quotation or close this enquiry.</text>
+            }
+            else if (expiredQuote is not null)
+            {
+                <text>@expiredQuote.QuoteNumber ran out on @expiredQuote.ValidUntil.ToString("dd MMM yyyy") without an answer. Send a new one if they are still interested.</text>
+            }
+            else
+            {
+                <text>An order can only start from a quotation the customer accepts, so this comes first.</text>
+            }
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+            @if (draft is not null)
+            {
+                <a asp-controller="Quotations" asp-action="Details" asp-route-id="@draft.Id" class="btn btn-admin-primary"><i class="bi bi-file-earmark-text me-1"></i> Open draft</a>
+            }
+            else if (canQuote)
+            {
+                <a asp-controller="Quotations" asp-action="Create" asp-route-enquiryId="@Model.Id" class="btn btn-admin-primary"><i class="bi bi-file-earmark-text me-1"></i> @(rejected is not null || expiredQuote is not null ? "Create new quotation" : "Create quotation")</a>
+            }
+            @if (Model.Status == EnquiryStatuses.New)
+            {
+                <form asp-action="MarkContacted" asp-route-id="@Model.Id" method="post">
+                    <button type="submit" class="btn btn-admin-outline"><i class="bi bi-telephone-outbound me-1"></i> Mark as contacted</button>
+                </form>
+            }
+            @if (EnquiryStatuses.CanClose(Model.Status) || expiredQuote is not null)
+            {
+                <form asp-action="Close" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Close this enquiry? It cannot be reopened.');">
+                    <button type="submit" class="btn btn-outline-secondary"><i class="bi bi-x-circle me-1"></i> Close enquiry</button>
+                </form>
+            }
+        </div>
+    }
+</section>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        @if (hasUrgentRequest)
+        {
+            <section class="card border-0 shadow-sm rounded-3 p-4 mb-4 @(Model.ExpressApprovalStatus == ExpressApprovalStatuses.Pending ? "border border-danger border-2" : "")" aria-labelledby="urgent-request-heading">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <h3 id="urgent-request-heading" class="h5 fw-bold mb-0">Urgent printing request</h3>
+                    <span class="d-flex gap-2 align-items-center">
+                        <span class="priority-badge @OrderPriorities.BadgeClass(Model.PriorityType)">@Model.PriorityType.ToUpperInvariant()</span>
+                        <span class="badge @ExpressApprovalStatuses.BadgeClass(Model.ExpressApprovalStatus)">@Model.ExpressApprovalStatus</span>
+                    </span>
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-6 col-md-3"><span class="text-muted small d-block">Required completion</span><strong class="text-danger fs-5">@(Model.RequestedCompletionDate?.ToString("dd MMM yyyy") ?? "Not given")</strong></div>
+                    <div class="col-6 col-md-3"><span class="text-muted small d-block">Preferred pickup</span><strong>@(Model.PreferredPickupDate?.ToString("dd MMM yyyy") ?? "Not given")</strong></div>
+                    <div class="col-6 col-md-3"><span class="text-muted small d-block">Required quantity</span><strong>@(Model.RequiredQuantity?.ToString("N0") ?? "Not given")</strong></div>
+                    <div class="col-6 col-md-3"><span class="text-muted small d-block">Confirmed completion</span><strong>@(Model.ConfirmedCompletionDate?.ToString("dd MMM yyyy") ?? "Not confirmed")</strong></div>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(Model.UrgentReason)) { <p class="small mb-1"><strong>Reason:</strong> @Model.UrgentReason</p> }
+                @if (!string.IsNullOrWhiteSpace(Model.UrgentInstructions)) { <p class="small mb-1"><strong>Instructions:</strong> @Model.UrgentInstructions</p> }
+                @if (!string.IsNullOrWhiteSpace(Model.ExpressRejectionReason)) { <p class="small mb-1"><strong>Rejection reason sent to the customer:</strong> @Model.ExpressRejectionReason</p> }
+                @if (Model.SuggestedCompletionDate.HasValue && Model.ExpressApprovalStatus == ExpressApprovalStatuses.AlternativeSuggested) { <p class="small mb-1"><strong>Waiting for the customer to answer:</strong> you suggested @Model.SuggestedCompletionDate.Value.ToString("dd MMM yyyy").</p> }
+                @if (Model.ExpressDecidedBy is not null) { <p class="small text-muted mb-1">Last decision by @Model.ExpressDecidedBy on @Model.ExpressDecidedAt?.ToString("dd MMM yyyy, HH:mm")</p> }
+
+                <form asp-action="ExpressDecision" asp-route-id="@Model.Id" method="post" class="border-top pt-3 mt-2">
+                    <label class="form-label small fw-semibold" for="InternalNotes">Internal notes <span class="text-muted fw-normal">(the customer never sees these)</span></label>
+                    <textarea id="InternalNotes" name="InternalNotes" rows="2" maxlength="1000" class="form-control mb-3">@Model.ExpressAdminNotes</textarea>
+                    @if (canDecide)
+                    {
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold" for="ConfirmedCompletionDate">Confirm this completion date</label>
+                                <input id="ConfirmedCompletionDate" type="date" name="ConfirmedCompletionDate" class="form-control" value="@(Model.RequestedCompletionDate?.ToString("yyyy-MM-dd"))" />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold" for="SuggestedCompletionDate">Or suggest this date instead</label>
+                                <input id="SuggestedCompletionDate" type="date" name="SuggestedCompletionDate" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold" for="RejectionReason">Reason, if you reject it (sent to the customer)</label>
+                                <input id="RejectionReason" name="RejectionReason" class="form-control" maxlength="500" />
+                            </div>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" name="Decision" value="approve" class="btn btn-success"><i class="bi bi-check2 me-1"></i>Approve urgent printing</button>
+                            <button type="submit" name="Decision" value="suggest" class="btn btn-admin-outline"><i class="bi bi-calendar-event me-1"></i>Suggest alternative date</button>
+                            <button type="submit" name="Decision" value="convert" class="btn btn-admin-outline" onclick="return confirm('Convert this request to standard printing? No urgent charge will apply.');"><i class="bi bi-arrow-down-circle me-1"></i>Convert to standard</button>
+                            <button type="submit" name="Decision" value="reject" class="btn btn-outline-danger" onclick="return confirm('Reject this urgent request? The customer will be told your reason.');"><i class="bi bi-x-lg me-1"></i>Reject</button>
+                            <button type="submit" name="Decision" value="notes" class="btn btn-link btn-sm ms-auto">Save notes only</button>
+                        </div>
+                    }
+                    else
+                    {
+                        <button type="submit" name="Decision" value="notes" class="btn btn-admin-outline btn-sm">Save notes</button>
+                    }
+                </form>
+            </section>
+        }
+
+        <section class="card border-0 shadow-sm rounded-3 p-4 mb-4">
+            <h3 class="h5 fw-bold mb-3">What they asked for</h3>
+            <dl class="row mb-0">
+                <dt class="col-sm-4 text-muted fw-semibold">Service</dt>
+                <dd class="col-sm-8">@serviceName</dd>
+                <dt class="col-sm-4 text-muted fw-semibold">Quantity</dt>
+                <dd class="col-sm-8">@(Model.Quantity.HasValue ? $"{Model.Quantity.Value:N0} pieces" : "Not given")</dd>
+                @if (!string.IsNullOrWhiteSpace(Model.MaterialType))
+                {
+                    <dt class="col-sm-4 text-muted fw-semibold">Material</dt>
+                    <dd class="col-sm-8">@Model.MaterialType</dd>
+                }
+            </dl>
+            @if (!string.IsNullOrWhiteSpace(Model.Message))
+            {
+                <div class="p-3 bg-light rounded border mt-3" style="white-space: pre-wrap; overflow-wrap: anywhere;">@Model.Message</div>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.DesignFilePath))
+            {
+                var ext = System.IO.Path.GetExtension(Model.DesignFilePath).ToLowerInvariant();
+                var isImage = new[] { ".jpg", ".jpeg", ".png", ".webp", ".gif" }.Contains(ext);
+                <div class="border-top pt-3 mt-3">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                        <strong><i class="bi bi-paperclip me-1"></i>Attached file</strong>
+                        <span class="d-flex gap-2">
+                            <a asp-action="ViewDesign" asp-route-id="@Model.Id" target="_blank" rel="noopener" class="btn btn-sm btn-admin-outline"><i class="bi bi-eye me-1"></i>View</a>
+                            <a asp-action="DownloadDesign" asp-route-id="@Model.Id" class="btn btn-sm btn-admin-outline"><i class="bi bi-download me-1"></i>Download</a>
+                        </span>
+                    </div>
+                    @if (isImage)
+                    {
+                        <a asp-action="ViewDesign" asp-route-id="@Model.Id" target="_blank" rel="noopener">
+                            <img src="@Url.Action("ViewDesign", new { id = Model.Id })" alt="File attached by the customer" class="img-fluid rounded border" style="max-height: 320px; object-fit: contain;" />
+                        </a>
+                    }
+                </div>
+            }
+        </section>
+
+        @if (Model.CustomerDesign is not null)
+        {
+            <section class="card border-0 shadow-sm rounded-3 p-4 mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div class="d-flex flex-wrap align-items-center gap-3">
+                        <img src="@Url.Action("Preview", "DesignStudio", new { area = "", id = Model.CustomerDesignId })" alt="Customer design" class="rounded border" style="max-width: 130px; max-height: 100px;" />
+                        <div>
+                            <h3 class="h6 fw-bold mb-1">Design Studio design: @Model.CustomerDesign.DesignName</h3>
+                            <span class="badge @StatusBadge.For(Model.CustomerDesign.Status)">@Model.CustomerDesign.Status</span>
+                        </div>
+                    </div>
+                    <a class="btn btn-sm btn-admin-outline" asp-controller="DesignStudio" asp-action="DesignDetails" asp-route-id="@Model.CustomerDesignId">Open design</a>
+                </div>
+            </section>
+        }
+
+        @foreach (var analysis in analyses)
+        {
+            <section class="card border-0 shadow-sm rounded-3 p-4 mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                    <h3 class="h6 fw-bold mb-0">Print design check: @analysis.OriginalFileName</h3>
+                    <span class="badge @AnalysisStatuses.BadgeClass(analysis.AnalysisStatus)">@analysis.AnalysisStatus</span>
+                </div>
+                <p class="small text-muted mb-2">@(analysis.ImageWidth.HasValue ? $"{analysis.ImageWidth} × {analysis.ImageHeight}" : "") &bull; Effective DPI: @(analysis.EffectiveDpi?.ToString("0") ?? "n/a") &bull; For @analysis.PrintWidth.ToString("0.##") × @analysis.PrintHeight.ToString("0.##") @DesignUnits.Label(analysis.Unit)</p>
+                @foreach (var warning in analysis.WarningList.Take(3))
+                {
+                    <p class="small mb-1"><i class="bi bi-exclamation-triangle text-warning me-1"></i>@warning</p>
+                }
+                <a class="small" asp-controller="DesignStudio" asp-action="AnalysisDetails" asp-route-id="@analysis.Id">See full results</a>
+            </section>
+        }
+    </div>
+
+    <div class="col-lg-4">
+        <section class="card border-0 shadow-sm rounded-3 p-4 mb-4">
+            <h3 class="h5 fw-bold mb-3">Client</h3>
+            <strong>@Model.ClientName</strong>
+            @if (!string.IsNullOrWhiteSpace(Model.CompanyName)) { <span class="text-muted d-block">@Model.CompanyName</span> }
+            <a class="d-block mt-1" href="tel:@Model.Phone">@Model.Phone</a>
+            @if (!string.IsNullOrWhiteSpace(Model.Email)) { <a class="d-block" href="mailto:@Model.Email">@Model.Email</a> }
+            <p class="small text-muted mt-2 mb-0">@(Model.CustomerUserId is null ? "No website login. You record their answers." : "Has a website login and follows this in their account.")</p>
+        </section>
+
+        <section class="card border-0 shadow-sm rounded-3 p-4 mb-4">
+            <h3 class="h5 fw-bold mb-3">Quotations</h3>
+            @foreach (var quote in quotations)
+            {
+                <a class="admin-content-link" asp-controller="Quotations" asp-action="Details" asp-route-id="@quote.Id">@quote.QuoteNumber<span class="ms-auto badge @StatusBadge.For(quote.IsExpired ? null : quote.Status)">@(quote.IsExpired ? "Expired" : quote.Status)</span></a>
+            }
+            @if (quotations.Count == 0)
+            {
+                <p class="text-muted small mb-0">None yet.</p>
+            }
+        </section>
+
+        @if (admins.Count > 1)
+        {
+            <section class="card border-0 shadow-sm rounded-3 p-4 mb-4">
+                <h3 class="h5 fw-bold mb-3">Assigned to</h3>
+                <form asp-action="Assign" method="post">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <select name="assignedToUserId" class="form-select mb-3" aria-label="Assigned to">
+                        <option value="">Nobody yet</option>
+                        @foreach (var member in admins)
+                        {
+                            <option value="@member.Id" selected="@(Model.AssignedToUserId == member.Id)">@member.Email</option>
+                        }
+                    </select>
+                    <button type="submit" class="btn btn-admin-outline w-100">Save assignment</button>
+                </form>
+            </section>
+        }
+
+        @if (quotations.Count == 0)
+        {
+            <form asp-action="Delete" method="post" onsubmit="return confirm('Permanently delete this enquiry?');">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <button type="submit" class="btn btn-link btn-sm text-danger p-0"><i class="bi bi-trash me-1"></i>Delete this enquiry</button>
+            </form>
+        }
+    </div>
+</div>

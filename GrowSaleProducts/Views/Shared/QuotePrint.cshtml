@@ -1,0 +1,63 @@
+@model Quotation
+@{
+    Layout = null;
+}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quotation @Model.QuoteNumber</title>
+    <partial name="_PrintStyles" />
+</head>
+<body>
+    <div class="actions"><button type="button" onclick="window.print()">Print or save as PDF</button></div>
+    <div class="sheet">
+        <div class="head">
+            <div>
+                <h1>@Configuration["Business:Name"]</h1>
+                <div class="muted">@Configuration["Business:Address"]<br />@Configuration["Business:DisplayPhone"] &bull; @Configuration["Business:Email"]</div>
+            </div>
+            <div>
+                <h2>QUOTATION</h2>
+                <div class="muted">
+                    @Model.QuoteNumber<br />
+                    Date @Model.CreatedAt.ToString("dd MMM yyyy")<br />
+                    Valid until @Model.ValidUntil.ToString("dd MMM yyyy")
+                </div>
+            </div>
+        </div>
+        <div class="parties">
+            <div><strong>For</strong><br />@Model.ClientName<br />@Model.CompanyName<br />@Model.ClientPhone<br />@Model.ClientEmail</div>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Description</th><th class="num">Qty</th><th class="num">Rate (₹)</th><th class="num">Amount (₹)</th></tr></thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr><td>@item.Description</td><td class="num">@item.Quantity.ToString("N0")</td><td class="num">@item.UnitPrice.ToString("N2")</td><td class="num">@item.LineTotal.ToString("N2")</td></tr>
+                    }
+                    <tr><td colspan="3" class="num">Subtotal</td><td class="num">@Model.Subtotal.ToString("N2")</td></tr>
+                    @if (Model.DiscountAmount > 0)
+                    {
+                        <tr><td colspan="3" class="num">Discount</td><td class="num">- @Model.DiscountAmount.ToString("N2")</td></tr>
+                    }
+                    @if (PrintPriorities.IsUrgent(Model.PriorityType))
+                    {
+                        <tr><td colspan="3" class="num">Base printing cost</td><td class="num">@Model.BaseAmount.ToString("N2")</td></tr>
+                        <tr><td colspan="3" class="num">@Model.PriorityType charge (@Model.ExpressChargePercent.ToString("0.##")%)</td><td class="num">@Model.ExpressCharge.ToString("N2")</td></tr>
+                        <tr><td colspan="3" class="num">Subtotal</td><td class="num">@Model.TaxableAmount.ToString("N2")</td></tr>
+                    }
+                    <tr><td colspan="3" class="num">GST @Model.GstPercent.ToString("0.##")%</td><td class="num">@Model.GstAmount.ToString("N2")</td></tr>
+                    <tr class="total"><td colspan="3" class="num">Grand total</td><td class="num">₹@Model.GrandTotal.ToString("N2")</td></tr>
+                </tbody>
+            </table>
+        </div>
+        @if (!string.IsNullOrWhiteSpace(Model.Notes))
+        {
+            <p class="notes"><strong>Terms and notes</strong><br />@Model.Notes</p>
+        }
+    </div>
+</body>
+</html>

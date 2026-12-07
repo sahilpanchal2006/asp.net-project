@@ -1,0 +1,91 @@
+@model CustomerDesign
+@{
+    ViewData["Title"] = Model.DesignName;
+    var enquiry = ViewBag.Enquiry as Enquiry;
+    var analyses = (List<DesignAnalysis>)ViewBag.Analyses;
+    var isDraft = Model.Status == DesignStatuses.Draft;
+}
+
+<a asp-action="Designs" class="small text-muted text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Back to customer designs</a>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2 mb-4">
+    <div>
+        <h2 class="h3 fw-bold mb-1 text-break">@Model.DesignName <span class="badge @StatusBadge.For(Model.Status) align-middle fs-6">@Model.Status</span></h2>
+        <p class="text-muted mb-0 text-break">@Model.Customer?.Email &bull; Revision @Model.Revision &bull; Updated @Model.UpdatedAt.ToString("dd MMM yyyy, HH:mm")</p>
+    </div>
+    @if (enquiry is not null)
+    {
+        <a class="btn btn-admin-primary" asp-controller="Enquiries" asp-action="Details" asp-route-id="@enquiry.Id">Open enquiry #@enquiry.Id</a>
+    }
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <section class="card border-0 shadow-sm rounded-3 p-4 mb-4">
+            <h3 class="h5 fw-bold mb-3">Design</h3>
+            <div class="row g-3">
+                @if (!string.IsNullOrEmpty(Model.PreviewImagePath))
+                {
+                    <div class="col-md-6"><div class="file-preview-media"><img src="@Url.Action("Preview", "DesignStudio", new { area = "", id = Model.Id })" alt="Front of the design" /></div><span class="small text-muted">Front</span></div>
+                }
+                @if (!string.IsNullOrEmpty(Model.BackPreviewImagePath))
+                {
+                    <div class="col-md-6"><div class="file-preview-media"><img src="@Url.Action("Preview", "DesignStudio", new { area = "", id = Model.Id, side = "back" })" alt="Back of the design" /></div><span class="small text-muted">Back</span></div>
+                }
+                @if (string.IsNullOrEmpty(Model.PreviewImagePath))
+                {
+                    <p class="text-muted">The customer has not saved a preview yet.</p>
+                }
+            </div>
+            <div class="d-flex flex-wrap gap-2 mt-3">
+                @if (!string.IsNullOrEmpty(Model.PrintFilePath))
+                {
+                    <a class="btn btn-sm btn-admin-outline" href="@Url.Action("PrintFile", "DesignStudio", new { area = "", id = Model.Id })"><i class="bi bi-download me-1"></i>Download print file</a>
+                }
+                @if (!string.IsNullOrEmpty(Model.BackPrintFilePath))
+                {
+                    <a class="btn btn-sm btn-admin-outline" href="@Url.Action("PrintFile", "DesignStudio", new { area = "", id = Model.Id, side = "back" })"><i class="bi bi-download me-1"></i>Download back print file</a>
+                }
+            </div>
+        </section>
+
+        <section class="card border-0 shadow-sm rounded-3 p-4">
+            <h3 class="h5 fw-bold mb-3">Print checks</h3>
+            @foreach (var analysis in analyses)
+            {
+                <a class="admin-content-link" asp-action="AnalysisDetails" asp-route-id="@analysis.Id">@analysis.CreatedAt.ToString("dd MMM yyyy, HH:mm") <span class="ms-auto badge @AnalysisStatuses.BadgeClass(analysis.AnalysisStatus)">@analysis.AnalysisStatus</span></a>
+            }
+            @if (analyses.Count == 0) { <p class="text-muted mb-0">The customer has not checked this design.</p> }
+        </section>
+    </div>
+    <div class="col-lg-4">
+        <section class="card border-0 shadow-sm rounded-3 p-4 mb-4">
+            <h3 class="h5 fw-bold mb-3">Details</h3>
+            <dl class="file-facts mb-0">
+                <dt>Category</dt><dd>@(Model.Category?.Name ?? "None")</dd>
+                <dt>Product</dt><dd>@(Model.ProductType ?? "None")</dd>
+                <dt>Template</dt><dd>@(Model.Template?.Name ?? "Built from scratch")</dd>
+                <dt>Size</dt><dd>@Model.CanvasWidth.ToString("0.##") × @Model.CanvasHeight.ToString("0.##") @DesignUnits.Label(Model.Unit)</dd>
+                <dt>Orientation</dt><dd>@Model.Orientation</dd>
+                <dt>Created</dt><dd>@Model.CreatedAt.ToString("dd MMM yyyy")</dd>
+            </dl>
+        </section>
+
+        @if (!isDraft)
+        {
+            <section class="card border-0 shadow-sm rounded-3 p-4">
+                <h3 class="h5 fw-bold mb-3">Review</h3>
+                <form asp-action="DesignReview" asp-route-id="@Model.Id" method="post">
+                    <label class="form-label small fw-semibold" for="note">Note for the customer</label>
+                    <textarea id="note" name="note" rows="3" maxlength="500" class="form-control mb-1">@Model.ReviewNote</textarea>
+                    <div class="form-text mb-3">Needed when you reject a design.</div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" name="decision" value="review" class="btn btn-admin-outline">Mark under review</button>
+                        <button type="submit" name="decision" value="approve" class="btn btn-success">Approve design</button>
+                        <button type="submit" name="decision" value="reject" class="btn btn-outline-danger" onclick="return confirm('Reject this design? The customer will be notified.');">Reject design</button>
+                    </div>
+                </form>
+                <p class="small text-muted mt-3 mb-0">Proofs for the customer to approve are uploaded on the order page, as usual.</p>
+            </section>
+        }
+    </div>
+</div>

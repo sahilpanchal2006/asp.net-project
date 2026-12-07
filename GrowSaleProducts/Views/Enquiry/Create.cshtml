@@ -1,0 +1,219 @@
+@model GrowSaleProducts.Models.Enquiry
+@{
+    ViewData["Title"] = "Get a Free Quote";
+    ViewData["MetaDescription"] = "Get a free printing quote from Grow Sale Products in Ahmedabad. Tell us what you need in about a minute.";
+    var services = ViewBag.Services as List<GrowSaleProducts.Models.ServiceItem> ?? [];
+    var expressOptions = ViewBag.ExpressOptions as List<ExpressPrintingSetting> ?? [];
+    var attachedAnalysis = ViewBag.AttachedAnalysis as DesignAnalysis;
+    var attachedDesign = ViewBag.AttachedDesign as CustomerDesign;
+    var hasAttachment = attachedAnalysis is not null || attachedDesign is not null;
+    var hasErrors = !ViewData.ModelState.IsValid;
+    var isUrgent = PrintPriorities.IsUrgent(Model.PriorityType);
+
+    // A logged-in customer's details are already known, so they are tucked away unless something is wrong.
+    var contactKnown = User.IsInRole(AppRoles.Customer) && !hasErrors
+        && !string.IsNullOrWhiteSpace(Model.ClientName) && !string.IsNullOrWhiteSpace(Model.Phone);
+    var openOptional = hasErrors && (ViewData.ModelState.ContainsKey(nameof(Model.Email)) && ViewData.ModelState[nameof(Model.Email)]!.Errors.Count > 0
+        || ViewData.ModelState.ContainsKey(nameof(Model.ReferenceFile)) && ViewData.ModelState[nameof(Model.ReferenceFile)]!.Errors.Count > 0);
+}
+
+<div class="container py-4 py-md-5">
+    <div class="col-lg-7 mx-auto">
+        <h1 class="h2 fw-bold mb-1">Get a free quote</h1>
+        <p class="text-muted mb-3">Tell us what you need. It takes about a minute and there is no obligation.</p>
+
+        @if (!hasAttachment)
+        {
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                <a class="btn btn-outline-dark btn-sm" asp-controller="DesignChecker" asp-action="Index" asp-route-service="@Model.ServiceItemId"><i class="bi bi-patch-check me-1"></i>Check My Design Before Printing</a>
+                <a class="btn btn-outline-dark btn-sm" asp-controller="DesignStudio" asp-action="Index"><i class="bi bi-palette me-1"></i>Open Design Studio</a>
+            </div>
+        }
+
+        <form method="post" enctype="multipart/form-data" class="card border-0 shadow-sm p-4 bg-white enquiry-form">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+            <input type="hidden" name="analysisId" value="@attachedAnalysis?.Id" />
+            <input type="hidden" name="designId" value="@attachedDesign?.Id" />
+
+            @if (hasAttachment)
+            {
+                <div class="priority-summary mb-3">
+                    <strong class="d-block mb-1"><i class="bi bi-paperclip me-1"></i>Attached to this request</strong>
+                    @if (attachedDesign is not null)
+                    {
+                        <div class="d-flex flex-wrap align-items-center gap-3 mb-1">
+                            <img src="@Url.Action("Preview", "DesignStudio", new { id = attachedDesign.Id })" alt="Your design" class="rounded border" style="max-width: 110px; max-height: 80px;" />
+                            <span class="small">@attachedDesign.DesignName<br />@attachedDesign.CanvasWidth.ToString("0.##") × @attachedDesign.CanvasHeight.ToString("0.##") @DesignUnits.Label(attachedDesign.Unit)</span>
+                        </div>
+                    }
+                    @if (attachedAnalysis is not null)
+                    {
+                        <span class="small d-block">Print check of @attachedAnalysis.OriginalFileName: <span class="badge @AnalysisStatuses.BadgeClass(attachedAnalysis.AnalysisStatus)">@attachedAnalysis.AnalysisStatus</span></span>
+                    }
+                </div>
+            }
+
+            <div class="mb-3">
+                <label asp-for="ServiceItemId" class="form-label">What do you need printed?</label>
+                <select asp-for="ServiceItemId" class="form-select" required>
+                    <option value="">Choose one</option>
+                    @foreach (var service in services)
+                    {
+                        <option value="@service.Id">@service.Title</option>
+                    }
+                    <option value="0">Something else</option>
+                </select>
+                <span asp-validation-for="ServiceItemId" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Quantity" class="form-label">How many? <span class="text-muted fw-normal">(optional)</span></label>
+                <input asp-for="Quantity" class="form-control" type="number" min="1" max="1000000" step="1" id="enquiry-quantity" placeholder="Quantity (e.g. 1 for flex/t-shirt, 100 for cards)" inputmode="numeric">
+                <span asp-validation-for="Quantity" class="text-danger small"></span>
+                <div id="quantity-hint" class="form-text small text-muted mt-1"></div>
+            </div>
+
+            <fieldset class="mb-3">
+                <legend class="form-label mb-2">Printing priority</legend>
+                <label class="priority-option">
+                    <input type="radio" name="PriorityType" value="@PrintPriorities.Standard" checked="@(!isUrgent)" />
+                    <span><strong class="d-block">Standard Printing</strong><span class="small text-muted">Normal production schedule. No additional charge.</span></span>
+                </label>
+                @foreach (var option in expressOptions)
+                {
+                    <label class="priority-option">
+                        <input type="radio" name="PriorityType" value="@option.PriorityType" checked="@(Model.PriorityType == option.PriorityType)" />
+                        <span>
+                            <strong class="d-block">@option.PriorityType Printing <span class="badge bg-warning text-dark ms-1">+@option.ChargePercent.ToString("0.##")%</span></strong>
+                            <span class="small text-muted d-block">@option.Description</span>
+                            <span class="small text-muted d-block">Usually about @option.EstimatedProcessingDays working @(option.EstimatedProcessingDays == 1 ? "day" : "days"), added to your quotation as @option.ChargePercent.ToString("0.##")% of the base amount.@(option.MinimumOrderAmount > 0 ? $" Minimum order ₹{option.MinimumOrderAmount:N0}." : "")</span>
+                        </span>
+                    </label>
+                }
+                <span asp-validation-for="PriorityType" class="text-danger small"></span>
+            </fieldset>
+
+            <div id="urgent-fields" class="mb-3 @(isUrgent ? "" : "d-none")">
+                <div class="alert alert-warning small" role="note"><i class="bi bi-exclamation-triangle me-1"></i>Express printing requests are subject to production capacity, material availability and admin approval. Final completion dates will be confirmed after reviewing your request.</div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="RequestedCompletionDate" class="form-label"></label>
+                        <input asp-for="RequestedCompletionDate" class="form-control" type="date" min="@DateTime.Today.ToString("yyyy-MM-dd")" data-urgent-required />
+                        <span asp-validation-for="RequestedCompletionDate" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="PreferredPickupDate" class="form-label"></label>
+                        <input asp-for="PreferredPickupDate" class="form-control" type="date" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                        <span asp-validation-for="PreferredPickupDate" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="RequiredQuantity" class="form-label"></label>
+                        <input asp-for="RequiredQuantity" class="form-control" type="number" min="1" max="1000000" step="1" inputmode="numeric" data-urgent-required />
+                        <span asp-validation-for="RequiredQuantity" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="UrgentReason" class="form-label">Reason for urgent request <span class="text-muted fw-normal">(optional)</span></label>
+                        <input asp-for="UrgentReason" class="form-control" maxlength="500" />
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="UrgentInstructions" class="form-label"></label>
+                        <textarea asp-for="UrgentInstructions" class="form-control" rows="2" maxlength="1000"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Message" class="form-label">Anything else we should know? <span id="custom-project-required" class="text-danger d-none">*</span></label>
+                <textarea asp-for="Message" class="form-control" rows="3" placeholder="For example: size, colours, or when you need it"></textarea>
+                <span asp-validation-for="Message" class="text-danger small"></span>
+            </div>
+
+            @if (contactKnown)
+            {
+                <p class="small mb-1">We will contact <strong>@Model.ClientName</strong> on <strong>@Model.Phone</strong>.
+                    <button class="btn btn-link btn-sm p-0 align-baseline" type="button" data-bs-toggle="collapse" data-bs-target="#contact-fields" aria-expanded="false" aria-controls="contact-fields">Change</button>
+                </p>
+            }
+            <div id="contact-fields" class="@(contactKnown ? "collapse" : "")">
+                <div class="mb-3">
+                    <label asp-for="ClientName" class="form-label">Your name</label>
+                    <input asp-for="ClientName" class="form-control" autocomplete="name" required>
+                    <span asp-validation-for="ClientName" class="text-danger small"></span>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Phone" class="form-label">Phone number</label>
+                    <input asp-for="Phone" class="form-control" type="tel" autocomplete="tel" required>
+                    <span asp-validation-for="Phone" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <details class="mb-3" open="@openOptional">
+                <summary class="small">Add @(hasAttachment ? "" : "your design, ")email or company (optional)</summary>
+                <div class="pt-3">
+                    @if (!hasAttachment)
+                    {
+                        <div class="mb-3">
+                            <label asp-for="ReferenceFile" class="form-label">Your design or a sample photo</label>
+                            <input asp-for="ReferenceFile" class="form-control" accept=".jpg,.jpeg,.png,.webp,.pdf">
+                            <div class="form-text">JPG, PNG, WEBP or PDF, up to 5 MB.</div>
+                            <span asp-validation-for="ReferenceFile" class="text-danger small"></span>
+                        </div>
+                    }
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label">Email</label>
+                        <input asp-for="Email" class="form-control" type="email" autocomplete="email">
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="CompanyName" class="form-label">Company</label>
+                        <input asp-for="CompanyName" class="form-control" autocomplete="organization">
+                        <span asp-validation-for="CompanyName" class="text-danger small"></span>
+                    </div>
+                    <div>
+                        <label asp-for="MaterialType" class="form-label">Material, if you have one in mind</label>
+                        <input asp-for="MaterialType" class="form-control" placeholder="For example: cotton, card, flex">
+                    </div>
+                </div>
+            </details>
+
+            <button type="submit" class="btn btn-brand btn-lg w-100">Send my request</button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (() => {
+            const panel = document.getElementById('urgent-fields');
+            const radios = document.querySelectorAll('input[name="PriorityType"]');
+            const update = () => {
+                const urgent = document.querySelector('input[name="PriorityType"]:checked')?.value !== '@PrintPriorities.Standard';
+                panel.classList.toggle('d-none', !urgent);
+                panel.querySelectorAll('[data-urgent-required]').forEach(field => { field.required = urgent; });
+            };
+            radios.forEach(radio => radio.addEventListener('change', update));
+            update();
+
+            const serviceSelect = document.getElementById('ServiceItemId');
+            const qtyInput = document.getElementById('enquiry-quantity');
+            const qtyHint = document.getElementById('quantity-hint');
+            const updateQtyRules = () => {
+                if (!serviceSelect || !qtyInput) return;
+                const selectedText = serviceSelect.options[serviceSelect.selectedIndex]?.text || '';
+                if (selectedText.includes('Banner') || selectedText.includes('Flex') || selectedText.includes('T-Shirt') || selectedText.includes('Apparel') || selectedText.includes('Merchandise')) {
+                    qtyInput.placeholder = "Enter quantity (e.g. 1 or 2 pieces - no minimum)";
+                    if (qtyHint) qtyHint.innerHTML = '<i class="bi bi-info-circle me-1"></i>No high minimum limit for ' + selectedText + '. You can order just 1-2 pieces!';
+                } else if (selectedText.includes('Visiting') || selectedText.includes('Card') || selectedText.includes('Bill Book')) {
+                    qtyInput.placeholder = "Enter quantity (e.g. 100, 500, 1000)";
+                    if (qtyHint) qtyHint.innerHTML = '<i class="bi bi-info-circle me-1"></i>Standard print runs typically start at 100 pieces for best rate.';
+                } else {
+                    qtyInput.placeholder = "Quantity (min 1)";
+                    if (qtyHint) qtyHint.innerHTML = '';
+                }
+            };
+            serviceSelect?.addEventListener('change', updateQtyRules);
+            updateQtyRules();
+        })();
+    </script>
+}

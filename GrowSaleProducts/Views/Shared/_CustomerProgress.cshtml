@@ -1,0 +1,21 @@
+@model Order
+@{
+    // Plain steps and wording for customers. Staff pages use _OrderProgress with the full stages.
+    var currentStep = OrderStages.CustomerStepIndex(Model.Stage);
+    var needsCustomer = Model.Stage is OrderStages.ProofApproval or OrderStages.AwaitingPayment;
+}
+@if (currentStep >= 0)
+{
+    <ol class="order-progress mb-3" aria-label="Order progress">
+        @for (var i = 0; i < OrderStages.CustomerSteps.Length; i++)
+        {
+            <li class="@(i < currentStep || Model.Stage == OrderStages.Delivered ? "done" : i == currentStep ? "current" : "")" aria-current="@(i == currentStep ? "step" : null)">
+                @if (i < currentStep || Model.Stage == OrderStages.Delivered) { <i class="bi bi-check-lg me-1" aria-hidden="true"></i> }
+                @OrderStages.CustomerSteps[i]
+            </li>
+        }
+    </ol>
+}
+<div class="alert @(Model.Stage == OrderStages.Cancelled ? "alert-danger" : needsCustomer ? "alert-warning" : "alert-light border") mb-0" role="status">
+    <strong>@OrderStages.CustomerLabel(Model.Stage).</strong> @OrderStages.CustomerMessage(Model.Stage)
+</div>

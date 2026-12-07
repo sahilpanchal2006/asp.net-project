@@ -1,0 +1,37 @@
+@model UserForm
+@{
+    var isNew = string.IsNullOrEmpty(Model.Id);
+    ViewData["Title"] = isNew ? "Add User" : "Edit User";
+}
+
+<a asp-action="Index" class="small text-muted text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Back to users</a>
+<h2 class="h3 fw-bold mt-2 mb-4">@ViewData["Title"]</h2>
+
+<form asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@Model.Id" method="post" class="admin-form-card" style="max-width: 640px;">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
+    <div class="row g-3">
+        <div class="col-md-6"><label asp-for="FullName"></label><input asp-for="FullName" class="form-control" /><span asp-validation-for="FullName" class="text-danger small"></span></div>
+        <div class="col-md-6"><label asp-for="Phone"></label><input asp-for="Phone" class="form-control" /><span asp-validation-for="Phone" class="text-danger small"></span></div>
+        <div class="col-md-6"><label asp-for="Email"></label><input asp-for="Email" class="form-control" autocomplete="off" /><span asp-validation-for="Email" class="text-danger small"></span></div>
+        <div class="col-md-6">
+            <label asp-for="Role"></label>
+            <select asp-for="Role" class="form-select">
+                @foreach (var role in AppRoles.ActiveRoles)
+                {
+                    <option value="@role">@AppRoles.DisplayName(role)</option>
+                }
+            </select>
+            <span asp-validation-for="Role" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Password">@(isNew ? "Starting password" : "New password (leave empty to keep the current one)")</label>
+            <input asp-for="Password" class="form-control" autocomplete="new-password" />
+            <div class="form-text">At least 8 characters, with an uppercase letter, a lowercase letter and a number.</div>
+            <span asp-validation-for="Password" class="text-danger small"></span>
+        </div>
+    </div>
+    <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-admin-primary">Save</button>
+        <a asp-action="Index" class="btn btn-admin-outline">Cancel</a>
+    </div>
+</form>

@@ -1,0 +1,143 @@
+@model Quotation
+@{
+    ViewData["Title"] = $"Quotation {Model.QuoteNumber}";
+    var hasExpired = Model.IsExpired;
+    var hasPendingUrgent = Model.Enquiry?.ExpressApprovalStatus is ExpressApprovalStatuses.Pending or ExpressApprovalStatuses.AlternativeSuggested;
+}
+
+<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+    <div>
+        <a asp-action="Index" class="small text-muted text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Back to quotations</a>
+        <div class="d-flex align-items-center gap-2 mt-2">
+            <h2 class="h3 fw-bold mb-0">@Model.QuoteNumber</h2>
+            <span class="badge @StatusBadge.For(Model.Status)">@Model.Status</span>
+            @if (hasExpired) { <span class="badge bg-secondary">Expired</span> }
+        </div>
+        <p class="text-muted mb-0">Valid until @Model.ValidUntil.ToString("dd MMM yyyy") &bull; Prepared by @Model.CreatedBy</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-action="Print" asp-route-id="@Model.Id" target="_blank" class="btn btn-admin-outline"><i class="bi bi-printer me-1"></i> Print / PDF</a>
+        @if (Model.Status == QuoteStatuses.Draft)
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-admin-outline"><i class="bi bi-pencil me-1"></i> Edit</a>
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Delete this draft quotation?');">
+                <button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash me-1"></i> Delete</button>
+            </form>
+            @if (hasPendingUrgent)
+            {
+                <a asp-controller="Enquiries" asp-action="Details" asp-route-id="@Model.EnquiryId" class="btn btn-warning text-dark fw-bold">
+                    <i class="bi bi-lightning-charge-fill me-1"></i> Decide Urgent Request First
+                </a>
+            }
+            else
+            {
+                <form asp-action="Send" asp-route-id="@Model.Id" method="post">
+                    <button type="submit" class="btn btn-admin-primary"><i class="bi bi-send me-1"></i> Send to customer</button>
+                </form>
+            }
+        }
+        @if (Model.Status == QuoteStatuses.Sent && Model.CustomerUserId is null)
+        {
+            <form asp-action="RecordResponse" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+                <button type="submit" name="accepted" value="true" class="btn btn-admin-primary"><i class="bi bi-check-circle me-1"></i> Client accepted</button>
+                <button type="submit" name="accepted" value="false" class="btn btn-outline-danger"><i class="bi bi-x-circle me-1"></i> Client rejected</button>
+            </form>
+        }
+        else if (Model.Status == QuoteStatuses.Sent)
+        {
+            <div class="badge bg-warning text-dark py-2 px-3 d-inline-flex align-items-center gap-2">
+                <i class="bi bi-hourglass-split"></i> Awaiting Customer Decision (Accept / Reject)
+            </div>
+        }
+        @if (Model.Status == QuoteStatuses.Accepted && Model.Order is null)
+        {
+            <div class="badge bg-success py-2 px-3 d-inline-flex align-items-center gap-2">
+                <i class="bi bi-check-circle-fill"></i> Accepted by Customer
+            </div>
+            <form asp-action="ConvertToOrder" asp-route-id="@Model.Id" method="post">
+                <button type="submit" class="btn btn-admin-primary"><i class="bi bi-kanban me-1"></i> Convert to order</button>
+            </form>
+        }
+        @if (Model.Status == QuoteStatuses.Rejected)
+        {
+            <div class="badge bg-danger py-2 px-3 d-inline-flex align-items-center gap-2">
+                <i class="bi bi-x-circle-fill"></i> Rejected by Customer
+            </div>
+        }
+        @if (Model.Order is not null)
+        {
+            <a asp-controller="Orders" asp-action="Details" asp-route-id="@Model.Order.Id" class="btn btn-admin-primary">Open order @Model.Order.OrderNumber</a>
+        }
+    </div>
+</div>
+
+@if (hasPendingUrgent)
+{
+    <div class="alert alert-warning border border-warning d-flex align-items-center justify-content-between flex-wrap gap-2 mb-4 shadow-sm">
+        <div class="d-flex align-items-center gap-3">
+            <i class="bi bi-lightning-charge-fill fs-3 text-danger"></i>
+            <div>
+                <strong>Urgent / Express Request Decision Required:</strong>
+                <div>This enquiry was submitted as <strong>@Model.Enquiry?.PriorityType</strong> printing with requested completion by <strong>@(Model.Enquiry?.RequestedCompletionDate?.ToString("dd MMM yyyy") ?? "ASAP")</strong>. Before sending the quote to the customer, you must review and confirm or decline the urgent request so the proper express pricing and delivery dates are confirmed.</div>
+            </div>
+        </div>
+        <a asp-controller="Enquiries" asp-action="Details" asp-route-id="@Model.EnquiryId" class="btn btn-dark btn-sm text-nowrap">
+            <i class="bi bi-check2-circle me-1"></i> Open Enquiry to Decide &rarr;
+        </a>
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="admin-table-card">
+            <div class="table-responsive">
+                <table class="table admin-table align-middle">
+                    <thead><tr><th>Item</th><th class="text-end">Qty</th><th class="text-end">Unit price</th><th class="text-end">Amount</th></tr></thead>
+                    <tbody>
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr><td>@item.Description</td><td class="text-end">@item.Quantity.ToString("N0")</td><td class="text-end">₹@item.UnitPrice.ToString("N2")</td><td class="text-end">₹@item.LineTotal.ToString("N2")</td></tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr><td colspan="3" class="text-end text-muted">Subtotal</td><td class="text-end">₹@Model.Subtotal.ToString("N2")</td></tr>
+                        @if (Model.DiscountAmount > 0)
+                        {
+                            <tr><td colspan="3" class="text-end text-muted">Discount</td><td class="text-end">- ₹@Model.DiscountAmount.ToString("N2")</td></tr>
+                        }
+                        @if (PrintPriorities.IsUrgent(Model.PriorityType))
+                        {
+                            <tr><td colspan="3" class="text-end text-muted">Base printing cost</td><td class="text-end">₹@Model.BaseAmount.ToString("N2")</td></tr>
+                            <tr><td colspan="3" class="text-end text-muted">@Model.PriorityType charge (@Model.ExpressChargePercent.ToString("0.##")%)</td><td class="text-end">₹@Model.ExpressCharge.ToString("N2")</td></tr>
+                            <tr><td colspan="3" class="text-end text-muted">Subtotal</td><td class="text-end">₹@Model.TaxableAmount.ToString("N2")</td></tr>
+                        }
+                        <tr><td colspan="3" class="text-end text-muted">GST @Model.GstPercent.ToString("0.##")%</td><td class="text-end">₹@Model.GstAmount.ToString("N2")</td></tr>
+                        <tr><td colspan="3" class="text-end fw-bold">Grand total</td><td class="text-end fw-bold">₹@Model.GrandTotal.ToString("N2")</td></tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+        @if (!string.IsNullOrWhiteSpace(Model.Notes))
+        {
+            <div class="card border-0 shadow-sm rounded-3 p-4 mt-4"><h3 class="h6 fw-bold">Terms and notes</h3><p class="mb-0" style="white-space: pre-wrap;">@Model.Notes</p></div>
+        }
+    </div>
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-3 p-4 mb-4">
+            <h3 class="h6 fw-bold mb-3">Client</h3>
+            <strong>@Model.ClientName</strong>
+            @if (!string.IsNullOrWhiteSpace(Model.CompanyName)) { <span class="text-muted d-block">@Model.CompanyName</span> }
+            <a class="d-block mt-2" href="tel:@Model.ClientPhone">@Model.ClientPhone</a>
+            @if (!string.IsNullOrWhiteSpace(Model.ClientEmail)) { <a class="d-block" href="mailto:@Model.ClientEmail">@Model.ClientEmail</a> }
+            <p class="small text-muted mt-3 mb-0">@(Model.CustomerUserId is null ? "Sent via direct contact." : "Has a website login and decides in the customer portal.")</p>
+        </div>
+        @if (!string.IsNullOrWhiteSpace(Model.CustomerResponse))
+        {
+            <div class="card border-0 shadow-sm rounded-3 p-4 mb-4"><h3 class="h6 fw-bold">Customer response</h3><p class="mb-0">@Model.CustomerResponse</p></div>
+        }
+        @if (Model.Enquiry is not null)
+        {
+            <div class="card border-0 shadow-sm rounded-3 p-4"><h3 class="h6 fw-bold">Source enquiry</h3><a asp-controller="Enquiries" asp-action="Details" asp-route-id="@Model.EnquiryId">Enquiry #@Model.EnquiryId from @Model.Enquiry.ClientName</a></div>
+        }
+    </div>
+</div>

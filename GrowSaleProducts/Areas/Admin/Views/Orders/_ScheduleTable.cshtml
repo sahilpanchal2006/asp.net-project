@@ -1,0 +1,25 @@
+@model List<Order>
+<div class="admin-table-card">
+    <div class="table-responsive">
+        <table class="table admin-table align-middle mb-0">
+            <thead><tr><th>Priority</th><th>Order</th><th>Job</th><th>Stage</th><th>Time left</th><th>Assigned Staff</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var order in Model)
+                {
+                    <tr>
+                        <td><span class="priority-badge @OrderPriorities.BadgeClass(order.Priority)">@OrderPriorities.Label(order.Priority)</span></td>
+                        <td class="fw-semibold text-nowrap">@order.OrderNumber</td>
+                        <td>@order.Title</td>
+                        <td><span class="badge @StatusBadge.For(order.Stage)">@order.Stage</span></td>
+                        <td class="text-nowrap @(order.IsOverdue ? "deadline-overdue" : "text-muted")">@order.TimeRemainingLabel()</td>
+                        <td class="small text-muted">
+                            <i class="bi bi-person-badge me-1"></i>@(order.Designer?.Email ?? order.ProductionStaff?.Email ?? "Unassigned")
+
+                        </td>
+                        <td class="text-end"><a class="btn btn-sm btn-admin-outline" asp-action="Details" asp-route-id="@order.Id">Open</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

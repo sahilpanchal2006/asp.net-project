@@ -1,0 +1,56 @@
+@model Order
+@{
+    var attempt = (OnlinePayment)ViewBag.Attempt;
+    ViewData["Title"] = "Make a payment";
+    ViewData["Heading"] = "Make a payment";
+}
+<partial name="_PortalNav" />
+
+<div class="container py-4" style="max-width: 560px;">
+    <section class="card border-0 shadow-sm p-4 text-center">
+        <span class="small text-muted d-block">Order @Model.OrderNumber</span>
+        <strong class="display-6 fw-bold d-block my-2">₹@attempt.Amount.ToString("N2")</strong>
+        <p id="pay-message" class="small text-muted" role="status">Payments are handled securely by Razorpay. We never see your card or UPI details.</p>
+        <button id="pay-button" type="button" class="btn btn-brand btn-lg w-100 mb-2">Pay now</button>
+        <a asp-controller="Orders" asp-action="Details" asp-route-id="@Model.Id" class="small">Back to my order</a>
+    </section>
+    <form id="pay-result" asp-action="Complete" method="post" class="d-none">
+        <input type="hidden" name="razorpay_order_id" />
+        <input type="hidden" name="razorpay_payment_id" />
+        <input type="hidden" name="razorpay_signature" />
+    </form>
+</div>
+
+@section Scripts {
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script>
+        (() => {
+            const message = document.getElementById('pay-message');
+            const form = document.getElementById('pay-result');
+            if (typeof Razorpay === 'undefined') {
+                message.textContent = 'The payment window could not load. Please check your internet connection and try again.';
+                return;
+            }
+            const checkout = new Razorpay({
+                key: @Json.Serialize((string)ViewBag.KeyId),
+                amount: @((long)Math.Round(attempt.Amount * 100)),
+                currency: 'INR',
+                name: 'Grow Sale Products',
+                description: @Json.Serialize($"Order {Model.OrderNumber}"),
+                order_id: @Json.Serialize(attempt.GatewayOrderId),
+                prefill: { name: @Json.Serialize(Model.ClientName), email: @Json.Serialize((string?)ViewBag.Email), contact: @Json.Serialize(Model.ClientPhone) },
+                theme: { color: '#c8281e' },
+                handler: response => {
+                    message.textContent = 'Payment done. Confirming it now, please wait.';
+                    document.getElementById('pay-button').disabled = true;
+                    for (const name of ['razorpay_order_id', 'razorpay_payment_id', 'razorpay_signature'])
+                        form.elements[name].value = response[name];
+                    form.submit();
+                },
+                modal: { ondismiss: () => { message.textContent = 'The payment window was closed. If you did not finish paying, you have not been charged.'; } }
+            });
+            document.getElementById('pay-button').addEventListener('click', () => checkout.open());
+            checkout.open();
+        })();
+    </script>
+}

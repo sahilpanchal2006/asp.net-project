@@ -1,0 +1,118 @@
+@{
+    var firstName = ViewBag.FirstName as string;
+    ViewData["Title"] = "My Account";
+    ViewData["Heading"] = string.IsNullOrEmpty(firstName) ? "Welcome back" : $"Hi {firstName}";
+    var enquiries = (List<Enquiry>)ViewBag.Enquiries;
+    var quotes = (List<Quotation>)ViewBag.Quotes;
+    var activeOrders = (List<Order>)ViewBag.ActiveOrders;
+    var proofOrders = (List<Order>)ViewBag.ProofOrders;
+    var unpaid = (List<Invoice>)ViewBag.UnpaidInvoices;
+    var pastOrders = (int)ViewBag.PastOrderCount;
+    var answerableQuotes = quotes.Where(x => !x.IsExpired).ToList();
+    var dateAnswers = enquiries.Where(x => x.ExpressApprovalStatus == ExpressApprovalStatuses.AlternativeSuggested).ToList();
+    var designCounts = (Dictionary<string, int>)ViewBag.DesignCounts;
+    var hasTodo = proofOrders.Count + answerableQuotes.Count + unpaid.Count + dateAnswers.Count > 0;
+    var isBrandNew = !hasTodo && activeOrders.Count == 0 && enquiries.Count == 0 && pastOrders == 0;
+}
+<partial name="_PortalNav" />
+
+<div class="container py-4" style="max-width: 860px;">
+    @if (isBrandNew)
+    {
+        <section class="card border-0 shadow-sm p-4 text-center">
+            <h2 class="h5 fw-bold">Ready for your first order?</h2>
+            <p class="text-muted">Tell us what you need and we will send you a price.</p>
+            <a class="btn btn-brand align-self-center" asp-area="" asp-controller="Enquiry" asp-action="Create">Get a free quote</a>
+        </section>
+    }
+    else
+    {
+        <section class="mb-4" aria-labelledby="todo-heading">
+            <h2 id="todo-heading" class="h5 fw-bold mb-3">What you need to do</h2>
+            @foreach (var order in proofOrders)
+            {
+                <div class="todo-item">
+                    <span><strong class="d-block">Check your design</strong><span class="small text-muted">@order.Title</span></span>
+                    <a class="btn btn-brand btn-sm" asp-controller="Orders" asp-action="Details" asp-route-id="@order.Id">Check design</a>
+                </div>
+            }
+            @foreach (var enquiry in dateAnswers)
+            {
+                <div class="todo-item">
+                    <span><strong class="d-block">We suggested a new completion date</strong><span class="small text-muted">@enquiry.SuggestedCompletionDate?.ToString("dd MMM yyyy") for request #@enquiry.Id</span></span>
+                    <a class="btn btn-brand btn-sm" asp-controller="Enquiries" asp-action="Details" asp-route-id="@enquiry.Id">Answer</a>
+                </div>
+            }
+            @foreach (var quote in answerableQuotes)
+            {
+                <div class="todo-item">
+                    <span><strong class="d-block">Your quote is ready: ₹@quote.GrandTotal.ToString("N2")</strong><span class="small text-muted">Please answer by @quote.ValidUntil.ToString("dd MMM yyyy")</span></span>
+                    <a class="btn btn-brand btn-sm" asp-controller="Quotes" asp-action="Details" asp-route-id="@quote.Id">View quote</a>
+                </div>
+            }
+            @foreach (var invoice in unpaid)
+            {
+                <div class="todo-item">
+                    <span><strong class="d-block">₹@invoice.Balance.ToString("N2") left to pay</strong><span class="small text-muted">@invoice.Order?.Title</span></span>
+                    <a class="btn @(invoice.Order?.Stage == OrderStages.AwaitingPayment ? "btn-brand" : "btn-outline-dark") btn-sm" asp-controller="Orders" asp-action="Details" asp-route-id="@invoice.OrderId">@(invoice.Order?.Stage == OrderStages.AwaitingPayment ? "Pay now" : "View order")</a>
+                </div>
+            }
+            @if (!hasTodo)
+            {
+                <p class="text-muted mb-0"><i class="bi bi-check-circle text-success me-1"></i>Nothing right now. We will let you know when we need you.</p>
+            }
+        </section>
+
+        @if (activeOrders.Count > 0)
+        {
+            <section class="card border-0 shadow-sm p-4 mb-4">
+                <h2 class="h5 fw-bold mb-2">Orders in progress</h2>
+                @foreach (var order in activeOrders)
+                {
+                    <a class="list-row" asp-controller="Orders" asp-action="Details" asp-route-id="@order.Id">
+                        <span><strong class="d-block">@order.Title</strong><span class="small text-muted">@order.OrderNumber</span></span>
+                        <span class="text-nowrap">
+                            @if (order.Priority != OrderPriorities.Normal) { <span class="priority-badge @OrderPriorities.BadgeClass(order.Priority)">@OrderPriorities.Label(order.Priority)</span> }
+                            <span class="badge @StatusBadge.For(order.Stage)">@OrderStages.CustomerLabel(order.Stage)</span>
+                        </span>
+                    </a>
+                }
+            </section>
+        }
+
+        @if (enquiries.Count > 0)
+        {
+            <section class="card border-0 shadow-sm p-4 mb-4">
+                <h2 class="h5 fw-bold mb-2">Requests you sent</h2>
+                @foreach (var enquiry in enquiries)
+                {
+                    <a class="list-row" asp-controller="Enquiries" asp-action="Details" asp-route-id="@enquiry.Id">
+                        <span><strong class="d-block">@(enquiry.ServiceItem?.Title ?? "Custom request")</strong><span class="small text-muted">@enquiry.CreatedAt.ToString("dd MMM yyyy") @(enquiry.Quantity.HasValue ? $"• {enquiry.Quantity:N0} pieces" : "")</span></span>
+                        <span class="text-nowrap">
+                            @if (PrintPriorities.IsUrgent(enquiry.PriorityType)) { <span class="priority-badge @OrderPriorities.BadgeClass(enquiry.PriorityType)">@enquiry.PriorityType.ToUpperInvariant()</span> }
+                            <span class="badge @StatusBadge.For(enquiry.Status)">@EnquiryStatuses.CustomerLabel(enquiry.Status)</span>
+                        </span>
+                    </a>
+                }
+            </section>
+        }
+
+        <a class="btn btn-brand" asp-area="" asp-controller="Enquiry" asp-action="Create"><i class="bi bi-plus-lg me-1"></i>Get a new quote</a>
+    }
+
+    <section class="card border-0 shadow-sm p-4 mt-4" aria-labelledby="my-designs-heading">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 id="my-designs-heading" class="h5 fw-bold mb-0">My Designs</h2>
+            <span class="d-flex flex-wrap gap-2">
+                <a class="btn btn-sm btn-outline-dark" asp-area="" asp-controller="DesignChecker" asp-action="Index">Check a design</a>
+                <a class="btn btn-sm btn-brand" asp-area="" asp-controller="DesignStudio" asp-action="Index">Open Design Studio</a>
+            </span>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            @foreach (var status in DesignStatuses.All)
+            {
+                <a class="filter-pill" asp-controller="Designs" asp-action="Index" asp-route-status="@status">@(status == DesignStatuses.Draft ? "Saved" : status) (@designCounts[status])</a>
+            }
+        </div>
+    </section>
+</div>

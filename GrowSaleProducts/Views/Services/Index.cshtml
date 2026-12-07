@@ -1,0 +1,96 @@
+@model IEnumerable<GrowSaleProducts.Models.ServiceCategory>
+@{
+    ViewData["Title"] = "Printing Services & Product Catalog";
+    ViewData["MetaDescription"] = "Browse business cards, bill books, invitations, apparel, merchandise, UV printing and signage services from Grow Sale Products in Ahmedabad.";
+}
+
+<div class="page-head">
+    <div class="container">
+        <span class="eyebrow">GROW SALE CATALOG</span>
+        <h1>Commercial printing &amp;<br><span>custom product catalog.</span></h1>
+        <p class="lead text-muted mt-3 col-lg-8">
+            Explore our specialized printing capabilities: premium corporate visiting cards, carbonless NCR bill books, luxury invitation cards, weather-resistant flex banners, 3D backlit LED glow signs, custom merchandise, apparel screen printing and industrial specialty printing.
+        </p>
+    </div>
+</div>
+
+<div class="container py-4">
+    @if (!Model.Any())
+    {
+        <div class="card border-0 shadow-sm p-4 p-md-5 text-center my-4">
+            <h2 class="h4 fw-bold">We can still help with your print project.</h2>
+            <p class="text-muted mb-3">Contact the workshop and tell us what you need printed.</p>
+            <a class="btn btn-brand align-self-center" asp-controller="Enquiry" asp-action="Create">Request a custom quote</a>
+        </div>
+    }
+
+    <!-- Quick Category Jump Navigation -->
+    <div class="d-flex flex-wrap align-items-center py-3 border-bottom mb-5">
+        <span class="text-muted small fw-bold me-3 text-uppercase">Technologies:</span>
+        @foreach (var cat in Model)
+        {
+            <a href="#cat-@cat.Slug" class="category-nav-pill">
+                @cat.Name
+            </a>
+        }
+    </div>
+
+    <!-- Category Sections & Catalog Cards -->
+    @foreach (var category in Model)
+    {
+        <div id="cat-@category.Slug" class="mb-5 pt-3">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 border-bottom pb-3">
+                <div>
+                    <span class="eyebrow text-brand">PRINTING TECHNOLOGY</span>
+                    <h2 class="h2 fw-bold mt-1 mb-2">@category.Name</h2>
+                    <p class="text-muted mb-0 col-lg-9">@category.Description</p>
+                </div>
+                <span class="badge bg-dark px-3 py-2 text-uppercase letter-spacing-1 mt-2 mt-md-0 align-self-start align-self-md-end">
+                    @category.Services.Count() Service@(category.Services.Count() > 1 ? "s" : "")
+                </span>
+            </div>
+
+            <div class="row g-4">
+                @foreach (var service in category.Services)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <div class="work-card service-work-card">
+                            <a asp-action="Details" asp-route-slug="@service.Slug" class="card-link-overlay" aria-label="View details for @service.Title"></a>
+                            <img src="@(string.IsNullOrEmpty(service.ImagePath) ? "/images/placeholder-print.svg" : service.ImagePath)" alt="@service.Title" class="catalog-img" loading="lazy">
+                            <div class="clickable-card-content">
+                                <small>@category.Name</small>
+                                <strong>@service.Title</strong>
+                                <p class="service-card-description">@service.ShortDescription</p>
+                                <div class="service-work-actions">
+                                    <span class="featured-work-link" aria-hidden="true">
+                                        View details <i class="bi bi-arrow-up-right"></i>
+                                    </span>
+                                    <a asp-controller="Enquiry" asp-action="Create" asp-route-service="@service.Id" class="featured-work-link">
+                                        Request quote <i class="bi bi-arrow-up-right"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    <!-- Bottom Assistance Callout -->
+    <div class="cta my-5">
+        <div>
+            <span class="eyebrow">CUSTOM ORDERS &amp; BULK RUNS</span>
+            <h2>Need a tailored quote or custom sample?</h2>
+            <p class="mb-0">Share your specifications, dimensions, quantity and reference files with our printing specialists in Ahmedabad.</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a class="btn btn-light" asp-controller="Enquiry" asp-action="Create">
+                Submit an Inquiry <i class="bi bi-arrow-up-right"></i>
+            </a>
+<a class="btn btn-outline-light" asp-controller="DesignStudio" asp-action="Index">
+                <i class="bi bi-palette me-1"></i> Open Design Studio
+            </a>
+        </div>
+    </div>
+</div>

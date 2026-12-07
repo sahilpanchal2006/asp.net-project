@@ -1,0 +1,79 @@
+@model DesignAnalysis
+@using GrowSaleProducts.Services
+@{
+    var checks = DesignAnalysisService.ChecksOf(Model);
+    var isPdf = Model.FileFormat == UploadInspector.Pdf;
+    var tone = Model.AnalysisStatus switch
+    {
+        AnalysisStatuses.PrintReady => "ready",
+        AnalysisStatuses.NotRecommended => "bad",
+        _ => "attention"
+    };
+    var icon = tone switch { "ready" => "bi-check-circle-fill", "bad" => "bi-x-octagon-fill", _ => "bi-exclamation-triangle-fill" };
+    var summary = tone switch
+    {
+        "ready" => "This design meets the print requirements we can measure.",
+        "bad" => "This design is likely to print poorly as it is. Please see the recommendations.",
+        _ => "This design can be printed, but some things could affect the result."
+    };
+    string CheckIcon(string status) => status switch
+    {
+        CheckStatuses.Pass => "bi-check-circle-fill text-success",
+        CheckStatuses.Warn => "bi-exclamation-triangle-fill text-warning",
+        CheckStatuses.Fail => "bi-x-circle-fill text-danger",
+        _ => "bi-info-circle-fill text-info"
+    };
+}
+
+<section class="analysis-status analysis-status-@tone" role="status">
+    <i class="bi @icon" aria-hidden="true"></i>
+    <div>
+        <span class="analysis-status-label">PRINT DESIGN ANALYSIS</span>
+        <strong>Status: @Model.AnalysisStatus</strong>
+        <p class="mb-0">@summary</p>
+    </div>
+</section>
+
+<div class="row g-3 my-1">
+    <div class="col-6 col-lg-3"><div class="analysis-stat"><span>@(isPdf ? "Page size" : "Image resolution")</span><strong>@(Model.ImageWidth.HasValue ? $"{Model.ImageWidth} × {Model.ImageHeight} {(isPdf ? "pt" : "px")}" : "Not measured")</strong></div></div>
+    <div class="col-6 col-lg-3"><div class="analysis-stat"><span>Required print size</span><strong>@Model.PrintWidth.ToString("0.##") × @Model.PrintHeight.ToString("0.##") @DesignUnits.Label(Model.Unit)</strong></div></div>
+    <div class="col-6 col-lg-3"><div class="analysis-stat"><span>Effective DPI</span><strong>@(Model.EffectiveDpi.HasValue ? $"Approx. {Model.EffectiveDpi:0} DPI" : "Vector / not applicable")</strong><small>This job: @Model.RecommendedDpi DPI recommended</small></div></div>
+    <div class="col-6 col-lg-3"><div class="analysis-stat"><span>Aspect ratio</span><strong>@(Model.AspectRatio.HasValue ? $"{Model.AspectRatio:0.###}:1" : "Not measured")</strong><small>Print needs @Model.RequiredAspectRatio?.ToString("0.###"):1@(Model.AspectDifferencePercent.HasValue ? $", {Model.AspectDifferencePercent:0.#}% off" : "")</small></div></div>
+</div>
+
+@if (Model.WarningList.Any())
+{
+    <section class="card border-0 shadow-sm p-4 mb-3">
+        <h3 class="h6 fw-bold mb-2"><i class="bi bi-exclamation-triangle text-warning me-1"></i>Warnings</h3>
+        <ul class="mb-0 small">
+            @foreach (var warning in Model.WarningList)
+            {
+                <li>@warning</li>
+            }
+        </ul>
+    </section>
+}
+
+<section class="card border-0 shadow-sm p-4 mb-3">
+    <h3 class="h6 fw-bold mb-2"><i class="bi bi-lightbulb text-brand me-1"></i>Recommendations</h3>
+    <ul class="mb-0 small">
+        @foreach (var recommendation in Model.RecommendationList)
+        {
+            <li>@recommendation</li>
+        }
+    </ul>
+</section>
+
+<section class="card border-0 shadow-sm p-4 mb-3">
+    <h3 class="h6 fw-bold mb-3">Everything we checked</h3>
+    @foreach (var group in checks.GroupBy(x => x.Group))
+    {
+        <h4 class="analysis-group">@group.Key</h4>
+        <ul class="analysis-checks">
+            @foreach (var check in group)
+            {
+                <li><i class="bi @CheckIcon(check.Status)" aria-hidden="true"></i><span><strong>@check.Name:</strong> @check.Message</span></li>
+            }
+        </ul>
+    }
+</section>

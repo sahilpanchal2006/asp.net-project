@@ -1,0 +1,67 @@
+@model DesignAnalysis
+@using GrowSaleProducts.Services
+@{
+    ViewData["Title"] = "Design Analysis";
+    var isOwner = Model.OwnerUserId == User.UserId();
+    var isPdf = Model.FileFormat == UploadInspector.Pdf;
+    var alreadySent = Model.EnquiryId.HasValue;
+}
+
+<div class="container py-4 py-md-5">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <partial name="_DesignAnalysisPanel" model="Model" />
+        </div>
+        <div class="col-lg-4">
+            <section class="card border-0 shadow-sm p-4 mb-3">
+                <h2 class="h6 fw-bold mb-3">Your design</h2>
+                <div class="file-preview-media mb-3">
+                    @if (isPdf)
+                    {
+                        <iframe src="@Url.Action("Design", new { id = Model.Id })" title="PDF preview"></iframe>
+                    }
+                    else
+                    {
+                        <img src="@Url.Action("Design", new { id = Model.Id })" alt="Your uploaded design" />
+                    }
+                </div>
+                <dl class="file-facts mb-0">
+                    <dt>File name</dt><dd>@Model.OriginalFileName</dd>
+                    <dt>File size</dt><dd>@((Model.FileSize / 1024.0 / 1024.0).ToString("0.##")) MB</dd>
+                    <dt>Format</dt><dd>@(Model.FileFormat == UploadInspector.Jpeg ? "JPG" : Model.FileFormat)</dd>
+                    <dt>Printing type</dt><dd>@Model.PrintTypeName</dd>
+                    @if (Model.ServiceItem is not null) { <dt>Product</dt><dd>@Model.ServiceItem.Title</dd> }
+                    @if (!string.IsNullOrWhiteSpace(Model.Material)) { <dt>Material</dt><dd>@Model.Material</dd> }
+                    @if (Model.Quantity.HasValue) { <dt>Quantity</dt><dd>@Model.Quantity.Value.ToString("N0")</dd> }
+                    <dt>Checked on</dt><dd>@Model.CreatedAt.ToString("dd MMM yyyy, HH:mm")</dd>
+                </dl>
+            </section>
+
+            <section class="card border-0 shadow-sm p-4">
+                <div class="d-grid gap-2">
+                    @if (isOwner && alreadySent)
+                    {
+                        <p class="small text-success mb-1"><i class="bi bi-check-circle me-1"></i>You sent this design with enquiry #@Model.EnquiryId.</p>
+                    }
+                    else if (isOwner && Model.CustomerDesignId.HasValue)
+                    {
+                        @if (Model.CustomerDesign?.IsEditable == true)
+                        {
+                            <a class="btn btn-brand" asp-controller="Enquiry" asp-action="Create" asp-route-designId="@Model.CustomerDesignId" asp-route-analysisId="@Model.Id"><i class="bi bi-send me-1"></i>Submit This Design for Printing</a>
+                            <a class="btn btn-outline-dark" asp-controller="DesignStudio" asp-action="Editor" asp-route-id="@Model.CustomerDesignId"><i class="bi bi-pencil me-1"></i>Back to the editor</a>
+                        }
+                    }
+                    else if (isOwner)
+                    {
+                        <a class="btn btn-brand" asp-controller="Enquiry" asp-action="Create" asp-route-analysisId="@Model.Id"><i class="bi bi-send me-1"></i>Submit This Design for Printing</a>
+                    }
+                    @if (isOwner)
+                    {
+                        <a class="btn btn-outline-dark" asp-action="Index"><i class="bi bi-arrow-repeat me-1"></i>Upload Another Design</a>
+                    }
+                    <a class="btn btn-outline-secondary" asp-action="Report" asp-route-id="@Model.Id"><i class="bi bi-file-earmark-pdf me-1"></i>Download PDF report</a>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>

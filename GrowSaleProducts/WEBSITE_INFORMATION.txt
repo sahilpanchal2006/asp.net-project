@@ -1,0 +1,673 @@
+================================================================================
+GROW SALE PRODUCTS - COMPLETE WEBSITE INFORMATION
+BCA 4th Year ASP.NET Web Development Project
+================================================================================
+
+CONTENTS
+  1.  About the website
+  2.  Technology used
+  3.  How to run the website
+  4.  Users and roles
+  5.  What each role can do (permission table)
+  6.  Full business workflow
+  7.  Website layouts and design
+  8.  Public pages (visitors)
+  9.  Account pages (login, register, password)
+  10. Customer portal
+  11. Staff portal
+  12. Features in detail
+  13. Rules the website enforces
+  14. Database
+  15. Security
+  16. Project folder structure
+  17. Testing
+  18. Current data in the website
+  19. Known limitations
+  20. Suggested demonstration for the viva
+
+
+================================================================================
+1. ABOUT THE WEBSITE
+================================================================================
+
+Business     : Grow Sale Products, a commercial screen printing business
+Established  : 2000
+Location     : 67/1169, Shivanand Nagar, Behind Union Estate, Nagarvel Hanuman
+               Road, Rakhial, Ahmedabad - 380023, Gujarat, India
+Hours        : Monday to Saturday, 11:00 AM - 6:00 PM. Sunday closed.
+Phone        : +91 97241 71394
+Email        : growsale2000@gmail.com
+
+Purpose
+  The website is both a public shop window and a complete system for running
+  the print shop. It follows a job from a customer's first enquiry through
+  quotation, order, design approval, printing, delivery, invoice, payment and
+  review.
+
+Problem it solves
+  Enquiries, prices, design approvals, stock and payments would otherwise be
+  handled across phone calls, messages and paper. The website keeps them in one
+  place, gives each person only the screens they need, and lets customers see
+  their job's progress without calling.
+
+
+================================================================================
+2. TECHNOLOGY USED
+================================================================================
+
+Framework        ASP.NET Core MVC on .NET 8, with Razor Pages for account pages
+Language         C#, plus HTML, CSS and JavaScript
+Data access      Entity Framework Core 8 (Code First, with migrations)
+Database         SQLite in development (file: growsale.db)
+                 SQL Server is configured for production but has not been tested
+Login and roles  ASP.NET Core Identity
+Page design      Bootstrap 5.1, custom CSS, Bootstrap Icons, Poppins font
+Charts           Chart.js 4.4.4
+Form checks      jQuery Validation on the browser, and again on the server
+Email            SMTP through Gmail (System.Net.Mail)
+
+Bootstrap, jQuery and Chart.js are stored inside the project. Bootstrap Icons
+and the Poppins font load from the internet, so without internet the site still
+works but icons and that font will not appear.
+
+
+================================================================================
+3. HOW TO RUN THE WEBSITE
+================================================================================
+
+  1. Install the .NET 8 SDK.
+  2. Open a terminal in the GrowSaleProducts folder.
+  3. Run:   dotnet run
+  4. Open:  http://localhost:5244
+
+The database is updated and the default users are created automatically at
+startup.
+
+Passwords are not written in this file. The default ones are in appsettings.json
+under DefaultUsers.
+
+To fill a test database with sample jobs, set Demo:Enabled to true in
+appsettings.Development.json. It is currently false.
+
+
+================================================================================
+4. USERS AND ROLES
+================================================================================
+
+There are 5 kinds of user: 1 public visitor and 4 login roles.
+
+VISITOR (no login)
+  Anyone browsing the website. Can look at everything public, use the price
+  estimator and track an order. Must log in or register to send an enquiry.
+
+CUSTOMER (registers on the website)
+  Sends enquiries, answers quotations, approves designs, follows orders, sends
+  messages, views invoices and leaves reviews. Sees only their own records.
+
+DESIGNER (added by Admin)
+  Works only on the jobs assigned to them. Uploads design proofs, changes them
+  when a customer asks, messages customers and manages portfolio works.
+
+PRODUCTION STAFF (added by Admin)
+  Works only on the jobs assigned to them. Moves jobs through printing and
+  quality checks, records materials used and manages stock levels.
+
+ADMIN (created automatically)
+  Full control: enquiries, quotations, orders, assignments, invoices, payments,
+  inventory, reports, website content, users and the audit log.
+
+Current accounts
+  Admin             sahilpanchal2803@gmail.com
+  Designer          modijaydeep2@gmail.com
+  Production Staff  productsgrowsale@gmail.com
+  Customers         None yet. Customers create their own accounts.
+
+After login, staff go to the Staff Portal and customers go to My Account.
+
+
+================================================================================
+5. WHAT EACH ROLE CAN DO
+================================================================================
+
+                                  Visitor Customer Designer Production Admin
+Browse public pages                 Yes     Yes      Yes      Yes       Yes
+Price estimator                     Yes     Yes      Yes      Yes       Yes
+Track order (number + phone)        Yes     Yes      Yes      Yes       Yes
+Send an enquiry                     No      Yes      Yes      Yes       Yes
+Own profile and password            No      Yes      Yes      Yes       Yes
+Notifications                       No      Yes      Yes      Yes       Yes
+Answer own quotations               No      Yes      No       No        No
+Approve own designs                 No      Yes      No       No        No
+View own orders and invoices        No      Yes      No       No        Yes*
+Leave a review                      No      Yes      No       No        No
+Dashboard                           No      Own      My Jobs  My Jobs   Full
+View orders                         No      Own      Assigned Assigned  All
+Message customer on an order        No      -        Assigned Assigned  All
+Upload design proofs                No      No       Assigned No        All
+Record materials used on a job      No      No       No       Assigned  All
+Inventory: view and stock in/out    No      No       No       Yes       Yes
+Inventory: add, edit, delete items  No      No       No       No        Yes
+Portfolio works                     No      No       Yes      No        Yes
+Manage enquiries                    No      No       No       No        Yes
+Quotations                          No      No       No       No        Yes
+Assign staff to orders              No      No       No       No        Yes
+Invoices and payments               No      No       No       No        Yes
+Reports and CSV export              No      No       No       No        Yes
+Services, categories, FAQs          No      No       No       No        Yes
+Testimonials                        No      No       No       No        Yes
+Users and roles                     No      No       No       No        Yes
+Audit log                           No      No       No       No        Yes
+
+* Admin sees every customer's records through the Staff Portal.
+
+
+================================================================================
+6. FULL BUSINESS WORKFLOW
+================================================================================
+
+  Step  Who         What happens
+  ----  ----------  ---------------------------------------------------------
+   1    Customer    Logs in and sends an enquiry. Status: New.
+   2    Admin       Gets a notification, opens the enquiry and follows it up.
+   3    Admin       Creates a quotation with items, discount and GST. Draft.
+   4    Admin       Sends it. Status: Sent. Enquiry becomes Quoted.
+   5    Customer    Accepts or declines it in My Quotes. Admin can record the
+                    answer instead for phone or walk-in customers.
+   6    Admin       Converts the accepted quotation into an order.
+   7    Admin       Assigns a designer and production staff, due date, priority.
+   8    Designer    Starts design, then uploads a proof. Stage: Proof Approval.
+   9    Customer    Approves it, or asks for changes.
+                    Changes -> back to In Design -> new proof version.
+                    Approved -> In Production.
+  10    Production  Prints, records materials, moves to Quality Check and then
+                    Ready for Pickup.
+  11    Admin       Creates the invoice and records payments.
+  12    Admin       Marks the order Delivered. The enquiry becomes Completed.
+  13    Customer    Can leave a review or use Order Again.
+  14    Admin       Approves the review so it can appear on the website.
+
+Order stages (staff)
+  Confirmed > In Design > Proof Approval > In Production > Quality Check >
+  Ready for Pickup > Delivered. An order can also be Cancelled.
+
+Order steps (customers see these simpler words)
+  Confirmed > Design > Printing > Ready > Delivered
+
+Other statuses
+  Enquiry    New, Contacted, Quoted, Completed
+  Quotation  Draft, Sent, Accepted, Rejected (also shows Expired after its date)
+  Proof      Pending, Approved, Changes Requested
+  Invoice    Unpaid, Partly Paid, Paid
+
+
+================================================================================
+7. WEBSITE LAYOUTS AND DESIGN
+================================================================================
+
+The website has 3 layouts.
+
+A. PUBLIC LAYOUT (public pages, login pages and customer portal)
+   Top bar        Business line, phone, email and opening hours
+   Menu           Logo, Home, Services, Works, Track Order, More (Price
+                  Estimator, About, FAQ, Contact), and a Get a Quote button
+   Logged out     Log in link
+   Logged in      Notification bell and My Account menu
+   Footer         Business description, address, map link, hours, contact
+                  details, enquiry link and privacy link
+
+B. STAFF PORTAL LAYOUT (Admin, Designer, Production)
+   Sidebar        Dark menu showing only the links that role can open
+   Top bar        Page title, role, notification bell, business phone number
+   Messages       Success and error alerts
+   Footer         Copyright and logged-in user
+   On phones      The sidebar becomes a slide-out menu
+
+C. PRINT LAYOUT (invoice and quotation)
+   Plain document with a Print or save as PDF button. The button is hidden on
+   the printed page.
+
+Design
+   Style     Commercial print studio, inspired by CMYK printing inks
+   Colours   Dark ink #0F172A, magenta #D81B60 (#C2185B in the staff portal),
+             cyan #0099CC, warm paper background #FAF9F6, with yellow highlights
+   Font      Poppins
+   Elements  Rounded cards, soft shadows and coloured status badges
+
+Phones and tablets
+   All pages use Bootstrap's responsive grid. The main menu becomes a hamburger
+   menu on screens narrower than 1200px. Customer lists use rows rather than
+   tables so they fit on a phone.
+
+
+================================================================================
+8. PUBLIC PAGES (VISITORS)
+================================================================================
+
+Page               Address                  Contents
+-----------------  -----------------------  ------------------------------------
+Home               /                        Hero, How It Works (3 steps), featured
+                                            services, why choose us, approved
+                                            reviews, recent works, call to action
+Services           /Services                All services grouped by category
+Service details    /Services/Details/{slug} Description, related works, Enquire
+Works              /Works                   Gallery with category filter and live
+                                            search
+Work details       /Works/Details/{id}      One project with material and industry
+About              /Home/About              Business story and strengths
+Contact            /Home/Contact            Address, hours, phone, email and Google Map
+FAQ                /Home/Faq                Expanding questions and answers
+Privacy            /Home/Privacy            How customer details are handled
+Price Estimator    /Home/Estimator          Indicative price range calculator
+Track Order        /Track                   Progress using order number and phone
+Get a Quote        /Enquiry/Create          Enquiry form. Login required.
+Thank You          /Enquiry/ThankYou        Reference number and next steps
+Sitemap            /sitemap.xml             Page list for search engines
+Robots             /robots.txt              Rules for search engines
+Error pages        (automatic)              Friendly 404 and general error pages
+
+
+================================================================================
+9. ACCOUNT PAGES
+================================================================================
+
+Log In             Email, password, show password and remember me. Returns the
+                   user to the page they wanted.
+Register           Name, phone, email and password only. Always creates a
+                   Customer. Returns to the quote form if they came from it.
+Forgot Password    Sends a 6-digit code by email. The code lasts 15 minutes and
+                   allows 10 tries. Works for all accounts.
+Access Denied      Shown when a role opens a page it is not allowed to see.
+My Profile         /Profile. Edit name, phone, company, address and GST number,
+                   and change password.
+Notifications      /Notifications. Latest 50 messages. Clicking one opens the
+                   related page and marks it as read.
+Log Out            From the My Account menu or the staff sidebar.
+
+Password rule: at least 8 characters with a capital letter, a small letter and
+a number. An account locks for 10 minutes after 5 wrong passwords.
+
+
+================================================================================
+10. CUSTOMER PORTAL
+================================================================================
+
+Home (/Customer/Dashboard)
+  - "What you need to do" list: check a design, answer a quote, money left to pay
+  - Orders in progress
+  - Requests already sent
+  - Get a new quote button
+
+My Quotes (/Customer/Quotes)
+  - List of quotes, with "Needs your answer" labels
+  - Quote page: total price, items, discount, GST and notes
+  - "Yes, go ahead" and "No thanks" buttons
+  - Print or save as PDF
+  - Draft quotes stay hidden from customers
+
+My Orders (/Customer/Orders)
+  - List of orders with plain status labels
+  - Order page:
+      * Progress steps and a sentence explaining what is happening
+      * Design shown on the page with "Looks good, print it" and "I want changes"
+      * Ask us a question (message thread)
+      * Payment summary and invoice
+      * Order Again and Leave a Review after delivery
+      * History and earlier designs, folded away
+
+My Details: the profile page described in section 9.
+
+
+================================================================================
+11. STAFF PORTAL
+================================================================================
+
+DASHBOARD
+  Admin sees:
+    - All enquiries, follow-ups needed, services and portfolio totals
+    - Active orders, quotes awaiting answer, revenue this month, outstanding money
+    - Low stock alert
+    - 4 charts: enquiries per month, revenue per month, enquiries per service,
+      orders by stage
+    - Follow-up queue and latest enquiries
+  Designer and Production see:
+    - Open jobs, overdue count and their job list
+    - Production also sees low stock
+
+ENQUIRIES (Admin)
+  Search, status filters and 25 per page. View the full request and any attached
+  design. Change status, assign to an admin, follow up by phone, create
+  a quotation, add a phone enquiry manually, or delete.
+
+QUOTATIONS (Admin)
+  Search, status filters and 15 per page. Add or remove line items with a live
+  total. Set discount, GST (default 18%), validity (default 15 days) and notes.
+  Can be filled from an enquiry and linked to a customer login. Only drafts can
+  be edited or deleted. Send, record a client's answer, convert to order, print.
+
+ORDERS (Admin sees all, Designer and Production see assigned jobs)
+  Stage filters and search. An order page has progress, design proofs, customer
+  messages, materials used, stage change and history. Admin also sees assignment,
+  due date, priority, client details, value and invoice.
+
+INVOICES AND PAYMENTS (Admin)
+  Create one invoice per order, due in 15 days. Record part payments by UPI, Cash,
+  Bank Transfer, Cheque or Card. The balance and status update automatically.
+  Filter, search, print or save as PDF. Removing a payment is logged.
+
+INVENTORY (Admin and Production)
+  Materials with stock, unit, reorder level and cost. Low items appear first with
+  a Low badge. Stock in/out form and a full stock history. Admin can add, edit and
+  delete materials. Cost is shown to Admin only.
+
+REPORTS (Admin)
+  Choose any dates (default: last 6 months). Revenue, quoted value, outstanding
+  money, quote acceptance rate, sales funnel, payments by method and top services.
+  Export enquiries, orders and payments as CSV files that open in Excel.
+
+WEBSITE CONTENT
+  Services (Admin)      Add, edit, delete, upload image, mark as featured
+  Categories (Admin)    Add, edit, delete. Blocked while services use a category.
+  Portfolio Works       Add, edit, delete, upload image (Admin and Designer)
+  Testimonials (Admin)  Add, edit, delete, approve or hide
+  FAQs (Admin)          Add, edit, delete, set display order
+
+USERS AND ROLES (Admin)
+  Search and filter by role. Add users, edit details and role, reset password, and
+  deactivate or reactivate accounts. Accounts are never deleted because orders and
+  invoices refer to them.
+
+AUDIT LOG (Admin)
+  Read-only record of who did what and when, such as created orders, changed
+  stages, recorded payments, stock changes and role changes. 30 per page, searchable.
+
+
+================================================================================
+12. FEATURES IN DETAIL
+================================================================================
+
+Enquiry form
+  Required: what to print, name and phone. Optional: quantity (minimum 100),
+  message, design file, email, company and material. Choosing "Something else"
+  requires a description. Logged-in customers do not retype their details.
+
+Notifications
+  Bell with an unread count. Sent for new enquiries, quotes, customer answers,
+  assignments, stage changes, new proofs, proof decisions, messages, invoices,
+  payments, reviews and low stock.
+
+Emails
+  An email goes to the business for each new enquiry, and password reset codes are
+  emailed. All other notifications appear on the website only.
+
+Design proofs
+  Files are JPG, PNG, WEBP or PDF up to 10 MB. Each upload becomes a new version,
+  and older versions stay available.
+
+Order messages
+  One conversation per order between the customer and staff.
+
+Public tracking
+  Needs both order number and phone number. Shows progress only, never prices. The
+  same error message appears for any wrong detail, so it cannot be used to discover
+  order numbers.
+
+Price estimator
+  Works in the browser from product, quantity, colours and material, with a discount
+  for larger quantities. Clearly labelled indicative only.
+
+Order Again
+  On a delivered order, opens the quote form with the service and quantity filled in.
+
+Print Design Checker
+  Upload a JPG, PNG, WEBP or PDF and get a Print Ready, Needs Attention or Not Recommended
+  result with effective DPI, proportions, blur, transparency, safe margin and bleed checks,
+  and a PDF report. The result can be attached to an enquiry.
+
+Design Studio
+  Customize a template or build a design from scratch in the browser, preview it on the
+  product, check its print quality and submit it for printing. See My Designs.
+
+Express Printing
+  Standard, Express and Super Express priorities with admin approval, charges set in the
+  admin panel, a production schedule, and priority shown on customer order pages.
+
+Reviews
+  One review per delivered order. Hidden until staff approve it.
+
+Charts
+  Data comes from a JSON action on the dashboard, so charts always match the database.
+
+JSON API (/api/enquiries, Admin only)
+  GET list, GET by id, POST new, and PATCH to change status.
+
+Search engines
+  Unique titles and descriptions, readable service addresses, business schema data,
+  sitemap.xml and robots.txt.
+
+
+================================================================================
+13. RULES THE WEBSITE ENFORCES
+================================================================================
+
+Quotations
+  - Only a draft can be edited or deleted
+  - An expired quote cannot be answered
+  - An accepted quote becomes at most one order
+  - A discount cannot be more than the subtotal
+
+Order stages
+  - Admin can move a job to any stage
+  - Designer: only from Confirmed to In Design, and upload moves it to Proof Approval
+  - Production: In Production > Quality Check > Ready for Pickup, or back to
+    In Production from Quality Check
+  - Only Admin can mark an order Delivered or Cancelled
+  - Requesting design changes requires a written explanation
+
+Money
+  - Only one invoice per order, and none for cancelled orders
+  - A payment cannot be more than the balance or dated in the future
+  - An issued invoice keeps its amounts, even if the order later changes
+
+Stock
+  - Cannot use or remove more than is in stock
+  - Stock quantities change only through recorded movements
+  - A material with stock history cannot be deleted
+
+Users
+  - Public sign-up can only create a Customer
+  - An admin cannot remove their own Admin role or deactivate themselves
+
+Upload limits
+  Enquiry attachment   JPG, PNG, WEBP, PDF, up to 5 MB
+  Design proof         JPG, PNG, WEBP, PDF, up to 10 MB
+  Service image        JPG, PNG, WEBP, up to 10 MB
+  Portfolio work image JPG, PNG, WEBP, SVG, up to 10 MB
+
+
+================================================================================
+14. DATABASE
+================================================================================
+
+Business tables
+  ServiceCategories    Groups of services
+  ServiceItems         Printing services
+  PortfolioWorks       Past projects for the gallery
+  Faqs                 Questions and answers
+  Testimonials         Reviews, optionally linked to an order
+  Enquiries            Customer requests
+  Quotations           Prices sent to clients
+  QuotationItems       Lines on a quotation
+  Orders               Jobs
+  OrderStageHistories  Every stage change on a job
+  DesignProofs         Uploaded design versions
+  OrderMessages        Customer and staff conversation
+  Invoices             One per order
+  Payments             Money received against an invoice
+  Materials            Stock items
+  StockMovements       Every stock change
+  UserProfiles         Name, phone, company, address and GST for a login
+  Notifications        Bell messages
+  AuditLogs            Record of actions
+
+ASP.NET Identity tables
+  AspNetUsers, AspNetRoles, AspNetUserRoles, AspNetUserClaims, AspNetUserLogins,
+  AspNetUserTokens, AspNetRoleClaims
+
+Main relationships
+  Category 1 --- many Services
+  Service 1 --- many Portfolio Works
+  Service 1 --- many Enquiries
+  Enquiry 1 --- many Quotations
+  Quotation 1 --- many Quotation Items
+  Quotation 1 --- 0 or 1 Order
+  Order 1 --- 0 or 1 Invoice
+  Invoice 1 --- many Payments
+  Order 1 --- many Stage Histories, Design Proofs, Messages and Stock Movements
+  Material 1 --- many Stock Movements
+  User 1 --- 1 Profile
+  User 1 --- many Notifications
+
+Document numbers
+  QUO-2026-0001, ORD-2026-0001, INV-2026-0001
+
+Totals on quotations are calculated from their items and not stored.
+
+
+================================================================================
+15. SECURITY
+================================================================================
+
+  - Role checks on the server for every staff and customer page
+  - Designers and production staff are checked per job
+  - Customer queries are filtered by the logged-in user, so another customer's record
+    gives "not found"
+  - Passwords are stored as Identity hashes in the database
+  - Accounts lock after 5 wrong passwords
+  - Anti-forgery tokens on forms, which refuse forged submissions
+  - Entity Framework parameters guard against SQL injection
+  - Razor encodes output, which guards against script injection
+  - Form models and server-set fields stop users changing fields they should not
+  - Uploads have type and size limits and are saved under random names
+  - Enquiry attachments and proofs are outside the public folder, served only after
+    an access check
+  - Login return addresses must be inside this website
+  - CSV exports neutralise spreadsheet formulas in customer text
+  - A deactivated user or changed role takes effect within about a minute
+
+
+================================================================================
+16. PROJECT FOLDER STRUCTURE
+================================================================================
+
+GrowSaleProducts/
+  Areas/
+    Admin/          Staff portal controllers and views
+    Customer/       Customer portal controllers and views
+    Identity/       Login, register, password and access denied pages
+  Controllers/      Home, Services, Works, Enquiry, Track, Profile, Notifications
+    Api/            Enquiries JSON API
+  Data/             Database context, seeders and migrations
+  Models/           Tables, form models, role names and stage rules
+  Services/         Order workflow, notifications, audit, CSV, email, reset codes
+  Views/            Public pages and shared layouts
+  wwwroot/          CSS, JavaScript, images and libraries
+  uploads/          Private customer attachments and proofs
+  Program.cs        Application startup, security and routing
+  appsettings.json  Settings, business details and default users
+  growsale.db       SQLite database
+  README.md         Setup guide
+  TESTING.md        Test checklist
+
+
+================================================================================
+17. TESTING
+================================================================================
+
+An automated script covered 221 checks through the website, including:
+  - Every public page
+  - Staff and customer pages opened with each role, allowed and denied
+  - One complete job from registration to delivery and review
+  - Stage rules, upload rejection, payment limits and stock limits
+  - One customer trying to reach another customer's records
+  - Forms submitted without a security token or without logging in
+
+Result: all 221 passed, on a copy of the database with sample data switched on.
+
+Pages were also checked by eye at desktop and phone widths. The checklist is in
+TESTING.md.
+
+Not tested
+  - Running on SQL Server
+  - Sending password reset emails
+
+
+================================================================================
+18. CURRENT DATA IN THE WEBSITE
+================================================================================
+
+  Users                 3 (Admin, Designer, Production)
+  Service categories    7
+  Services              12
+  Portfolio works       11
+  FAQs                  4
+  Orders and enquiries  0 (cleaned)
+  Inventory materials   0 (cleaned)
+
+Categories
+  Corporate and Promotional, Digital Printing, Screen Printing, Sublimation Printing,
+  UV & Flatbed Printing, Large Format & Signage Printing, Packaging Printing
+
+Services
+  Custom Apparel Printing, Garment Screen Printing, Flatbed Screen Printing,
+  Silk Screen Printing Services, Serigraphy Printing Services, Stenciling Printing
+  Services, Custom Screen Printing, Business Cards & Visiting Cards Printing,
+  Custom Invitation Cards & Wedding Stationery, Carbonless NCR Bill Books & Invoice
+  Books, Flex Banners & LED Glow Sign Boards, Custom Merchandise & Corporate
+  Promotional Printing
+
+Because the data was cleaned, the dashboard charts and reports stay empty until
+there is real activity.
+
+
+================================================================================
+19. KNOWN LIMITATIONS
+================================================================================
+
+  - No online payment gateway. Staff record payments by hand.
+  - An accepted quotation becomes an order only after the admin converts it.
+  - Most notifications appear on the website only, not by email or SMS.
+  - New customer emails are not verified.
+  - Estimator rates are sample figures, not the shop's real prices.
+  - Default passwords and the Gmail app password are in plain text settings files.
+    They must be moved to a secret store before real use.
+  - The database migrations were generated for SQLite. SQL Server is untested.
+  - The website's phone and email links stay public, so those contacts do
+    not require a login.
+  - The enquiry page requires login, which differs from the original blueprint.pdf.
+
+
+================================================================================
+20. SUGGESTED DEMONSTRATION FOR THE VIVA
+================================================================================
+
+Before the viva, add a few materials under Inventory and run this flow once.
+
+  1. As a visitor, show the home page, services, works and estimator.
+  2. Click Get a Quote and show that login is required.
+  3. Register a customer and send an enquiry.
+  4. Log in as Admin. Show the notification and create a quotation.
+  5. Send it, then accept it as the customer.
+  6. As Admin, convert it to an order and assign the designer and production staff.
+  7. As Designer, show that only assigned jobs appear, then upload a proof.
+  8. As the customer, ask for a change, then approve the next version.
+  9. As Production, record materials and move the job to Ready for Pickup.
+ 10. As Admin, create the invoice, record a part payment and print it.
+ 11. Mark the order Delivered, then leave a review as the customer.
+ 12. As Admin, approve the review and show it on the home page.
+ 13. Finish with the dashboard charts, reports, CSV export, user management and audit
+     log.
+ 14. Show security by opening /Admin/Users as the customer (Access Denied).
+
+================================================================================
+END OF DOCUMENT
+================================================================================

@@ -1,0 +1,12 @@
+@inject GrowSaleProducts.Data.ApplicationDbContext NotificationDb
+@{
+    var bellUserId = User.UserId();
+    var unread = NotificationDb.Notifications.Count(x => x.UserId == bellUserId && !x.IsRead);
+}
+<a class="notification-bell" asp-area="" asp-controller="Notifications" asp-action="Index" aria-label="Notifications, @unread unread">
+    <i class="bi bi-bell-fill" aria-hidden="true"></i>
+    @if (unread > 0)
+    {
+        <span class="badge rounded-pill bg-danger">@(unread > 9 ? "9+" : unread.ToString())</span>
+    }
+</a>

@@ -1,0 +1,114 @@
+@model Quotation
+@{
+    ViewData["Title"] = $"Quote {Model.QuoteNumber}";
+    ViewData["Heading"] = "Your quote";
+    var canAnswer = Model.Status == QuoteStatuses.Sent && !Model.IsExpired;
+    var businessPhone = Configuration["Business:Phone"] ?? "9724171394";
+}
+<partial name="_PortalNav" />
+
+<div class="container py-4" style="max-width: 720px;">
+    <section class="card border-0 shadow-sm p-4 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+            <div>
+                <span class="small text-muted d-block">Total price, including GST</span>
+                <strong class="display-6 fw-bold">₹@Model.GrandTotal.ToString("N2")</strong>
+            </div>
+            @if (Model.IsExpired)
+            {
+                <span class="badge bg-secondary">Expired</span>
+            }
+            else if (!canAnswer)
+            {
+                <span class="badge @StatusBadge.For(Model.Status)">@Model.Status</span>
+            }
+        </div>
+
+        @foreach (var item in Model.Items)
+        {
+            <div class="d-flex justify-content-between gap-3 border-top py-2">
+                <span>@item.Description<span class="small text-muted d-block">@item.Quantity.ToString("N0") × ₹@item.UnitPrice.ToString("N2")</span></span>
+                <span class="text-nowrap">₹@item.LineTotal.ToString("N2")</span>
+            </div>
+        }
+        @if (Model.DiscountAmount > 0)
+        {
+            <div class="d-flex justify-content-between border-top py-2 text-success"><span>Discount</span><span class="text-nowrap">- ₹@Model.DiscountAmount.ToString("N2")</span></div>
+        }
+        @if (PrintPriorities.IsUrgent(Model.PriorityType))
+        {
+            <div class="d-flex justify-content-between border-top py-2"><span>Base printing cost</span><span class="text-nowrap">₹@Model.BaseAmount.ToString("N2")</span></div>
+            <div class="d-flex justify-content-between border-top py-2"><span>@Model.PriorityType charge (@Model.ExpressChargePercent.ToString("0.##")%)</span><span class="text-nowrap">₹@Model.ExpressCharge.ToString("N2")</span></div>
+            <div class="d-flex justify-content-between border-top py-2 fw-semibold"><span>Subtotal</span><span class="text-nowrap">₹@Model.TaxableAmount.ToString("N2")</span></div>
+        }
+        <div class="d-flex justify-content-between border-top py-2 small text-muted"><span>GST @Model.GstPercent.ToString("0.##")%</span><span class="text-nowrap">₹@Model.GstAmount.ToString("N2")</span></div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Notes))
+        {
+            <p class="small text-muted border-top pt-3 mb-0" style="white-space: pre-wrap;">@Model.Notes</p>
+        }
+    </section>
+
+    @if (canAnswer)
+    {
+        <div class="card border-0 shadow-sm p-4 mb-4">
+            <h2 class="h5 fw-bold mb-1">Respond to this Offer</h2>
+            <p class="small text-muted mb-3">Please review and choose an option below before @Model.ValidUntil.ToString("dd MMM yyyy"). Once accepted, our Design &amp; Production team will prepare your design proofs before printing.</p>
+            
+            <div class="d-flex flex-column flex-sm-row gap-3">
+                <form asp-action="Respond" asp-route-id="@Model.Id" method="post" class="flex-grow-1">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="accept" value="true" />
+                    <button type="submit" class="btn btn-success btn-lg w-100 shadow-sm d-flex align-items-center justify-content-center gap-2">
+                        <i class="bi bi-check-circle-fill fs-5"></i>
+                        <span>Accept Offer &amp; Go Ahead</span>
+                    </button>
+                </form>
+
+                <button type="button" class="btn btn-outline-danger btn-lg px-4" data-bs-toggle="collapse" data-bs-target="#reject-box" aria-expanded="false">
+                    <i class="bi bi-x-circle me-1"></i> Reject Offer
+                </button>
+            </div>
+
+            <div class="collapse mt-3" id="reject-box">
+                <form asp-action="Respond" asp-route-id="@Model.Id" method="post" class="p-3 bg-light rounded border border-danger border-opacity-25">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="accept" value="false" />
+                    <label class="form-label small fw-semibold" for="comment">Reason for declining (optional):</label>
+                    <textarea id="comment" name="comment" rows="2" maxlength="500" class="form-control mb-2" placeholder="Tell us if the price was high or requirements changed..."></textarea>
+                    <button type="submit" class="btn btn-danger btn-sm">
+                        <i class="bi bi-x-lg me-1"></i> Confirm Rejection
+                    </button>
+                </form>
+            </div>
+        </div>
+    }
+    else if (Model.IsExpired)
+    {
+        <div class="alert alert-warning">This quote has expired. Please <a href="tel:@businessPhone" class="alert-link">call us</a> or <a asp-area="" asp-controller="Enquiry" asp-action="Create" class="alert-link">ask for a new quote</a>.</div>
+    }
+    else if (Model.Order is not null)
+    {
+        <a class="btn btn-brand w-100 mb-4" asp-controller="Orders" asp-action="Details" asp-route-id="@Model.Order.Id">Follow your order</a>
+    }
+    else if (Model.Status == QuoteStatuses.Accepted)
+    {
+        <div class="alert alert-success d-flex align-items-center gap-2">
+            <i class="bi bi-check-circle-fill fs-4 text-success"></i>
+            <div>
+                <strong>You accepted this quote.</strong> We are confirming your order and it will appear under <a asp-controller="Orders" asp-action="Index" class="alert-link">My Orders</a> soon.
+            </div>
+        </div>
+    }
+    else if (Model.Status == QuoteStatuses.Rejected)
+    {
+        <div class="alert alert-danger d-flex align-items-center gap-2">
+            <i class="bi bi-x-circle-fill fs-4 text-danger"></i>
+            <div>
+                <strong>Offer Rejected.</strong> You declined this quote. If your requirements have changed or you want a revised quote, please <a asp-area="" asp-controller="Enquiry" asp-action="Create" class="alert-link">submit a new request</a>.
+            </div>
+        </div>
+    }
+
+    <a asp-action="Print" asp-route-id="@Model.Id" target="_blank" class="small text-muted"><i class="bi bi-printer me-1"></i>Print or save this quote</a>
+</div>

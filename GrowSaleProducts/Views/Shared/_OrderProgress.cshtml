@@ -1,0 +1,21 @@
+@model Order
+@{
+    // A cancelled job never finished the path, so no step is shown as done.
+    var currentIndex = Array.IndexOf(OrderStages.Path, Model.Stage);
+}
+@if (Model.Stage == OrderStages.Cancelled)
+{
+    <div class="alert alert-danger mb-0" role="status"><i class="bi bi-x-circle me-1"></i>This order was cancelled.</div>
+}
+else
+{
+    <ol class="order-progress" aria-label="Order progress">
+        @for (var i = 0; i < OrderStages.Path.Length; i++)
+        {
+            <li class="@(i < currentIndex ? "done" : i == currentIndex ? "current" : "")" aria-current="@(i == currentIndex ? "step" : null)">
+                @if (i < currentIndex) { <i class="bi bi-check-lg me-1" aria-hidden="true"></i> }
+                @OrderStages.Path[i]
+            </li>
+        }
+    </ol>
+}

@@ -1,0 +1,57 @@
+@model Order?
+@{
+    ViewData["Title"] = "Track Your Order";
+    ViewData["MetaDescription"] = "Check the progress of your Grow Sale Products print order using your order number and phone number.";
+}
+
+<div class="page-head">
+    <div class="container">
+        <span class="eyebrow">ORDER TRACKING</span>
+        <h1>Where is my <span>order?</span></h1>
+        <p class="lead text-muted mt-3 col-lg-8">Enter the order number from your quotation or invoice, with the phone number you gave us.</p>
+    </div>
+</div>
+
+<div class="container py-5">
+    <form asp-action="Index" method="post" class="card border-0 shadow-sm p-4 mb-4 mx-auto" style="max-width: 640px;">
+        @if (ViewBag.Error is string error)
+        {
+            <div class="alert alert-danger small" role="alert">@error</div>
+        }
+        <div class="row g-3 align-items-end">
+            <div class="col-md-5"><label class="form-label small fw-semibold" for="orderNumber">Order number</label><input id="orderNumber" name="orderNumber" value="@ViewBag.OrderNumber" class="form-control" placeholder="ORD-2026-0001" required /></div>
+            <div class="col-md-4"><label class="form-label small fw-semibold" for="phone">Phone number</label><input id="phone" name="phone" type="tel" class="form-control" required /></div>
+            <div class="col-md-3"><button type="submit" class="btn btn-brand w-100">Track</button></div>
+        </div>
+    </form>
+
+    @if (Model is not null)
+    {
+        <section class="card border-0 shadow-sm p-4">
+            <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+                <div>
+                    <h2 class="h5 fw-bold mb-1">@Model.OrderNumber</h2>
+                    <p class="text-muted small mb-0">@Model.Title</p>
+                </div>
+                <span class="badge @StatusBadge.For(Model.Stage) align-self-start">@Model.Stage</span>
+            </div>
+            <partial name="_CustomerProgress" model="Model" />
+            @if (Model.Priority != OrderPriorities.Normal)
+            {
+                <p class="small mt-3 mb-0">Priority: <span class="priority-badge @OrderPriorities.BadgeClass(Model.Priority)">@OrderPriorities.Label(Model.Priority)</span></p>
+            }
+            @if (Model.RequestedCompletionDate.HasValue)
+            {
+                <p class="small text-muted mt-2 mb-0">Requested completion: @Model.RequestedCompletionDate.Value.ToString("dd MMM yyyy")</p>
+            }
+            @if (Model.ConfirmedCompletionDate.HasValue)
+            {
+                <p class="small fw-semibold mt-1 mb-0">Confirmed completion: @Model.ConfirmedCompletionDate.Value.ToString("dd MMM yyyy")</p>
+            }
+            else if (Model.DueDate.HasValue && Model.Stage != OrderStages.Delivered && Model.Stage != OrderStages.Cancelled)
+            {
+                <p class="small text-muted mt-3 mb-0">Expected by @Model.DueDate.Value.ToString("dd MMM yyyy")</p>
+            }
+        </section>
+    }
+</div>

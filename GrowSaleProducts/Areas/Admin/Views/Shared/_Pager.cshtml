@@ -1,0 +1,19 @@
+@{
+    var currentPage = (int)ViewBag.Page;
+    var totalPages = (int)ViewBag.TotalPages;
+    // Keeps the current search and filter when moving between pages.
+    var query = Context.Request.Query.Where(x => x.Key != "page").ToDictionary(x => x.Key, x => x.Value.ToString());
+}
+@if (totalPages > 1)
+{
+    <nav class="mt-3" aria-label="Pages">
+        <ul class="pagination justify-content-end flex-wrap">
+            @for (var number = 1; number <= totalPages; number++)
+            {
+                <li class="page-item @(number == currentPage ? "active" : "")">
+                    <a class="page-link" asp-action="@ViewContext.RouteData.Values["action"]" asp-all-route-data="query" asp-route-page="@number">@number</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

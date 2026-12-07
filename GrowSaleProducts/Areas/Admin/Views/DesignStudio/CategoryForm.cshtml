@@ -1,0 +1,56 @@
+@model DesignCategory
+@using GrowSaleProducts.Services
+@{
+    var isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? "Edit Design Category" : "New Design Category";
+    var serviceCategories = (List<ServiceCategory>)ViewBag.ServiceCategories;
+    var profiles = (List<PrintProfile>)ViewBag.Profiles;
+}
+
+<a asp-action="Categories" class="small text-muted text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Back to categories</a>
+<h2 class="h3 fw-bold mt-2 mb-4">@ViewData["Title"]</h2>
+
+<form asp-action="@(isEdit ? "CategoryEdit" : "CategoryCreate")" asp-route-id="@(isEdit ? Model.Id : null)" method="post" class="admin-form-card">
+    <div asp-validation-summary="All" class="alert alert-danger small"></div>
+    <input type="hidden" asp-for="Slug" value="@(string.IsNullOrEmpty(Model.Slug) ? "new" : Model.Slug)" />
+    <div class="row g-3">
+        <div class="col-md-6"><label asp-for="Name"></label><input asp-for="Name" class="form-control" required /><span asp-validation-for="Name" class="text-danger small"></span></div>
+        <div class="col-md-3"><label asp-for="Icon"></label><input asp-for="Icon" class="form-control" placeholder="bi-palette" /><span asp-validation-for="Icon" class="text-danger small"></span></div>
+        <div class="col-md-3"><label asp-for="DisplayOrder"></label><input asp-for="DisplayOrder" type="number" class="form-control" /></div>
+        <div class="col-12"><label asp-for="Description"></label><textarea asp-for="Description" rows="2" maxlength="300" class="form-control"></textarea></div>
+        <div class="col-md-4">
+            <label asp-for="ServiceCategoryId"></label>
+            <select asp-for="ServiceCategoryId" class="form-select">
+                <option value="">Not linked</option>
+                @foreach (var category in serviceCategories)
+                {
+                    <option value="@category.Id">@category.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="MockupType"></label>
+            <select asp-for="MockupType" class="form-select">
+                @foreach (var mockup in MockupTypes.All)
+                {
+                    <option value="@mockup">@mockup</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="PrintProfileKey"></label>
+            <select asp-for="PrintProfileKey" class="form-select">
+                @foreach (var profile in profiles)
+                {
+                    <option value="@profile.Key">@profile.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-6"><div class="form-check"><input asp-for="HasBackSide" class="form-check-input" /><label asp-for="HasBackSide" class="form-check-label"></label></div></div>
+        <div class="col-md-6"><div class="form-check"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label"></label></div></div>
+    </div>
+    <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-admin-primary"><i class="bi bi-check2 me-1"></i>Save category</button>
+        <a asp-action="Categories" class="btn btn-admin-outline">Cancel</a>
+    </div>
+</form>

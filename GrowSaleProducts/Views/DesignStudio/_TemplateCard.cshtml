@@ -1,0 +1,18 @@
+@model DesignTemplate
+<article class="template-card">
+    <div class="template-card-media">
+        <img src="@(Model.PreviewImagePath ?? "/images/placeholder-print.svg")" alt="Preview of the @Model.Name template" loading="lazy" />
+    </div>
+    <div class="template-card-body">
+        <span class="template-card-category">@Model.Category?.Name</span>
+        <h3>@Model.Name</h3>
+        <p class="small text-muted mb-2">@Model.Description</p>
+        <div class="mb-3">
+            @foreach (var option in (Model.CustomizationOptions ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                <span class="option-chip">@option</span>
+            }
+        </div>
+        <a class="btn btn-brand btn-sm mt-auto" asp-action="Customize" asp-route-id="@Model.Id">Customize</a>
+    </div>
+</article>

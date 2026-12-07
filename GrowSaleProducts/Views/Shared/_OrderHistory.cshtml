@@ -1,0 +1,11 @@
+@model Order
+<ul class="order-history">
+    @foreach (var entry in Model.History.OrderByDescending(x => x.ChangedAt).ThenByDescending(x => x.Id))
+    {
+        <li>
+            <strong class="small d-block">@entry.Stage</strong>
+            <span class="text-muted small d-block">@entry.ChangedAt.ToString("dd MMM yyyy, HH:mm")</span>
+            @if (!string.IsNullOrWhiteSpace(entry.Note)) { <span class="small d-block">@entry.Note</span> }
+        </li>
+    }
+</ul>

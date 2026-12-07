@@ -1,0 +1,123 @@
+@{
+    ViewData["Title"] = "About Us";
+    ViewData["MetaDescription"] = "Learn about Grow Sale Products, an Ahmedabad printing and screen printing workshop established in 2000.";
+    var yearsExperience = DateTime.Now.Year - 2000;
+}
+
+<div class="page-head">
+    <div class="container">
+        <span class="eyebrow">ABOUT GROW SALE PRODUCTS</span>
+        <h1>Traditional craft.<br><span>Commercial precision.</span></h1>
+        <p class="lead text-muted mt-3 col-lg-8">
+            Established in 2000 in Ahmedabad, Gujarat, Grow Sale Products brings @yearsExperience years of experience in commercial screen printing and custom print production.
+        </p>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row g-5 align-items-center mb-5">
+        <div class="col-lg-6">
+            <span class="eyebrow text-brand">OUR HERITAGE</span>
+            <h2 class="h2 fw-bold mb-3">Two and a half decades of printing excellence.</h2>
+            <p class="text-muted">
+                Since our inception in 2000, Grow Sale Products has operated with a single mission: delivering clean, durable and high-impact commercial print solutions. What started as a dedicated silk screen serigraphy workshop in Rakhial has grown into a versatile production studio.
+            </p>
+            <p class="text-muted">
+                We handle jobs of all scales &mdash; from personalized executive visiting cards with raised UV and hot gold foil to high-volume duplicate carbonless bill books, royal wedding invitations, heavy outdoor flex banners, 3D backlit LED glow signs, and customized promotional corporate gifts.
+            </p>
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <a class="btn btn-brand" asp-controller="Enquiry" asp-action="Create">
+                    Start a project with us <i class="bi bi-arrow-up-right"></i>
+                </a>
+                <a class="btn btn-outline-dark" asp-controller="Works" asp-action="Index">
+                    Browse finished works
+                </a>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm p-4 bg-white rounded-3">
+                <h5 class="fw-bold mb-3"><i class="bi bi-cpu text-brand me-2"></i>Our Print &amp; Finishing Capabilities</h5>
+                <ul class="list-unstyled mb-0 d-flex flex-column gap-3">
+                    <li class="d-flex gap-3 align-items-start">
+                        <div class="rounded-circle bg-danger bg-opacity-10 text-brand p-2 d-grid place-items-center" style="width: 38px; height: 38px; flex-shrink: 0;">
+                            <i class="bi bi-palette-fill"></i>
+                        </div>
+                        <div>
+                            <strong class="d-block text-dark">Precision Silk Screen &amp; Serigraphy</strong>
+                            <small class="text-muted">High-opacity inks, textile pigments, and metallic gold/silver pastes on paper, fabric, and plastic.</small>
+                        </div>
+                    </li>
+                    <li class="d-flex gap-3 align-items-start">
+                        <div class="rounded-circle bg-danger bg-opacity-10 text-brand p-2 d-grid place-items-center" style="width: 38px; height: 38px; flex-shrink: 0;">
+                            <i class="bi bi-stars"></i>
+                        </div>
+                        <div>
+                            <strong class="d-block text-dark">Luxury Foil Stamping &amp; Raised Spot UV</strong>
+                            <small class="text-muted">Thermal hot-foil transfer, velvet matte lamination, and tactile gloss raised relief.</small>
+                        </div>
+                    </li>
+                    <li class="d-flex gap-3 align-items-start">
+                        <div class="rounded-circle bg-danger bg-opacity-10 text-brand p-2 d-grid place-items-center" style="width: 38px; height: 38px; flex-shrink: 0;">
+                            <i class="bi bi-card-checklist"></i>
+                        </div>
+                        <div>
+                            <strong class="d-block text-dark">Commercial Carbonless NCR Printing</strong>
+                            <small class="text-muted">Multi-part duplicate and triplicate invoice pads with crisp perforation and sequential numbering.</small>
+                        </div>
+                    </li>
+                    <li class="d-flex gap-3 align-items-start">
+                        <div class="rounded-circle bg-danger bg-opacity-10 text-brand p-2 d-grid place-items-center" style="width: 38px; height: 38px; flex-shrink: 0;">
+                            <i class="bi bi-broadcast-pin"></i>
+                        </div>
+                        <div>
+                            <strong class="d-block text-dark">Signage, Star Flex &amp; 3D LED Glow Boards</strong>
+                            <small class="text-muted">Heavy-duty weatherproof outdoor hoardings, backlit acrylic letters, and roll-up exhibition standees.</small>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Highlights Grid -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="p-4 border bg-white h-100 rounded-3">
+                <span class="display-5 fw-bold text-brand d-block mb-2">@yearsExperience+</span>
+                <h3 class="h5 fw-bold">Years of Industry Experience</h3>
+                <p class="text-muted small mb-0">Continuously manufacturing since 2000, serving corporate businesses, retailers, and event planners.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-4 border bg-white h-100 rounded-3">
+                <span class="display-5 fw-bold text-brand d-block mb-2">Flexible</span>
+                <h3 class="h5 fw-bold">Tailored Specifications</h3>
+                <p class="text-muted small mb-0">Every job is customized to your exact paper stock, dimensions, ink formulations, and finish requirements.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-4 border bg-white h-100 rounded-3">
+                <span class="display-5 fw-bold text-brand d-block mb-2">Local</span>
+                <h3 class="h5 fw-bold">Rakhial, Ahmedabad Facility</h3>
+                <p class="text-muted small mb-0">Direct access to our workshop for physical paper proofing, batch drop-offs, and express dispatches.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom CTA -->
+    <div class="cta my-4">
+        <div>
+            <span class="eyebrow">DROP BY OR ENQUIRE</span>
+            <h2>Need a sample inspection or bulk quotation?</h2>
+            <p>Visit our Ahmedabad workshop or send your reference design to get an instant quote.</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a class="btn btn-light" asp-controller="Home" asp-action="Contact">
+                Contact Workshop <i class="bi bi-arrow-up-right"></i>
+            </a>
+<a class="btn btn-outline-light" asp-controller="DesignStudio" asp-action="Index">
+                <i class="bi bi-palette me-1"></i> Open Design Studio
+            </a>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,173 @@
+@model DesignCheckForm
+@using GrowSaleProducts.Services
+@{
+    ViewData["Title"] = "Print Design Checker";
+    ViewData["MetaDescription"] = "Check whether your design is ready for professional printing before you send it to Grow Sale Products.";
+    var categories = (List<ServiceCategory>)ViewBag.Categories;
+    var services = (List<ServiceItem>)ViewBag.Services;
+    var materials = (List<string>)ViewBag.Materials;
+    var profiles = (List<PrintProfile>)ViewBag.Profiles;
+    var maxUploadMb = (int)ViewBag.MaxUploadMb;
+    var profileByCategory = profiles.SelectMany(p => p.ServiceCategories.Select(c => new { Category = c, p.Key }));
+}
+
+<div class="page-head">
+    <div class="container">
+        <span class="eyebrow">PRINT DESIGN CHECKER</span>
+        <h1>Will your design <span>print well?</span></h1>
+        <p class="lead text-muted mt-3 col-lg-8">Upload your design and tell us how it will be printed. We measure its resolution, proportions and print safety before you spend anything.</p>
+    </div>
+</div>
+
+<div class="container py-4 py-md-5">
+    <form asp-action="Analyze" method="post" enctype="multipart/form-data" id="checker-form" data-max-mb="@maxUploadMb">
+        <div asp-validation-summary="All" class="alert alert-danger small" role="alert"></div>
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <section class="card border-0 shadow-sm p-4 h-100">
+                    <h2 class="h5 fw-bold mb-3"><span class="step-number">1</span> Upload your design</h2>
+                    <label class="drop-zone" id="drop-zone" for="designFile">
+                        <input type="file" id="designFile" name="designFile" accept=".jpg,.jpeg,.png,.webp,.pdf" required class="visually-hidden" />
+                        <i class="bi bi-cloud-arrow-up drop-zone-icon" aria-hidden="true"></i>
+                        <strong class="d-block">Drag and drop your file here</strong>
+                        <span class="small text-muted d-block mb-2">or click to choose a file</span>
+                        <span class="small text-muted">JPG, JPEG, PNG, WEBP or PDF, up to @maxUploadMb MB</span>
+                    </label>
+                    <div id="file-error" class="alert alert-danger small mt-3 d-none" role="alert"></div>
+                    <div id="file-preview" class="file-preview d-none mt-3">
+                        <div class="file-preview-media" id="preview-media"></div>
+                        <dl class="file-facts mb-0">
+                            <dt>File name</dt><dd id="fact-name"></dd>
+                            <dt>File size</dt><dd id="fact-size"></dd>
+                            <dt>Dimensions</dt><dd id="fact-dimensions"></dd>
+                            <dt>Format</dt><dd id="fact-format"></dd>
+                        </dl>
+                    </div>
+                </section>
+            </div>
+            <div class="col-lg-6">
+                <section class="card border-0 shadow-sm p-4 h-100">
+                    <h2 class="h5 fw-bold mb-3"><span class="step-number">2</span> How will it be printed?</h2>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="ServiceCategoryId" class="form-label"></label>
+                            <select asp-for="ServiceCategoryId" class="form-select" id="category-select">
+                                <option value="">Choose a category</option>
+                                @foreach (var category in categories)
+                                {
+                                    <option value="@category.Id" data-profile="@profileByCategory.FirstOrDefault(x => x.Category == category.Name)?.Key">@category.Name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="ServiceItemId" class="form-label"></label>
+                            <select asp-for="ServiceItemId" class="form-select" id="service-select">
+                                <option value="">Not sure yet</option>
+                                @foreach (var service in services)
+                                {
+                                    <option value="@service.Id" data-category="@service.CategoryId">@service.Title</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="PrintProfileKey" class="form-label"></label>
+                            <select asp-for="PrintProfileKey" class="form-select" id="profile-select" required>
+                                <option value="">Choose a printing type</option>
+                                @foreach (var profile in profiles)
+                                {
+                                    <option value="@profile.Key">@profile.Name (@profile.RecommendedDpi DPI)</option>
+                                }
+                            </select>
+                            <span asp-validation-for="PrintProfileKey" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Predefined Product Dimensions & Quick Sizes -->
+                        <div class="col-12">
+                            <label class="form-label d-flex justify-content-between mb-1">
+                                <span>Predefined Product Sizes</span>
+                                <small class="text-muted">Click any preset to auto-set size &amp; material</small>
+                            </label>
+                            <div class="d-flex flex-wrap gap-1 mb-2" id="checker-presets">
+                                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2 checker-preset-btn" data-w="90" data-h="54" data-u="mm" data-material="350 GSM Velvet Matte Cardstock" data-profile="digital">Business Card (90×54 mm)</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2 checker-preset-btn" data-w="30" data-h="40" data-u="cm" data-material="100% Combed Cotton (T-Shirt)" data-profile="screen">T-Shirt Front (30×40 cm)</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2 checker-preset-btn" data-w="72" data-h="36" data-u="in" data-material="Frontlit Flex 340 GSM (Outdoor)" data-profile="largeformat">Flex Banner 6×3 ft (72×36 in)</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2 checker-preset-btn" data-w="96" data-h="48" data-u="in" data-material="Star Flex 440 GSM (High Quality)" data-profile="largeformat">Flex Banner 8×4 ft (96×48 in)</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2 checker-preset-btn" data-w="297" data-h="420" data-u="mm" data-material="300 GSM Art Gloss Paper" data-profile="poster">Poster A3 (297×420 mm)</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2 checker-preset-btn" data-w="210" data-h="297" data-u="mm" data-material="120 GSM Executive Bond Paper" data-profile="digital">A4 Letterhead (210×297 mm)</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2 checker-preset-btn" data-w="50" data-h="50" data-u="mm" data-material="Self-Adhesive Vinyl Sticker" data-profile="packaging">Sticker (50×50 mm)</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary py-1 px-2 checker-preset-btn" data-w="200" data-h="85" data-u="mm" data-material="Ceramic Sublimation Mug Wrap" data-profile="sublimation">Mug Wrap (200×85 mm)</button>
+                            </div>
+                        </div>
+
+                        <div class="col-4">
+                            <label asp-for="PrintWidth" class="form-label">Final width</label>
+                            <input asp-for="PrintWidth" class="form-control" type="number" min="0.1" max="20000" step="0.01" required inputmode="decimal" id="print-width" />
+                        </div>
+                        <div class="col-4">
+                            <label asp-for="PrintHeight" class="form-label">Final height</label>
+                            <input asp-for="PrintHeight" class="form-control" type="number" min="0.1" max="20000" step="0.01" required inputmode="decimal" id="print-height" />
+                        </div>
+                        <div class="col-4">
+                            <label asp-for="Unit" class="form-label">Unit</label>
+                            <select asp-for="Unit" class="form-select" id="print-unit">
+                                <option value="mm">mm</option>
+                                <option value="cm">cm</option>
+                                <option value="in">inches</option>
+                            </select>
+                        </div>
+                        <div class="col-md-7">
+                            <label asp-for="Material" class="form-label">Printing Material</label>
+                            <select asp-for="Material" class="form-select" id="material-select">
+                                <option value="">Choose printing material...</option>
+                                <optgroup label="Paper &amp; Cardstock">
+                                    <option value="350 GSM Velvet Matte Cardstock">350 GSM Velvet Matte Cardstock</option>
+                                    <option value="300 GSM Art Gloss Paper">300 GSM Art Gloss Paper</option>
+                                    <option value="400 GSM Premium Metallic Board">400 GSM Premium Metallic Board</option>
+                                    <option value="120 GSM Executive Bond Paper">120 GSM Executive Bond Paper</option>
+                                    <option value="Carbonless Multi-part NCR Paper">Carbonless Multi-part NCR Paper</option>
+                                </optgroup>
+                                <optgroup label="Flex &amp; Signage Media">
+                                    <option value="Frontlit Flex 340 GSM (Outdoor)">Frontlit Flex 340 GSM (Outdoor)</option>
+                                    <option value="Star Flex 440 GSM (High Quality)">Star Flex 440 GSM (High Quality)</option>
+                                    <option value="Backlit Flex Film (LED Glow Sign)">Backlit Flex Film (LED Glow Sign)</option>
+                                    <option value="One-Way Vision Perforated Vinyl">One-Way Vision Perforated Vinyl</option>
+                                </optgroup>
+                                <optgroup label="Textiles &amp; Apparel">
+                                    <option value="100% Combed Cotton (T-Shirt)">100% Combed Cotton (T-Shirt)</option>
+                                    <option value="Polyester Dry-Fit Sports Fabric">Polyester Dry-Fit Sports Fabric</option>
+                                    <option value="Heavy Cotton Fleece (Hoodies)">Heavy Cotton Fleece (Hoodies)</option>
+                                    <option value="Artist Cotton Canvas">Artist Cotton Canvas</option>
+                                </optgroup>
+                                <optgroup label="Stickers &amp; Packaging">
+                                    <option value="Self-Adhesive Vinyl Sticker">Self-Adhesive Vinyl Sticker</option>
+                                    <option value="Transparent Waterproof Sticker">Transparent Waterproof Sticker</option>
+                                    <option value="Corrugated Flute Board Box">Corrugated Flute Board Box</option>
+                                    <option value="Ceramic Sublimation Mug Wrap">Ceramic Sublimation Mug Wrap</option>
+                                </optgroup>
+                                @foreach (var material in materials)
+                                {
+                                    <option value="@material">@material</option>
+                                }
+                            </select>
+                            <span asp-validation-for="Material" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-5">
+                            <label asp-for="Quantity" class="form-label">Quantity</label>
+                            <input asp-for="Quantity" class="form-control" type="number" min="1" max="1000000" step="1" inputmode="numeric" placeholder="e.g. 1 or 100" />
+                            <span asp-validation-for="Quantity" class="text-danger small"></span>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-brand btn-lg w-100 mt-4" id="analyze-button">
+                        <span class="spinner-border spinner-border-sm me-2 d-none" role="status" aria-hidden="true"></span>
+                        <span data-label>Check my design</span>
+                    </button>
+                    <p class="small text-muted mt-3 mb-0"><i class="bi bi-shield-lock me-1"></i>Your file stays private. Only you, and our team if you send it to us, can open it.</p>
+                </section>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="~/js/design-checker.js" asp-append-version="true"></script>
+}

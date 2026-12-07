@@ -1,0 +1,29 @@
+@model Order
+@using GrowSaleProducts.Services
+@{
+    var invoice = Model.Invoice!;
+    var dueNow = Model.AmountDueNow(invoice);
+    var canPayOnline = ViewBag.OnlinePaymentsEnabled == true && Model.CanPayOnline && invoice.Balance >= OnlinePaymentService.MinimumOnlineAmount;
+}
+@if (canPayOnline)
+{
+    <div class="d-flex flex-wrap gap-2 mt-3">
+        @if (dueNow >= OnlinePaymentService.MinimumOnlineAmount && dueNow < invoice.Balance)
+        {
+            <form asp-controller="Payments" asp-action="Start" method="post">
+                <input type="hidden" name="orderId" value="@Model.Id" />
+                <input type="hidden" name="full" value="false" />
+                <button type="submit" class="btn btn-brand">Pay half: ₹@dueNow.ToString("N2")</button>
+            </form>
+        }
+        <form asp-controller="Payments" asp-action="Start" method="post">
+            <input type="hidden" name="orderId" value="@Model.Id" />
+            <input type="hidden" name="full" value="true" />
+            <button type="submit" class="btn @(dueNow < invoice.Balance ? "btn-outline-dark" : "btn-brand")">Pay @(invoice.PaidAmount > 0 ? "the rest" : "in full"): ₹@invoice.Balance.ToString("N2")</button>
+        </form>
+    </div>
+}
+else if (invoice.Balance > 0)
+{
+    <p class="small text-muted mt-3 mb-0">Please pay at our shop or contact us. Online payment is not available for this order right now.</p>
+}

@@ -1,0 +1,250 @@
+@{
+    ViewData["Title"] = "Dashboard";
+    var latest = ViewBag.LatestEnquiries as List<GrowSaleProducts.Models.Enquiry> ?? [];
+    var totalEnq = (int)(ViewBag.TotalEnquiries ?? 0);
+    var newEnq = (int)(ViewBag.NewEnquiries ?? 0);
+    var contactedEnq = (int)(ViewBag.ContactedEnquiries ?? 0);
+    var openEnq = (int)(ViewBag.OpenEnquiries ?? 0);
+    var oldestOpen = ViewBag.OldestOpenEnquiry as GrowSaleProducts.Models.Enquiry;
+    var urgentRequests = ViewBag.UrgentRequests as List<GrowSaleProducts.Models.Enquiry> ?? [];
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="h3 fw-bold mb-1">Business overview</h2>
+        <p class="text-muted mb-0">Review incoming leads and keep customer requests moving.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-sm btn-outline-dark" asp-area="Admin" asp-controller="Services" asp-action="Create">
+            <i class="bi bi-plus-circle me-1"></i> New Service
+        </a>
+        <a class="btn btn-sm btn-outline-dark" asp-area="Admin" asp-controller="Works" asp-action="Create">
+            <i class="bi bi-image me-1"></i> New Portfolio Work
+        </a>
+        <a class="btn btn-sm btn-outline-dark" asp-area="Admin" asp-controller="Categories" asp-action="Index">
+            <i class="bi bi-collection me-1"></i> Service Categories
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <a class="text-decoration-none" asp-area="Admin" asp-controller="Enquiries" asp-action="Index">
+            <div class="admin-stat-card h-100 d-flex align-items-center justify-content-between">
+                <div><span class="text-muted small fw-semibold text-uppercase">All Enquiries</span><h2 class="display-6 fw-bold text-dark mb-0 mt-1">@totalEnq</h2><span class="small text-muted">Customer requests</span></div>
+                <div class="stat-icon-wrapper stat-icon-blue"><i class="bi bi-chat-left-text-fill"></i></div>
+            </div>
+        </a>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <a class="text-decoration-none" asp-area="Admin" asp-controller="Enquiries" asp-action="Index" asp-route-status="Open">
+            <div class="admin-stat-card h-100 d-flex align-items-center justify-content-between border-warning border-2">
+                <div><span class="text-muted small fw-semibold text-uppercase">Needs Follow-up</span><h2 class="display-6 fw-bold text-warning mb-0 mt-1">@openEnq</h2><span class="small text-muted">New and contacted</span></div>
+                <div class="stat-icon-wrapper stat-icon-amber"><i class="bi bi-bell-fill"></i></div>
+            </div>
+        </a>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <a class="text-decoration-none" asp-area="Admin" asp-controller="Services" asp-action="Index">
+            <div class="admin-stat-card h-100 d-flex align-items-center justify-content-between">
+                <div><span class="text-muted small fw-semibold text-uppercase">Services</span><h2 class="display-6 fw-bold text-dark mb-0 mt-1">@ViewBag.ServicesCount</h2><span class="small text-muted">Listed printing services</span></div>
+                <div class="stat-icon-wrapper stat-icon-magenta"><i class="bi bi-palette-fill"></i></div>
+            </div>
+        </a>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <a class="text-decoration-none" asp-area="Admin" asp-controller="Works" asp-action="Index">
+            <div class="admin-stat-card h-100 d-flex align-items-center justify-content-between">
+                <div><span class="text-muted small fw-semibold text-uppercase">Portfolio Works</span><h2 class="display-6 fw-bold text-dark mb-0 mt-1">@ViewBag.WorksCount</h2><span class="small text-muted">Published gallery items</span></div>
+                <div class="stat-icon-wrapper stat-icon-emerald"><i class="bi bi-images"></i></div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <a class="text-decoration-none" asp-area="Admin" asp-controller="Orders" asp-action="Index">
+            <div class="admin-stat-card h-100 d-flex align-items-center justify-content-between">
+                <div><span class="text-muted small fw-semibold text-uppercase">Active Orders</span><h2 class="h3 fw-bold text-dark mb-0 mt-1">@ViewBag.ActiveOrders</h2><span class="small text-muted">Jobs in progress</span></div>
+                <div class="stat-icon-wrapper stat-icon-blue"><i class="bi bi-kanban-fill"></i></div>
+            </div>
+        </a>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <a class="text-decoration-none" asp-area="Admin" asp-controller="Quotations" asp-action="Index" asp-route-status="Sent">
+            <div class="admin-stat-card h-100 d-flex align-items-center justify-content-between">
+                <div><span class="text-muted small fw-semibold text-uppercase">Quotes Awaiting</span><h2 class="h3 fw-bold text-dark mb-0 mt-1">@ViewBag.QuotesAwaiting</h2><span class="small text-muted">Customer has not answered</span></div>
+                <div class="stat-icon-wrapper stat-icon-amber"><i class="bi bi-hourglass-split"></i></div>
+            </div>
+        </a>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <a class="text-decoration-none" asp-area="Admin" asp-controller="Reports" asp-action="Index">
+            <div class="admin-stat-card h-100 d-flex align-items-center justify-content-between">
+                <div><span class="text-muted small fw-semibold text-uppercase">Revenue This Month</span><h2 class="h3 fw-bold text-dark mb-0 mt-1">₹@(((decimal)ViewBag.RevenueThisMonth).ToString("N0"))</h2><span class="small text-muted">Payments received</span></div>
+                <div class="stat-icon-wrapper stat-icon-emerald"><i class="bi bi-currency-rupee"></i></div>
+            </div>
+        </a>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <a class="text-decoration-none" asp-area="Admin" asp-controller="Invoices" asp-action="Index">
+            <div class="admin-stat-card h-100 d-flex align-items-center justify-content-between">
+                <div><span class="text-muted small fw-semibold text-uppercase">Outstanding</span><h2 class="h3 fw-bold text-dark mb-0 mt-1">₹@(((decimal)ViewBag.Outstanding).ToString("N0"))</h2><span class="small text-muted">Unpaid invoice balance</span></div>
+                <div class="stat-icon-wrapper stat-icon-magenta"><i class="bi bi-receipt"></i></div>
+            </div>
+        </a>
+    </div>
+</div>
+
+@if (urgentRequests.Count > 0)
+{
+    <section class="admin-table-card mb-4 border border-danger border-2" aria-labelledby="urgent-heading">
+        <div class="p-3 px-4 border-bottom d-flex flex-wrap align-items-center gap-2">
+            <span class="urgent-badge">URGENT</span>
+            <h5 id="urgent-heading" class="fw-bold mb-0">Urgent requests waiting for your decision</h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table admin-table align-middle mb-0">
+                <thead><tr><th>Client</th><th>Service</th><th>Priority</th><th>Required by</th><th class="text-end">Quantity</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var request in urgentRequests)
+                    {
+                        <tr>
+                            <td><strong>@request.ClientName</strong><span class="text-muted small d-block">Enquiry #@request.Id</span></td>
+                            <td class="small">@(request.ServiceItem?.Title ?? "Custom project")</td>
+                            <td><span class="priority-badge @OrderPriorities.BadgeClass(request.PriorityType)">@request.PriorityType.ToUpperInvariant()</span></td>
+                            <td class="fw-bold text-danger text-nowrap">@request.RequestedCompletionDate?.ToString("dd MMM yyyy")</td>
+                            <td class="text-end">@request.RequiredQuantity?.ToString("N0")</td>
+                            <td class="text-end"><a class="btn btn-sm btn-admin-primary" asp-controller="Enquiries" asp-action="Details" asp-route-id="@request.Id">Review</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+
+@if (((List<Material>)ViewBag.LowStock).Count > 0)
+{
+    <div class="alert alert-warning border-0 shadow-sm d-flex flex-wrap align-items-center gap-2 mb-4" role="status">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <strong>Low stock:</strong> @string.Join(", ", ((List<Material>)ViewBag.LowStock).Select(x => x.Name))
+        @if (User.IsInRole(AppRoles.Admin))
+        {
+            <a class="ms-auto alert-link" asp-controller="Inventory" asp-action="Index">Open inventory</a>
+        }
+    </div>
+}
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6"><section class="card border-0 shadow-sm rounded-3 p-4 h-100"><h5 class="fw-bold mb-3">Enquiries per month</h5><div class="chart-box"><canvas id="enquiriesChart" aria-label="Enquiries per month for the last six months" role="img"></canvas></div></section></div>
+    <div class="col-lg-6"><section class="card border-0 shadow-sm rounded-3 p-4 h-100"><h5 class="fw-bold mb-3">Revenue per month (₹)</h5><div class="chart-box"><canvas id="revenueChart" aria-label="Revenue per month for the last six months" role="img"></canvas></div></section></div>
+    <div class="col-lg-6"><section class="card border-0 shadow-sm rounded-3 p-4 h-100"><h5 class="fw-bold mb-3">Enquiries per service</h5><div class="chart-box"><canvas id="serviceChart" aria-label="Enquiries per service" role="img"></canvas></div></section></div>
+    <div class="col-lg-6"><section class="card border-0 shadow-sm rounded-3 p-4 h-100"><h5 class="fw-bold mb-3">Orders by stage</h5><div class="chart-box"><canvas id="stageChart" aria-label="Orders by stage" role="img"></canvas></div></section></div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <section class="card border-0 shadow-sm rounded-3 p-4 h-100 bg-white" aria-labelledby="pipeline-heading">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div><h5 id="pipeline-heading" class="fw-bold mb-1">Follow-up queue</h5><p class="text-muted small mb-0">Keep new requests moving toward a quote.</p></div>
+                <a class="btn btn-sm btn-admin-primary" asp-area="Admin" asp-controller="Enquiries" asp-action="Index" asp-route-status="Open">Open follow-ups <i class="bi bi-arrow-right ms-1"></i></a>
+            </div>
+            <div class="row g-3 text-center">
+                <div class="col-6"><a class="d-block p-3 rounded bg-warning bg-opacity-10 border border-warning border-opacity-25 text-decoration-none" asp-area="Admin" asp-controller="Enquiries" asp-action="Index" asp-route-status="New"><span class="text-muted small d-block">New</span><strong class="fs-3 text-warning">@newEnq</strong></a></div>
+                <div class="col-6"><a class="d-block p-3 rounded bg-info bg-opacity-10 border border-info border-opacity-25 text-decoration-none" asp-area="Admin" asp-controller="Enquiries" asp-action="Index" asp-route-status="Contacted"><span class="text-muted small d-block">Contacted</span><strong class="fs-3 text-info">@contactedEnq</strong></a></div>
+            </div>
+            @if (oldestOpen is not null)
+            {
+                <div class="mt-3 pt-3 border-top d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+                    <div><span class="text-muted small d-block">Oldest open request</span><strong>@oldestOpen.ClientName</strong><span class="text-muted small ms-sm-2">Received @oldestOpen.CreatedAt.ToString("dd MMM yyyy")</span></div>
+                    <a class="btn btn-sm btn-admin-outline" href="tel:@oldestOpen.Phone"><i class="bi bi-telephone me-1"></i> Call to follow up</a>
+                </div>
+            }
+            else
+            {
+                <p class="small text-success mb-0 mt-3"><i class="bi bi-check-circle me-1"></i> No open enquiries need follow-up.</p>
+            }
+        </section>
+    </div>
+    <div class="col-lg-4">
+        <section class="card border-0 shadow-sm rounded-3 p-4 h-100 bg-white d-flex flex-column">
+            <h5 class="fw-bold mb-2">Website content</h5>
+            <p class="text-muted small mb-3">Manage the information customers see on your website.</p>
+            <a class="admin-content-link" asp-area="Admin" asp-controller="Testimonials" asp-action="Index"><i class="bi bi-star me-2"></i>Testimonials<span class="ms-auto">Manage <i class="bi bi-arrow-up-right"></i></span></a>
+            <a class="admin-content-link" asp-area="Admin" asp-controller="Faqs" asp-action="Index"><i class="bi bi-question-circle me-2"></i>FAQs<span class="ms-auto">Manage <i class="bi bi-arrow-up-right"></i></span></a>
+        </section>
+    </div>
+</div>
+
+<section class="admin-table-card">
+    <div class="p-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom">
+        <div><h5 class="fw-bold mb-0">Enquiries to work on</h5><span class="text-muted small">Open requests appear first, followed by the latest enquiries.</span></div>
+        <a class="btn btn-sm btn-outline-dark" asp-area="Admin" asp-controller="Enquiries" asp-action="Index">View all enquiries <i class="bi bi-arrow-right ms-1"></i></a>
+    </div>
+    <div class="table-responsive">
+        <table class="table admin-table align-middle">
+            <thead><tr><th>Client</th><th>Contact</th><th>Service / Quantity</th><th>Status</th><th>Received</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                @foreach (var item in latest)
+                {
+                    var badgeClass = item.Status switch { "New" => "badge-status-new", "Contacted" => "badge-status-contacted", "Quoted" => "badge-status-quoted", "Completed" => "badge-status-completed", _ => "bg-secondary text-white" };
+                    <tr>
+                        <td>@if (item.ExpressApprovalStatus == ExpressApprovalStatuses.Pending) { <span class="urgent-badge me-1">URGENT</span> }<strong class="text-dark">@item.ClientName</strong>@if (!string.IsNullOrWhiteSpace(item.CompanyName)){<span class="text-muted small d-block">@item.CompanyName</span>}</td>
+                        <td><a href="tel:@item.Phone" class="text-decoration-none text-dark fw-semibold small">@item.Phone</a>@if (!string.IsNullOrWhiteSpace(item.Email)){<a href="mailto:@item.Email" class="text-decoration-none text-muted small d-block">@item.Email</a>}</td>
+                        <td><span class="small d-block">@(item.ServiceItem?.Title ?? "Other service")</span><span class="text-muted small">@(item.Quantity.HasValue ? $"{item.Quantity.Value:N0} pcs" : "Quantity not provided")</span></td>
+                        <td><span class="badge @badgeClass px-2 py-1">@item.Status</span></td>
+                        <td><span class="small text-muted">@item.CreatedAt.ToString("dd MMM yyyy")</span></td>
+                        <td class="text-end text-nowrap"><a class="btn btn-sm btn-admin-outline" href="tel:@item.Phone" title="Call"><i class="bi bi-telephone"></i></a> <a class="btn btn-sm btn-admin-outline" asp-area="Admin" asp-controller="Enquiries" asp-action="Details" asp-route-id="@item.Id" title="View full enquiry"><i class="bi bi-eye"></i></a></td>
+                    </tr>
+                }
+                @if (latest.Count == 0)
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-5"><i class="bi bi-inbox fs-1 d-block mb-2 opacity-50"></i>No enquiries yet. New customer requests will appear here.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/lib/chart.js/chart.umd.js" asp-append-version="true"></script>
+    <script>
+        // The numbers come from a JSON action, so the charts always match the database.
+        fetch('@Url.Action("ChartData", "Dashboard", new { area = "Admin" })')
+            .then(response => response.json())
+            .then(data => {
+                const red = '#c8281c';
+                const blue = '#1a4e9e';
+                const yellow = '#f5b700';
+                const ink = '#161616';
+                Chart.defaults.font.family = "'Jost', 'Century Gothic', Arial, sans-serif";
+                Chart.defaults.color = ink;
+                Chart.defaults.borderColor = 'rgba(22, 22, 22, 0.2)';
+                const common = { maintainAspectRatio: false, plugins: { legend: { display: false } } };
+                const wholeNumbers = { y: { beginAtZero: true, ticks: { precision: 0 } } };
+
+                new Chart(document.getElementById('enquiriesChart'), {
+                    type: 'line',
+                    data: { labels: data.months, datasets: [{ label: 'Enquiries', data: data.enquiriesPerMonth, borderColor: red, backgroundColor: red, borderWidth: 3, pointRadius: 5, pointStyle: 'rect', tension: 0 }] },
+                    options: { ...common, scales: wholeNumbers }
+                });
+                new Chart(document.getElementById('revenueChart'), {
+                    type: 'bar',
+                    data: { labels: data.months, datasets: [{ label: 'Revenue', data: data.revenuePerMonth, backgroundColor: blue, borderColor: ink, borderWidth: 2 }] },
+                    options: { ...common, scales: { y: { beginAtZero: true } } }
+                });
+                new Chart(document.getElementById('serviceChart'), {
+                    type: 'bar',
+                    data: { labels: data.serviceLabels, datasets: [{ label: 'Enquiries', data: data.serviceCounts, backgroundColor: yellow, borderColor: ink, borderWidth: 2 }] },
+                    options: { ...common, indexAxis: 'y', scales: { x: { beginAtZero: true, ticks: { precision: 0 } }, y: { ticks: { callback(value) { const label = this.getLabelForValue(value); return label.length > 24 ? label.slice(0, 23) + '…' : label; } } } } }
+                });
+                new Chart(document.getElementById('stageChart'), {
+                    type: 'bar',
+                    data: { labels: data.stageLabels, datasets: [{ label: 'Orders', data: data.stageCounts, backgroundColor: red, borderColor: ink, borderWidth: 2 }] },
+                    options: { ...common, scales: wholeNumbers }
+                });
+            });
+    </script>
+}

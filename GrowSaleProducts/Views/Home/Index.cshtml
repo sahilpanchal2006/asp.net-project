@@ -1,0 +1,247 @@
+@{
+    ViewData["Title"] = "Home";
+    ViewData["MetaDescription"] = "Commercial printing, screen printing and custom manufacturing in Ahmedabad. Explore print services and request a quote from Grow Sale Products.";
+    var featured = ViewBag.Featured as List<GrowSaleProducts.Models.ServiceItem> ?? [];
+    var works = ViewBag.Works as List<GrowSaleProducts.Models.PortfolioWork> ?? [];
+    var testimonials = ViewBag.Testimonials as List<GrowSaleProducts.Models.Testimonial> ?? [];
+    var yearsExperience = DateTime.Now.Year - 2000;
+}
+
+<!-- Hero Section with Press Atmosphere -->
+<section class="hero">
+    <div class="hero-grid"></div>
+    <div class="container py-5 position-relative" style="z-index: 1;">
+        <div class="row align-items-center py-4">
+            <div class="col-lg-7">
+                <span class="eyebrow">
+                    <i class="bi bi-patch-check-fill text-warning me-1"></i> COMMERCIAL SCREEN PRINTING &amp; MANUFACTURING &bull; EST. 2000
+                </span>
+                <h1>Make your mark.<br><span>Print it well.</span></h1>
+                <p class="lead">
+                    From corporate visiting cards, carbonless bill books and royal invitation cards to flex banners, LED glow sign boards, apparel and custom promotional merchandise &mdash; we turn your requirements into sharp, lasting print from our facility in Ahmedabad.
+                </p>
+                <div class="d-flex flex-wrap gap-3 pt-3">
+                    <a class="btn btn-brand btn-lg" asp-controller="Enquiry" asp-action="Create">
+                        Get a free quote <i class="bi bi-arrow-up-right"></i>
+                    </a>
+                    <a class="btn btn-outline-light btn-lg" asp-controller="Services" asp-action="Index">
+                        <i class="bi bi-grid-3x3-gap me-1"></i> See what we print
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-5 d-none d-lg-block">
+                <div class="hero-photo">
+                    <img src="~/images/bauhaus-poster.svg" asp-append-version="true" alt="Geometric poster reading Print with purpose, Grow Sale Products" fetchpriority="high">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How ordering works, in three plain steps -->
+<section class="bg-white border-bottom py-4" aria-labelledby="how-it-works-heading">
+    <div class="container">
+        <h2 id="how-it-works-heading" class="h5 fw-bold mb-3">How it works</h2>
+        <ol class="how-steps">
+            <li><strong>Tell us what you need</strong><span>Log in or create a free account, then tell us what you need. It takes about a minute.</span></li>
+            <li><strong>Get your price</strong><span>We send you a quote. You only go ahead if you are happy with it.</span></li>
+            <li><strong>Approve and collect</strong><span>You check the design first. We print only after you say yes.</span></li>
+        </ol>
+    </div>
+</section>
+
+<!-- Create your own design -->
+<section class="create-section py-5" aria-labelledby="create-heading">
+    <div class="container">
+        <span class="eyebrow">DESIGN STUDIO</span>
+        <h2 id="create-heading" class="mb-4">Create your own print design.</h2>
+        <div class="row g-4">
+            <div class="col-md-4 fade-up">
+                <a class="studio-option" asp-controller="DesignStudio" asp-action="Templates">
+                    <span class="studio-option-icon"><i class="bi bi-grid-1x2-fill" aria-hidden="true"></i></span>
+                    <h3 class="h5 fw-bold">Choose a Template</h3>
+                    <p class="text-muted small">Pick a ready-made design for your product and make it yours by changing the words, colours and images.</p>
+                    <span class="fw-semibold text-brand mt-auto">Browse templates <i class="bi bi-arrow-right"></i></span>
+                </a>
+            </div>
+            <div class="col-md-4 fade-up fade-up-2">
+                <a class="studio-option" asp-controller="DesignStudio" asp-action="New">
+                    <span class="studio-option-icon is-cyan"><i class="bi bi-pencil-square" aria-hidden="true"></i></span>
+                    <h3 class="h5 fw-bold">Build Your Own Design</h3>
+                    <p class="text-muted small">Start with a blank canvas in the size you need and add your own text, images and shapes.</p>
+                    <span class="fw-semibold text-brand mt-auto">Create Your Own Design <i class="bi bi-arrow-right"></i></span>
+                </a>
+            </div>
+            <div class="col-md-4 fade-up fade-up-3">
+                <a class="studio-option" asp-controller="DesignChecker" asp-action="Index">
+                    <span class="studio-option-icon is-yellow"><i class="bi bi-patch-check-fill" aria-hidden="true"></i></span>
+                    <h3 class="h5 fw-bold">Check Print Quality</h3>
+                    <p class="text-muted small">Upload your artwork to see whether its resolution, size and margins are ready for professional printing.</p>
+                    <span class="fw-semibold text-brand mt-auto">Check My Design Before Printing <i class="bi bi-arrow-right"></i></span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Catalog Section -->
+<section class="container py-5 section-intro">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
+        <div>
+            <span class="eyebrow">FEATURED CATALOG</span>
+            <h2 class="mb-0">Commercial products &amp;<br>tailored printing.</h2>
+        </div>
+        <a class="under-link" asp-controller="Services" asp-action="Index">
+            View all services <i class="bi bi-arrow-up-right"></i>
+        </a>
+    </div>
+
+    <div class="row g-4">
+        @foreach (var service in featured)
+        {
+            <div class="col-md-6 col-lg-3">
+                <div class="work-card featured-work-card">
+                    <a asp-controller="Services" asp-action="Details" asp-route-slug="@service.Slug" class="card-link-overlay" aria-label="View details for @service.Title"></a>
+                    <img src="@(string.IsNullOrEmpty(service.ImagePath) ? "/images/placeholder-print.svg" : service.ImagePath)" alt="@service.Title" class="catalog-img" loading="lazy">
+                    <div class="clickable-card-content">
+                        <small>@service.Category?.Name</small>
+                        <strong>@service.Title</strong>
+                        <p class="service-card-description">@service.ShortDescription</p>
+                        <span class="featured-work-link" aria-hidden="true">
+                            View details <i class="bi bi-arrow-up-right"></i>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- Studio Difference & Craft Metrics -->
+<section class="section-soft">
+    <div class="container py-4">
+        <div class="row align-items-end">
+            <div class="col-lg-5">
+                <span class="eyebrow">THE GROW SALE DIFFERENCE</span>
+                <h2>Small details.<br><em>Big impact.</em></h2>
+            </div>
+            <div class="col-lg-6 offset-lg-1">
+                <p class="lead text-muted mb-0">
+                    We bring traditional screen-printing craft, high-speed modern digital equipment, and commercial reliability together, so every visiting card, bill book, sign board and merchandise piece looks considered and performs in the real world.
+                </p>
+            </div>
+        </div>
+
+        <div class="row g-4 mt-4">
+            @foreach (var item in new[] { ($"{yearsExperience}+", "Years of print experience"), ("Ahmedabad", "Local workshop and production"), ("Multi-process", "Print methods and finishes"), ("Made to order", "Custom specifications and runs") })
+            {
+                <div class="col-6 col-lg-3">
+                    <div class="counter">
+                        <strong>@item.Item1</strong>
+                        <span>@item.Item2</span>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+@if (testimonials.Count > 0)
+{
+    <section class="container py-5" aria-labelledby="customer-feedback-heading">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
+            <div>
+                <span class="eyebrow">CUSTOMER FEEDBACK</span>
+                <h2 id="customer-feedback-heading" class="mb-0">Trusted print partners.</h2>
+            </div>
+            <a class="under-link" asp-controller="Home" asp-action="Contact">Talk with our team <i class="bi bi-arrow-up-right"></i></a>
+        </div>
+        <div class="row g-4">
+            @foreach (var testimonial in testimonials)
+            {
+                <div class="col-md-4">
+                    <article class="card border-0 shadow-sm p-4 h-100">
+                        <div class="text-warning mb-3" aria-label="@testimonial.Rating out of 5 stars">
+                            @for (var star = 0; star < testimonial.Rating; star++)
+                            {
+                                <i class="bi bi-star-fill" aria-hidden="true"></i>
+                            }
+                            <span class="visually-hidden">@testimonial.Rating out of 5 stars</span>
+                        </div>
+                        <blockquote class="mb-4 text-secondary flex-grow-1">“@testimonial.Message”</blockquote>
+                        <div class="border-top pt-3 mt-auto">
+                            <strong class="d-block text-dark">@testimonial.CustomerName</strong>
+                            @if (!string.IsNullOrWhiteSpace(testimonial.Company))
+                            {
+                                <span class="small text-muted">@testimonial.Company</span>
+                            }
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+<!-- Reference Work & Gallery Preview -->
+<section class="container py-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
+        <div>
+            <span class="eyebrow">SELECTED WORKS &amp; SAMPLES</span>
+            <h2 class="mb-0">Made to be noticed.</h2>
+        </div>
+        <a class="under-link" asp-controller="Works" asp-action="Index">
+            View full gallery <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+
+    <div class="row g-4">
+        @foreach (var work in works)
+        {
+            <div class="col-6 col-lg-4">
+                <div class="work-card">
+                    <a asp-controller="Works" asp-action="Details" asp-route-id="@work.Id" class="card-link-overlay" aria-label="View project details for @work.ProjectTitle"></a>
+                    <img src="@(string.IsNullOrWhiteSpace(work.ImagePath) ? "/images/placeholder-print.svg" : work.ImagePath)" alt="@work.ProjectTitle" loading="lazy">
+                    <div>
+                        <strong>@work.ProjectTitle</strong>
+                        <small>@work.ClientIndustry &bull; @work.MaterialType</small>
+                        <span class="featured-work-link" aria-hidden="true">View project <i class="bi bi-arrow-up-right"></i></span>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- Express printing -->
+<div class="container mt-5">
+    <section class="urgent-cta" aria-labelledby="urgent-heading">
+        <div>
+            <span class="urgent-cta-kicker"><i class="bi bi-lightning-charge-fill me-1" aria-hidden="true"></i>EXPRESS PRINTING</span>
+            <h2 id="urgent-heading">Need it urgently?</h2>
+            <p>Ask for Express or Super Express printing and we will give your job priority. Dates are confirmed after we review production capacity and materials.</p>
+        </div>
+        <a class="btn btn-brand btn-lg" asp-controller="Enquiry" asp-action="Create" asp-route-priority="@PrintPriorities.Express">
+            Request Express Printing <i class="bi bi-arrow-up-right"></i>
+        </a>
+    </section>
+</div>
+
+<!-- Call to Action Banner -->
+<div class="container my-5">
+    <section class="cta">
+        <div>
+            <span class="eyebrow">LET'S PRINT</span>
+            <h2>Have a printing project in mind?</h2>
+            <p>Tell us what you need printed &mdash; visiting cards, bill books, invitation cards, flex banners or custom merchandise &mdash; and we’ll help you find the right finish and substrate.</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a class="btn btn-light" asp-controller="Enquiry" asp-action="Create">
+                Submit an Inquiry <i class="bi bi-arrow-up-right"></i>
+            </a>
+<a class="btn btn-outline-light" asp-controller="DesignStudio" asp-action="Index">
+                <i class="bi bi-palette me-1"></i> Open Design Studio
+            </a>
+        </div>
+    </section>
+</div>

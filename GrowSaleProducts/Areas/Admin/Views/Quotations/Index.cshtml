@@ -1,0 +1,66 @@
+@model List<Quotation>
+@{
+    ViewData["Title"] = "Quotations";
+    var currentStatus = ViewBag.Status as string;
+    var search = ViewBag.Search as string;
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="h3 fw-bold mb-1">Quotations</h2>
+        <p class="text-muted mb-0">Price a job, send it to the customer, and turn accepted quotes into orders.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-admin-primary"><i class="bi bi-plus-lg me-1"></i> New quotation</a>
+</div>
+
+<div class="card border-0 shadow-sm p-3 mb-4 rounded-3">
+    <div class="d-flex flex-column flex-lg-row justify-content-between gap-3">
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <a class="filter-pill @(string.IsNullOrEmpty(currentStatus) ? "active" : "")" asp-action="Index" asp-route-search="@search">All</a>
+            @foreach (var status in QuoteStatuses.All)
+            {
+                <a class="filter-pill @(currentStatus == status ? "active" : "")" asp-action="Index" asp-route-status="@status" asp-route-search="@search">@status</a>
+            }
+        </div>
+        <form method="get" asp-action="Index" class="input-group" style="max-width: 360px;">
+            <input type="hidden" name="status" value="@currentStatus" />
+            <input type="search" name="search" value="@search" class="form-control" placeholder="Number, client or phone" aria-label="Search quotations" />
+            <button class="btn btn-admin-outline" type="submit">Search</button>
+        </form>
+    </div>
+</div>
+
+<div class="admin-table-card">
+    <div class="table-responsive">
+        <table class="table admin-table align-middle">
+            <thead><tr><th>Quotation</th><th>Client</th><th class="text-end">Total</th><th>Valid until</th><th>Status</th><th>Order</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var quote in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold text-nowrap">@quote.QuoteNumber</td>
+                        <td>@quote.ClientName<span class="text-muted small d-block">@quote.ClientPhone</span></td>
+                        <td class="text-end text-nowrap">₹@quote.GrandTotal.ToString("N2")</td>
+                        <td class="text-nowrap">@quote.ValidUntil.ToString("dd MMM yyyy")</td>
+                        <td>
+                            <span class="badge @StatusBadge.For(quote.Status)">@quote.Status</span>
+                            @if (quote.IsExpired) { <span class="badge bg-secondary">Expired</span> }
+                        </td>
+                        <td class="text-nowrap">
+                            @if (quote.Order is not null)
+                            {
+                                <a asp-controller="Orders" asp-action="Details" asp-route-id="@quote.Order.Id">@quote.Order.OrderNumber</a>
+                            }
+                        </td>
+                        <td class="text-end"><a class="btn btn-sm btn-admin-outline" asp-action="Details" asp-route-id="@quote.Id">Open</a></td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-5"><i class="bi bi-file-earmark-text fs-1 d-block mb-2 opacity-50"></i>No quotations match this filter.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<partial name="_Pager" />

@@ -1,0 +1,209 @@
+@model DesignEditorModel
+@using System.Text.Json
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@{
+    Layout = null;
+    var isTemplateMode = Model.Mode == "template";
+    // System.Text.Json escapes < and > by default, which keeps this safe inside a script tag.
+    var config = JsonSerializer.Serialize(new
+    {
+        mode = Model.Mode,
+        designId = Model.DesignId,
+        templateId = Model.TemplateId,
+        designName = Model.DesignName,
+        designJson = Model.DesignJson,
+        width = Model.Width,
+        height = Model.Height,
+        unit = Model.Unit,
+        hasBack = Model.HasBack,
+        mockup = Model.Mockup,
+        urls = new { save = Model.SaveUrl, upload = Model.UploadUrl, assets = Model.AssetsUrl, print = Model.PrintFilesUrl }
+    });
+}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(isTemplateMode ? "Template Editor" : "Design Editor") - Grow Sale Products</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&family=Roboto:ital,wght@0,400;0,700;1,400;1,700&family=Montserrat:ital,wght@0,400;0,700;1,400;1,700&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Merriweather:ital,wght@0,400;0,700;1,400;1,700&family=Oswald:wght@400;700&family=Lobster&family=Great+Vibes&display=swap" rel="stylesheet">
+    <link href="~/lib/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet" asp-append-version="true">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="~/css/bauhaus.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/design-studio.css" asp-append-version="true" />
+</head>
+<body class="studio-body">
+    <input type="hidden" id="antiforgery" value="@Antiforgery.GetAndStoreTokens(Context).RequestToken" />
+
+    <header class="studio-top">
+        <a class="studio-icon-link" href="@Model.BackUrl" id="back-link" title="Leave the editor" aria-label="Leave the editor"><i class="bi bi-arrow-left"></i></a>
+        <input id="design-name" class="form-control form-control-sm studio-name" maxlength="120" aria-label="Design name" value="@Model.DesignName" />
+        <span class="studio-size d-none d-lg-inline">@Model.Width.ToString("0.##") × @Model.Height.ToString("0.##") @DesignUnits.Label(Model.Unit)@(Model.CategoryName is null ? "" : $" • {Model.CategoryName}")</span>
+        <div class="studio-actions">
+            <button type="button" class="btn btn-sm btn-light" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><i class="bi bi-arrow-counterclockwise"></i></button>
+            <button type="button" class="btn btn-sm btn-light" id="redo" title="Redo (Ctrl+Y)" aria-label="Redo"><i class="bi bi-arrow-clockwise"></i></button>
+            <button type="button" class="btn btn-sm btn-light d-none d-sm-inline-block" id="reset" title="Reset design" aria-label="Reset design"><i class="bi bi-trash3"></i><span class="d-none d-xl-inline ms-1">Reset</span></button>
+            <button type="button" class="btn btn-sm btn-light" id="preview" title="Preview design"><i class="bi bi-eye"></i><span class="d-none d-xl-inline ms-1">Preview</span></button>
+            <button type="button" class="btn btn-sm btn-light" id="download" title="Download Preview"><i class="bi bi-download"></i><span class="d-none d-xl-inline ms-1">Download Preview</span></button>
+            <button type="button" class="btn btn-sm btn-primary" id="save" title="Save"><i class="bi bi-floppy"></i><span class="d-none d-sm-inline ms-1">@(isTemplateMode ? "Save Template" : "Save Design")</span></button>
+            @if (!isTemplateMode)
+            {
+                <button type="button" class="btn btn-sm btn-warning" id="check" title="Check Print Quality"><i class="bi bi-patch-check"></i><span class="d-none d-xl-inline ms-1">Check Print Quality</span></button>
+                <button type="button" class="btn btn-sm btn-magenta" id="submit" title="Submit for Printing"><i class="bi bi-send"></i><span class="d-none d-xl-inline ms-1">Submit for Printing</span></button>
+            }
+        </div>
+    </header>
+
+    <div class="studio-main">
+        <nav class="studio-tabs" aria-label="Design tools">
+            <button type="button" class="active" data-tab="text"><i class="bi bi-type"></i><span>Text</span></button>
+            <button type="button" data-tab="images"><i class="bi bi-image"></i><span>Images</span></button>
+            <button type="button" data-tab="shapes"><i class="bi bi-pentagon"></i><span>Shapes</span></button>
+            <button type="button" data-tab="background"><i class="bi bi-paint-bucket"></i><span>Background</span></button>
+            <button type="button" data-tab="layers"><i class="bi bi-layers"></i><span>Layers</span></button>
+        </nav>
+
+        <aside class="studio-panel" id="studio-panel">
+            <section data-panel="text">
+                <h2>Text</h2>
+                <button type="button" class="btn btn-sm btn-dark w-100 mb-3" id="add-text"><i class="bi bi-plus-lg me-1"></i>Add text</button>
+                <div id="text-controls" class="studio-disabled">
+                    <label for="text-content">Edit text</label>
+                    <textarea id="text-content" class="form-control form-control-sm mb-2" rows="3"></textarea>
+                    <label for="font-family">Font family</label>
+                    <select id="font-family" class="form-select form-select-sm mb-2">
+                        @foreach (var font in new[] { "Jost", "Poppins", "Roboto", "Montserrat", "Playfair Display", "Merriweather", "Oswald", "Lobster", "Great Vibes", "Arial", "Georgia", "Times New Roman" })
+                        {
+                            <option value="@font" style="font-family: '@font'">@font</option>
+                        }
+                    </select>
+                    <div class="row g-2 mb-2">
+                        <div class="col-6"><label for="font-size">Font size</label><input id="font-size" type="number" min="4" max="600" class="form-control form-control-sm" /></div>
+                        <div class="col-6"><label for="font-colour">Font colour</label><input id="font-colour" type="color" class="form-control form-control-sm form-control-color w-100" /></div>
+                    </div>
+                    <div class="btn-group btn-group-sm w-100 mb-2" role="group" aria-label="Text style">
+                        <button type="button" class="btn btn-outline-dark" id="bold" aria-label="Bold"><i class="bi bi-type-bold"></i></button>
+                        <button type="button" class="btn btn-outline-dark" id="italic" aria-label="Italic"><i class="bi bi-type-italic"></i></button>
+                        <button type="button" class="btn btn-outline-dark" data-align="left" aria-label="Align left"><i class="bi bi-text-left"></i></button>
+                        <button type="button" class="btn btn-outline-dark" data-align="center" aria-label="Align centre"><i class="bi bi-text-center"></i></button>
+                        <button type="button" class="btn btn-outline-dark" data-align="right" aria-label="Align right"><i class="bi bi-text-right"></i></button>
+                    </div>
+                    <label for="letter-spacing">Letter spacing</label>
+                    <input id="letter-spacing" type="range" min="-100" max="800" step="10" class="form-range" />
+                </div>
+            </section>
+
+            <section data-panel="images" hidden>
+                <h2>Images</h2>
+                <label class="btn btn-sm btn-dark w-100 mb-2" for="image-upload"><i class="bi bi-upload me-1"></i>Upload image</label>
+                <input id="image-upload" type="file" accept=".jpg,.jpeg,.png,.webp" class="visually-hidden" />
+                <label class="btn btn-sm btn-outline-dark w-100 mb-2" for="logo-upload"><i class="bi bi-award me-1"></i>Upload company logo</label>
+                <input id="logo-upload" type="file" accept=".jpg,.jpeg,.png,.webp" class="visually-hidden" />
+                <p class="small text-muted">JPG, PNG or WEBP, up to 10 MB. Select an image on the canvas to move, resize, rotate or crop it.</p>
+                <button type="button" class="btn btn-sm btn-outline-dark w-100 mb-3" id="crop" disabled><i class="bi bi-crop me-1"></i>Crop selected image</button>
+                <div id="crop-actions" class="d-flex gap-2 mb-3" hidden>
+                    <button type="button" class="btn btn-sm btn-success flex-fill" id="crop-apply">Apply crop</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary flex-fill" id="crop-cancel">Cancel</button>
+                </div>
+                <div id="asset-section" hidden>
+                    <h3>Your uploads</h3>
+                    <div class="asset-grid" id="asset-grid"></div>
+                </div>
+            </section>
+
+            <section data-panel="shapes" hidden>
+                <h2>Shapes</h2>
+                <div class="shape-grid">
+                    <button type="button" data-shape="rect" aria-label="Rectangle"><i class="bi bi-square-fill"></i><span>Rectangle</span></button>
+                    <button type="button" data-shape="circle" aria-label="Circle"><i class="bi bi-circle-fill"></i><span>Circle</span></button>
+                    <button type="button" data-shape="triangle" aria-label="Triangle"><i class="bi bi-triangle-fill"></i><span>Triangle</span></button>
+                    <button type="button" data-shape="line" aria-label="Line"><i class="bi bi-dash-lg"></i><span>Line</span></button>
+                    <button type="button" data-shape="star" aria-label="Star"><i class="bi bi-star-fill"></i><span>Star</span></button>
+                    <button type="button" data-shape="heart" aria-label="Heart"><i class="bi bi-heart-fill"></i><span>Heart</span></button>
+                    <button type="button" data-shape="diamond" aria-label="Diamond"><i class="bi bi-diamond-fill"></i><span>Diamond</span></button>
+                    <button type="button" data-shape="hexagon" aria-label="Hexagon"><i class="bi bi-hexagon-fill"></i><span>Hexagon</span></button>
+                </div>
+            </section>
+
+            <section data-panel="background" hidden>
+                <h2>Background</h2>
+                <label for="background-colour">Background colour</label>
+                <input id="background-colour" type="color" value="#ffffff" class="form-control form-control-sm form-control-color w-100 mb-3" />
+                <label class="btn btn-sm btn-dark w-100 mb-2" for="background-upload"><i class="bi bi-image me-1"></i>Upload background image</label>
+                <input id="background-upload" type="file" accept=".jpg,.jpeg,.png,.webp" class="visually-hidden" />
+                <button type="button" class="btn btn-sm btn-outline-danger w-100" id="remove-background"><i class="bi bi-x-lg me-1"></i>Remove background</button>
+            </section>
+
+            <section data-panel="layers" hidden>
+                <h2>Layers</h2>
+                <p class="small text-muted">The top row is in front of everything else.</p>
+                <ul class="layer-list" id="layer-list"></ul>
+            </section>
+        </aside>
+
+        <main class="studio-stage-wrap">
+            <div class="studio-context" id="context-bar" hidden>
+                <label class="context-colour" title="Element colour"><i class="bi bi-droplet-half"></i><input id="fill-colour" type="color" aria-label="Element colour" /></label>
+                <label class="context-field" title="Rotation"><i class="bi bi-arrow-repeat"></i><input id="rotation" type="number" min="-360" max="360" aria-label="Rotation in degrees" />°</label>
+                <label class="context-field" title="Opacity"><i class="bi bi-circle-half"></i><input id="opacity" type="range" min="10" max="100" aria-label="Opacity" /></label>
+                <button type="button" id="forward" title="Bring forward" aria-label="Bring forward"><i class="bi bi-layer-forward"></i></button>
+                <button type="button" id="backward" title="Send backward" aria-label="Send backward"><i class="bi bi-layer-backward"></i></button>
+                <button type="button" id="copy" title="Copy (Ctrl+C)" aria-label="Copy"><i class="bi bi-clipboard"></i></button>
+                <button type="button" id="paste" title="Paste (Ctrl+V)" aria-label="Paste" disabled><i class="bi bi-clipboard-plus"></i></button>
+                <button type="button" id="duplicate" title="Duplicate (Ctrl+D)" aria-label="Duplicate"><i class="bi bi-files"></i></button>
+                <button type="button" id="delete" title="Delete" aria-label="Delete" class="text-danger"><i class="bi bi-trash"></i></button>
+            </div>
+            <div class="studio-stage" id="stage">
+                <div class="studio-canvas-frame" id="canvas-frame"><canvas id="design-canvas"></canvas></div>
+            </div>
+            <div class="studio-bottom">
+                @if (Model.HasBack)
+                {
+                    <div class="btn-group btn-group-sm" role="group" aria-label="Side">
+                        <button type="button" class="btn btn-dark" data-side="front">Front</button>
+                        <button type="button" class="btn btn-outline-dark" data-side="back">Back</button>
+                    </div>
+                }
+                <span class="flex-grow-1"></span>
+                <button type="button" class="btn btn-sm btn-light" id="zoom-out" aria-label="Zoom out"><i class="bi bi-zoom-out"></i></button>
+                <button type="button" class="btn btn-sm btn-light" id="zoom-fit" title="Fit to screen"><span id="zoom-label">100%</span></button>
+                <button type="button" class="btn btn-sm btn-light" id="zoom-in" aria-label="Zoom in"><i class="bi bi-zoom-in"></i></button>
+            </div>
+        </main>
+    </div>
+
+    <div class="studio-toast" id="studio-toast" role="status" aria-live="polite" hidden></div>
+    <div class="studio-busy" id="studio-busy" hidden>
+        <div class="spinner-border text-light" role="status" aria-hidden="true"></div>
+        <span id="busy-label">Working…</span>
+    </div>
+
+    <div class="modal fade" id="preview-modal" tabindex="-1" aria-labelledby="preview-title" aria-hidden="true">
+        <div class="modal-dialog modal-fullscreen">
+            <div class="modal-content">
+                <div class="modal-header flex-wrap gap-2">
+                    <h2 class="modal-title h5" id="preview-title">Preview</h2>
+                    <div class="btn-group btn-group-sm flex-wrap" role="group" aria-label="Preview type">
+                        <button type="button" class="btn btn-dark" data-preview="full">Full screen</button>
+                        <button type="button" class="btn btn-outline-dark" data-preview="actual">Actual size</button>
+                        <button type="button" class="btn btn-outline-dark" data-preview="mockup">On the product</button>
+                        @if (Model.HasBack)
+                        {
+                            <button type="button" class="btn btn-outline-dark" data-preview="sides">Front and back</button>
+                        }
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body preview-body" id="preview-body"></div>
+            </div>
+        </div>
+    </div>
+
+    <script type="application/json" id="studio-config">@Html.Raw(config)</script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js" asp-append-version="true"></script>
+    <script src="~/lib/fabric/fabric.min.js"></script>
+    <script src="~/js/design-studio.js" asp-append-version="true"></script>
+</body>
+</html>

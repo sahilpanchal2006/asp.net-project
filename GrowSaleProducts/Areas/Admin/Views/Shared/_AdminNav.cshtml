@@ -1,0 +1,75 @@
+@{
+    // Each person sees only the links their role can open. The real protection
+    // is still the [Authorize] attribute on every controller.
+    var current = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var isAdmin = User.IsInRole(AppRoles.Admin);
+    var isStaff = User.IsDesignAndProduction();
+    var newEnquiries = isAdmin ? DbContext.Enquiries.Count(e => e.Status == "New") : 0;
+    var urgentRequests = isAdmin ? DbContext.Enquiries.Count(e => e.ExpressApprovalStatus == ExpressApprovalStatuses.Pending) : 0;
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var itemClass = ViewData["NavItemClass"] as string ?? "";
+}
+
+<div class="sidebar-heading">OVERVIEW</div>
+<a class="admin-nav-item @(current == "Dashboard" ? "active" : "") @itemClass" asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+
+@if (isAdmin)
+{
+    <div class="sidebar-heading">SALES</div>
+    <a class="admin-nav-item @(current == "Enquiries" ? "active" : "") @itemClass" asp-area="Admin" asp-controller="Enquiries" asp-action="Index">
+        <i class="bi bi-chat-left-dots-fill"></i> Enquiries
+        @if (newEnquiries > 0)
+        {
+            <span class="badge bg-warning text-dark admin-badge-count">@newEnquiries NEW</span>
+        }
+        @if (urgentRequests > 0)
+        {
+            <span class="urgent-badge ms-1">@urgentRequests URGENT</span>
+        }
+    </a>
+    <a class="admin-nav-item @(current == "Quotations" ? "active" : "") @itemClass" asp-area="Admin" asp-controller="Quotations" asp-action="Index"><i class="bi bi-file-earmark-text-fill"></i> Quotations</a>
+    <a class="admin-nav-item @(current == "Invoices" ? "active" : "") @itemClass" asp-area="Admin" asp-controller="Invoices" asp-action="Index"><i class="bi bi-receipt"></i> Invoices &amp; Payments</a>
+    <a class="admin-nav-item @(current == "Reports" ? "active" : "") @itemClass" asp-area="Admin" asp-controller="Reports" asp-action="Index"><i class="bi bi-bar-chart-fill"></i> Reports</a>
+}
+
+<div class="sidebar-heading">DESIGN &amp; PRODUCTION</div>
+<a class="admin-nav-item @(current == "Orders" && currentAction != "Schedule" ? "active" : "") @itemClass" asp-area="Admin" asp-controller="Orders" asp-action="Index"><i class="bi bi-kanban-fill"></i> @(isAdmin ? "Orders" : "My Jobs")</a>
+<a class="admin-nav-item @(current == "Orders" && currentAction == "Schedule" ? "active" : "") @itemClass" asp-area="Admin" asp-controller="Orders" asp-action="Schedule"><i class="bi bi-calendar-week-fill"></i> Production Schedule</a>
+@if (isAdmin || isStaff)
+{
+    <a class="admin-nav-item @(current == "Inventory" ? "active" : "") @itemClass" asp-area="Admin" asp-controller="Inventory" asp-action="Index"><i class="bi bi-box-seam-fill"></i> Inventory</a>
+}
+
+@if (isAdmin)
+{
+    <div class="sidebar-heading">DESIGN STUDIO MANAGEMENT</div>
+    <a class="admin-nav-item @(current == "DesignStudio" && currentAction == "Index" ? "active" : "") @itemClass" asp-area="Admin" asp-controller="DesignStudio" asp-action="Index"><i class="bi bi-palette2"></i> Overview</a>
+    <a class="admin-nav-item @(current == "DesignStudio" && currentAction.StartsWith("Categor") ? "active" : "") @itemClass" asp-area="Admin" asp-controller="DesignStudio" asp-action="Categories"><i class="bi bi-tags-fill"></i> Design Categories</a>
+    <a class="admin-nav-item @(current == "DesignStudio" && currentAction.StartsWith("Template") ? "active" : "") @itemClass" asp-area="Admin" asp-controller="DesignStudio" asp-action="Templates"><i class="bi bi-grid-1x2-fill"></i> Design Templates</a>
+    <a class="admin-nav-item @(current == "DesignStudio" && currentAction.StartsWith("Design") ? "active" : "") @itemClass" asp-area="Admin" asp-controller="DesignStudio" asp-action="Designs"><i class="bi bi-brush-fill"></i> Customer Designs</a>
+    <a class="admin-nav-item @(current == "DesignStudio" && currentAction.StartsWith("Analys") ? "active" : "") @itemClass" asp-area="Admin" asp-controller="DesignStudio" asp-action="Analyses"><i class="bi bi-patch-check-fill"></i> Design Checker Results</a>
+    <a class="admin-nav-item @(current == "ExpressSettings" ? "active" : "") @itemClass" asp-area="Admin" asp-controller="ExpressSettings" asp-action="Index"><i class="bi bi-lightning-charge-fill"></i> Express Printing</a>
+}
+
+@if (isAdmin || isStaff)
+{
+    <div class="sidebar-heading">WEBSITE CONTENT</div>
+    @if (isAdmin)
+    {
+        <a class="admin-nav-item @(current == "Services" ? "active" : "") @itemClass" asp-area="Admin" asp-controller="Services" asp-action="Index"><i class="bi bi-palette-fill"></i> Services</a>
+        <a class="admin-nav-item @(current == "Categories" ? "active" : "") @itemClass" asp-area="Admin" asp-controller="Categories" asp-action="Index"><i class="bi bi-collection-fill"></i> Service Categories</a>
+    }
+    <a class="admin-nav-item @(current == "Works" ? "active" : "") @itemClass" asp-area="Admin" asp-controller="Works" asp-action="Index"><i class="bi bi-images"></i> Portfolio Works</a>
+    @if (isAdmin)
+    {
+        <a class="admin-nav-item @(current == "Testimonials" ? "active" : "") @itemClass" asp-area="Admin" asp-controller="Testimonials" asp-action="Index"><i class="bi bi-star-fill"></i> Testimonials</a>
+        <a class="admin-nav-item @(current == "Faqs" ? "active" : "") @itemClass" asp-area="Admin" asp-controller="Faqs" asp-action="Index"><i class="bi bi-question-circle-fill"></i> FAQs</a>
+    }
+}
+
+@if (isAdmin)
+{
+    <div class="sidebar-heading">ADMINISTRATION</div>
+    <a class="admin-nav-item @(current == "Users" ? "active" : "") @itemClass" asp-area="Admin" asp-controller="Users" asp-action="Index"><i class="bi bi-people-fill"></i> Users &amp; Roles</a>
+    <a class="admin-nav-item @(current == "AuditLogs" ? "active" : "") @itemClass" asp-area="Admin" asp-controller="AuditLogs" asp-action="Index"><i class="bi bi-shield-check"></i> Audit Log</a>
+}

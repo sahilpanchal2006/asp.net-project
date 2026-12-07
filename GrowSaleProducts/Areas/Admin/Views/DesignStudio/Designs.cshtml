@@ -1,0 +1,58 @@
+@model List<CustomerDesign>
+@{
+    ViewData["Title"] = "Customer Designs";
+    var status = ViewBag.Status as string;
+    var search = ViewBag.Search as string;
+}
+
+<div class="mb-4">
+    <h2 class="h3 fw-bold mb-1">Customer designs</h2>
+    <p class="text-muted mb-0">Everything customers have created, including designs submitted for printing.</p>
+</div>
+
+<div class="card border-0 shadow-sm p-3 mb-4 rounded-3">
+    <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+        <a class="filter-pill @(string.IsNullOrEmpty(status) ? "active" : "")" asp-action="Designs" asp-route-search="@search">All</a>
+        <a class="filter-pill @(status == "Submitted designs" ? "active" : "")" asp-action="Designs" asp-route-status="Submitted designs" asp-route-search="@search">All submitted</a>
+        @foreach (var value in DesignStatuses.All)
+        {
+            <a class="filter-pill @(status == value ? "active" : "")" asp-action="Designs" asp-route-status="@value" asp-route-search="@search">@value</a>
+        }
+    </div>
+    <form method="get" asp-action="Designs" class="input-group" style="max-width: 420px;">
+        <input type="hidden" name="status" value="@status" />
+        <input type="search" name="search" value="@search" class="form-control" placeholder="Design name or customer email" aria-label="Search designs" />
+        <button class="btn btn-admin-outline" type="submit">Search</button>
+    </form>
+</div>
+
+<div class="row g-3">
+    @foreach (var design in Model)
+    {
+        <div class="col-sm-6 col-lg-4 col-xl-3">
+            <article class="design-card">
+                <div class="design-card-media">
+                    @if (!string.IsNullOrEmpty(design.PreviewImagePath))
+                    {
+                        <img src="@Url.Action("Preview", "DesignStudio", new { area = "", id = design.Id })" alt="Preview of @design.DesignName" loading="lazy" />
+                    }
+                    else
+                    {
+                        <i class="bi bi-image fs-1 text-muted opacity-50" aria-hidden="true"></i>
+                    }
+                </div>
+                <div class="design-card-body">
+                    <div class="d-flex justify-content-between gap-2 align-items-start"><strong class="text-break">@design.DesignName</strong><span class="badge @StatusBadge.For(design.Status)">@design.Status</span></div>
+                    <span class="small text-muted text-break">@design.Customer?.Email</span>
+                    <span class="small text-muted">@design.Category?.Name &bull; @design.UpdatedAt.ToString("dd MMM yyyy")</span>
+                    <a class="btn btn-sm btn-admin-outline mt-auto" asp-action="DesignDetails" asp-route-id="@design.Id">Open</a>
+                </div>
+            </article>
+        </div>
+    }
+</div>
+@if (Model.Count == 0)
+{
+    <div class="card border-0 shadow-sm p-5 text-center text-muted"><i class="bi bi-brush fs-1 d-block mb-2 opacity-50"></i>No designs match this filter.</div>
+}
+<div class="mt-3"><partial name="_Pager" /></div>

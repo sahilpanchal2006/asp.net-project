@@ -1,0 +1,73 @@
+@{
+    ViewData["Title"] = "Contact Workshop";
+    ViewData["MetaDescription"] = "Contact Grow Sale Products in Rakhial, Ahmedabad for custom print quotes, workshop visits, screen printing and signage projects.";
+    var businessPhone = Configuration["Business:Phone"] ?? "9724171394";
+    var businessDisplayPhone = Configuration["Business:DisplayPhone"] ?? businessPhone;
+    var businessEmail = Configuration["Business:Email"] ?? "growsale2000@gmail.com";
+    var lat = Configuration["Business:Latitude"] ?? "23.0128098";
+    var lng = Configuration["Business:Longitude"] ?? "72.6356993";
+    var mapDirectUrl = $"https://maps.google.com/?q={lat},{lng}";
+    var mapEmbedUrl = $"https://www.google.com/maps/embed?origin=mfe&pb=!1m3!2m1!1s{lat},{lng}!6i17!3m1!1sen!5m1!1sen";
+}
+
+<div class="page-head">
+    <div class="container">
+        <span class="eyebrow">WORKSHOP &amp; PRODUCTION</span>
+        <h1>Let’s make something<br><span>stand out.</span></h1>
+        <p class="lead text-muted mt-3 col-lg-8">
+            Get in touch for custom screen printing quotes, bulk sample requests, physical substrate inspections, or visit our Ahmedabad workshop.
+        </p>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row g-5">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm p-4 mb-4 bg-white rounded-3">
+                <h5 class="fw-bold mb-3"><i class="bi bi-telephone-inbound text-brand me-2"></i>Direct Workshop Lines</h5>
+                <div class="mb-3">
+                    <span class="text-muted small d-block">Phone Helpline:</span>
+                    <a href="tel:@businessPhone" class="fs-4 fw-bold text-dark text-decoration-none">
+                        <i class="bi bi-telephone me-2 text-brand"></i>@businessDisplayPhone
+                    </a>
+                </div>
+                <div class="mb-3">
+                    <span class="text-muted small d-block">Official Email Desk:</span>
+                    <a href="mailto:@businessEmail" class="fs-5 fw-semibold text-brand text-decoration-none">
+                        <i class="bi bi-envelope me-2"></i>@businessEmail
+                    </a>
+                </div>
+                <div class="d-flex flex-wrap gap-2 mt-3 pt-2 border-top">
+                    <a class="btn btn-brand" asp-controller="Enquiry" asp-action="Create">
+                        <i class="bi bi-send me-1"></i> Submit an Inquiry
+                    </a>
+                    <a class="btn btn-outline-dark" asp-controller="DesignStudio" asp-action="Index">
+                        <i class="bi bi-palette me-1"></i> Open Design Studio
+                    </a>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm p-4 bg-white rounded-3">
+                <h5 class="fw-bold mb-3"><i class="bi bi-geo-alt text-brand me-2"></i>Workshop &amp; Press Facility</h5>
+                <p class="text-secondary mb-3">
+                    @Configuration["Business:Address"]
+                </p>
+                <h6 class="fw-bold text-dark mb-1">
+                    <i class="bi bi-clock me-2 text-brand"></i>Operating Hours
+                </h6>
+                <p class="text-muted small mb-0">
+                    @Configuration["Business:OpeningHours"]
+                </p>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm overflow-hidden h-100 rounded-3 position-relative" style="min-height: 440px;">
+                <a href="@mapDirectUrl" target="_blank" rel="noopener" class="btn btn-sm btn-light border position-absolute top-0 end-0 m-3 shadow-sm fw-semibold" style="z-index: 5;">
+                    <i class="bi bi-geo-alt-fill text-danger me-1"></i> Open in Maps <i class="bi bi-box-arrow-up-right ms-1"></i>
+                </a>
+                <iframe class="map w-100 h-100" style="min-height: 440px; border: 0;" src="@mapEmbedUrl" title="Grow Sale Products workshop location" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+            </div>
+        </div>
+    </div>
+</div>

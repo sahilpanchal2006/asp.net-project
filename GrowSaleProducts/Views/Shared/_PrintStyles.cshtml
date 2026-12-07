@@ -1,0 +1,23 @@
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+    body { background: #f4ecdc; font-family: 'Jost', 'Century Gothic', Arial, sans-serif; color: #161616; margin: 0; }
+    .sheet { background: #fffdf6; border: 3px solid #161616; max-width: 800px; margin: 24px auto; padding: 40px; }
+    .head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; border-bottom: 3px solid #161616; padding-bottom: 16px; position: relative; }
+    .head::after { content: ""; position: absolute; left: 0; right: 0; bottom: -9px; height: 6px; background: linear-gradient(90deg, #c8281c 0 25%, #1a4e9e 25% 50%, #f5b700 50% 75%, #161616 75% 100%); }
+    h1 { margin: 0; font-size: 24px; font-weight: 800; text-transform: uppercase; }
+    h2 { margin: 0; font-size: 22px; font-weight: 800; color: #c8281c; text-align: right; }
+    .muted { color: #514b41; font-size: 13px; }
+    .parties { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; margin: 32px 0 24px; font-size: 14px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { background: #161616; color: #fff; text-align: left; }
+    th, td { padding: 8px 10px; border-bottom: 2px solid #161616; }
+    .num { text-align: right; white-space: nowrap; }
+    .total td { font-weight: 800; background: #fdeec0; }
+    .notes { margin-top: 24px; font-size: 13px; white-space: pre-wrap; }
+    .actions { text-align: center; margin: 16px; }
+    .actions button { padding: 10px 24px; font: 700 14px 'Jost', Arial, sans-serif; letter-spacing: 0.05em; text-transform: uppercase; background: #c8281c; color: #fff; border: 2px solid #161616; cursor: pointer; }
+    .actions button:hover { background: #161616; }
+    @@media (max-width: 600px) { .sheet { margin: 0; padding: 16px; border-width: 0; } h2 { text-align: left; } }
+    @@media print { body { background: #fff; } .sheet { margin: 0; max-width: none; border: 0; } .actions { display: none; } th, .total td { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+</style>

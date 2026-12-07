@@ -1,0 +1,43 @@
+@model List<DesignCategory>
+@{
+    ViewData["Title"] = "Design Categories";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="h3 fw-bold mb-1">Design categories</h2>
+        <p class="text-muted mb-0">How templates are grouped in the customer gallery.</p>
+    </div>
+    <a class="btn btn-admin-primary" asp-action="CategoryCreate"><i class="bi bi-plus-lg me-1"></i>Add category</a>
+</div>
+
+<div class="admin-table-card">
+    <div class="table-responsive">
+        <table class="table admin-table align-middle">
+            <thead><tr><th>Category</th><th>Printing category</th><th>Mockup</th><th>Sides</th><th class="text-end">Templates</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var category in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold"><i class="bi @category.Icon me-2 text-brand" aria-hidden="true"></i>@category.Name</td>
+                        <td class="small">@(category.ServiceCategory?.Name ?? "Not linked")</td>
+                        <td class="small">@category.MockupType</td>
+                        <td class="small">@(category.HasBackSide ? "Front and back" : "Front only")</td>
+                        <td class="text-end">@category.Templates.Count</td>
+                        <td><span class="badge @(category.IsActive ? "bg-success" : "bg-secondary")">@(category.IsActive ? "Active" : "Inactive")</span></td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-admin-outline" asp-action="CategoryEdit" asp-route-id="@category.Id">Edit</a>
+                            <form asp-action="CategoryDelete" asp-route-id="@category.Id" method="post" class="d-inline" onsubmit="return confirm('Delete this category?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i><span class="visually-hidden">Delete</span></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-5">No categories yet.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

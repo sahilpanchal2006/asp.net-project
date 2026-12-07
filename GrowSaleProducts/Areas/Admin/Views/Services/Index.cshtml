@@ -1,0 +1,74 @@
+@model IEnumerable<GrowSaleProducts.Models.ServiceItem>
+@{
+    ViewData["Title"] = "Services Catalog";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="h3 fw-bold mb-1">Commercial Printing Services</h2>
+        <p class="text-muted mb-0">Manage services displayed on the public website and enquiry forms.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-admin-primary">
+        <i class="bi bi-plus-lg me-1"></i> Add Service
+    </a>
+</div>
+
+<div class="admin-table-card">
+    <div class="table-responsive">
+        <table class="table admin-table align-middle">
+            <thead>
+                <tr>
+                    <th style="min-width: 220px;">Service Name</th>
+                    <th>Printing Technology</th>
+                    <th style="min-width: 280px;">Description</th>
+                    <th>Featured on Home</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            <strong class="text-dark fs-6 d-block">@item.Title</strong>
+                            <code class="text-muted small">/@item.Slug</code>
+                        </td>
+                        <td>
+                            <span class="badge bg-secondary bg-opacity-10 text-dark border">
+                                @(item.Category?.Name ?? "Uncategorized")
+                            </span>
+                        </td>
+                        <td>
+                            <p class="small text-secondary mb-0" style="max-width: 380px; white-space: normal;">
+                                @item.ShortDescription
+                            </p>
+                        </td>
+                        <td>
+                            <form asp-action="ToggleFeatured" asp-route-id="@item.Id" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm @(item.IsFeatured ? "btn-warning text-dark fw-bold" : "btn-outline-secondary")" title="Click to toggle homepage visibility">
+                                    <i class="bi @(item.IsFeatured ? "bi-star-fill" : "bi-star") me-1"></i>
+                                    @(item.IsFeatured ? "Featured" : "Regular")
+                                </button>
+                            </form>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-controller="Services" asp-action="Details" asp-route-slug="@item.Slug" asp-area="" target="_blank" class="btn btn-sm btn-outline-secondary" title="View live on website">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-admin-outline" title="Edit service">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Delete service \'@item.Title\'?');">
+                                @Html.AntiForgeryToken()
+                                <button class="btn btn-sm btn-outline-danger" title="Delete service">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

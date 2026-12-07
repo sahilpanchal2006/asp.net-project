@@ -1,0 +1,73 @@
+@model List<DesignTemplate>
+@{
+    ViewData["Title"] = "Design Templates";
+    ViewData["MetaDescription"] = "Ready-made print design templates for T-shirts, business cards, invitations, banners, posters, mugs, gifts, packaging and stickers.";
+    var categories = (List<DesignCategory>)ViewBag.Categories;
+    var selected = ViewBag.Category as int?;
+    var search = ViewBag.Search as string;
+    var browsing = (bool)ViewBag.Browsing;
+    var popular = ViewBag.Popular as List<DesignTemplate> ?? [];
+    var recent = ViewBag.Recent as List<DesignTemplate> ?? [];
+}
+
+<div class="page-head">
+    <div class="container">
+        <a asp-action="Index" class="small text-muted text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Design Studio</a>
+        <h1 class="mt-2">Choose a <span>template.</span></h1>
+        <p class="lead text-muted mt-3 col-lg-8">Pick a starting point, then customize every word, colour and image.</p>
+    </div>
+</div>
+
+<div class="container py-4">
+    <div class="card border-0 shadow-sm p-3 mb-4">
+        <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+            <a class="filter-pill @(selected is null ? "active" : "")" asp-action="Templates" asp-route-search="@search">All</a>
+            @foreach (var category in categories)
+            {
+                <a class="filter-pill @(selected == category.Id ? "active" : "")" asp-action="Templates" asp-route-category="@category.Id" asp-route-search="@search">@category.Name</a>
+            }
+        </div>
+        <form method="get" asp-action="Templates" class="input-group" style="max-width: 460px;" role="search">
+            <input type="hidden" name="category" value="@selected" />
+            <input type="search" name="search" value="@search" class="form-control" placeholder="Search templates" aria-label="Search templates" />
+            <button class="btn btn-outline-dark" type="submit">Search</button>
+        </form>
+    </div>
+
+    @if (browsing && popular.Count > 0)
+    {
+        <h2 class="h5 fw-bold mb-3"><i class="bi bi-fire text-brand me-1"></i>Popular templates</h2>
+        <div class="row g-4 mb-5">
+            @foreach (var template in popular)
+            {
+                <div class="col-sm-6 col-lg-3"><partial name="_TemplateCard" model="template" /></div>
+            }
+        </div>
+    }
+    @if (browsing && recent.Count > 0)
+    {
+        <h2 class="h5 fw-bold mb-3"><i class="bi bi-stars text-brand me-1"></i>Recently added</h2>
+        <div class="row g-4 mb-5">
+            @foreach (var template in recent)
+            {
+                <div class="col-sm-6 col-lg-3"><partial name="_TemplateCard" model="template" /></div>
+            }
+        </div>
+    }
+
+    @if (browsing) { <h2 class="h5 fw-bold mb-3">All templates</h2> }
+    <div class="row g-4">
+        @foreach (var template in Model)
+        {
+            <div class="col-sm-6 col-lg-3"><partial name="_TemplateCard" model="template" /></div>
+        }
+    </div>
+    @if (Model.Count == 0)
+    {
+        <div class="text-center text-muted py-5">
+            <i class="bi bi-search fs-1 d-block mb-2 opacity-50"></i>
+            <p>No templates match your search.</p>
+            <a class="btn btn-outline-dark" asp-action="New">Build your own design instead</a>
+        </div>
+    }
+</div>

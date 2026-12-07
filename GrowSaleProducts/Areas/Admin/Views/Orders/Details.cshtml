@@ -1,0 +1,403 @@
+@model Order
+@using GrowSaleProducts.Services
+@{
+    ViewData["Title"] = $"Order {Model.OrderNumber}";
+    var allowedStages = (string[])ViewBag.AllowedStages;
+    var canManage = User.IsInRole(AppRoles.Admin);
+    var staffMembers = ViewBag.StaffMembers as IList<IdentityUser> ?? (ViewBag.Designers as IList<IdentityUser>) ?? [];
+    var assignedStaffEmail = Model.Designer?.Email ?? Model.ProductionStaff?.Email;
+    var materials = ViewBag.Materials as List<Material> ?? [];
+    var design = ViewBag.Design as CustomerDesign;
+    var analyses = ViewBag.Analyses as List<DesignAnalysis> ?? [];
+    var sourceEnquiry = ViewBag.Enquiry as Enquiry;
+    var latestProof = Model.Proofs.OrderByDescending(x => x.Version).FirstOrDefault();
+    var noLogin = Model.CustomerUserId is null;
+}
+
+<a asp-action="Index" class="small text-muted text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Back to @(canManage ? "orders" : "my jobs")</a>
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mt-2 mb-4">
+    <div>
+        <h2 class="h3 fw-bold mb-1">
+            @Model.OrderNumber
+            <span class="priority-badge align-middle @OrderPriorities.BadgeClass(Model.Priority)">@OrderPriorities.Label(Model.Priority)</span>
+        </h2>
+        <p class="text-muted mb-0">@Model.Title @(Model.Deadline.HasValue ? $"• Required by {Model.Deadline:dd MMM yyyy}" : "")</p>
+        @if (Model.IsOpen && Model.Deadline.HasValue)
+        {
+            <p class="small mb-0 @(Model.IsOverdue ? "deadline-overdue" : "text-muted")"><i class="bi @(Model.IsOverdue ? "bi-exclamation-triangle-fill" : "bi-hourglass-split") me-1"></i>@Model.TimeRemainingLabel()</p>
+        }
+    </div>
+    @if (canManage)
+    {
+        <div class="d-flex flex-wrap gap-2">
+            @if (Model.Invoice is null)
+            {
+                <form asp-controller="Invoices" asp-action="Create" method="post">
+                    <input type="hidden" name="orderId" value="@Model.Id" />
+                    <button type="submit" class="btn btn-admin-primary"><i class="bi bi-receipt me-1"></i> Create invoice</button>
+                </form>
+            }
+            else
+            {
+                <a asp-controller="Invoices" asp-action="Details" asp-route-id="@Model.Invoice.Id" class="btn btn-admin-outline"><i class="bi bi-receipt me-1"></i> @Model.Invoice.InvoiceNumber (@Model.Invoice.PaymentStatus)</a>
+            }
+        </div>
+    }
+</div>
+
+<partial name="_OrderProgress" model="Model" />
+
+@* Only what can be done right now: each stage shows its own task, so nobody has to work out the next move. *@
+<section class="card border-0 shadow-sm rounded-3 p-4 mt-4" aria-labelledby="current-step-heading">
+    <span class="small text-muted text-uppercase fw-semibold">Current step</span>
+    <h3 id="current-step-heading" class="h4 fw-bold mb-1">@Model.Stage</h3>
+    <p class="text-muted @(Model.Stage == OrderStages.Delivered || Model.Stage == OrderStages.Cancelled ? "mb-0" : "mb-3")">
+        @(Model.Stage switch
+        {
+            OrderStages.Confirmed when canManage => "Choose who will do this job under Assignment, or start it now.",
+            OrderStages.ProofApproval when noLogin => "This client has no login. Show them the proof and record their answer.",
+            OrderStages.AwaitingPayment when canManage && Model.Invoice is not null => $"₹{Model.AmountDueNow(Model.Invoice):N2} is needed before printing ({(Model.Priority == OrderPriorities.Normal ? "half for a standard job" : $"full payment for {Model.Priority}")}). The job moves on by itself once it is paid.",
+            OrderStages.Ready when canManage && Model.Invoice?.Balance > 0 => $"₹{Model.Invoice.Balance:N2} is still to be paid. Take the payment, then mark it delivered.",
+            OrderStages.Ready when canManage => "Mark it delivered once the customer has it.",
+            OrderStages.Delivered when canManage && Model.Invoice is null => "Delivered. Create the invoice next.",
+            OrderStages.Delivered when canManage && Model.Invoice!.Balance > 0 => $"Delivered. ₹{Model.Invoice.Balance:N2} is still to be paid. Record the payment on the invoice.",
+            OrderStages.Delivered when canManage => "Delivered and fully paid. Nothing more to do.",
+            _ => OrderStages.StaffNextStep(Model.Stage)
+        })
+    </p>
+
+    @if (Model.Stage == OrderStages.Delivered && canManage && Model.Invoice is null)
+    {
+        <form asp-controller="Invoices" asp-action="Create" method="post" class="mt-3">
+            <input type="hidden" name="orderId" value="@Model.Id" />
+            <button type="submit" class="btn btn-admin-primary"><i class="bi bi-receipt me-1"></i> Create invoice</button>
+        </form>
+    }
+    else if (Model.Stage == OrderStages.Delivered && canManage && Model.Invoice!.Balance > 0)
+    {
+        <a asp-controller="Invoices" asp-action="Details" asp-route-id="@Model.Invoice.Id" class="btn btn-admin-primary mt-3"><i class="bi bi-cash-coin me-1"></i> Record payment</a>
+    }
+
+    @if (Model.Stage == OrderStages.Confirmed && canManage)
+    {
+        <form asp-action="ChangeStage" asp-route-id="@Model.Id" method="post">
+            <input type="hidden" name="stage" value="@OrderStages.InDesign" />
+            <button type="submit" class="btn btn-admin-primary"><i class="bi bi-play-fill me-1"></i> Start design</button>
+        </form>
+    }
+
+    @if (OrderWorkflowService.CanUploadProof(Model))
+    {
+        @if (latestProof?.Status == ProofStatuses.ChangesRequested)
+        {
+            <div class="alert alert-warning small" role="status">
+                <strong>Changes requested on version @latestProof.Version:</strong> @(string.IsNullOrWhiteSpace(latestProof.CustomerFeedback) ? "No details were given." : latestProof.CustomerFeedback)
+            </div>
+        }
+        <form asp-action="UploadProof" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data" class="row g-2 align-items-end">
+            <div class="col-md-5"><label class="form-label small fw-semibold" for="proofFile">Proof file (JPG, PNG, WEBP or PDF, up to 10 MB)</label><input id="proofFile" type="file" name="file" class="form-control" accept=".jpg,.jpeg,.png,.webp,.pdf" required /></div>
+            <div class="col-md-4"><label class="form-label small fw-semibold" for="proofNote">Note for the customer</label><input id="proofNote" name="note" class="form-control" maxlength="500" /></div>
+            <div class="col-md-3"><button type="submit" class="btn btn-admin-primary w-100"><i class="bi bi-upload me-1"></i> Upload proof</button></div>
+        </form>
+    }
+
+    @if (Model.Stage == OrderStages.ProofApproval)
+    {
+        @if (latestProof is not null)
+        {
+            <p class="mb-3"><a class="btn btn-sm btn-admin-outline" asp-action="ViewProof" asp-route-id="@latestProof.Id" target="_blank" rel="noopener"><i class="bi bi-eye me-1"></i> View proof version @latestProof.Version</a></p>
+        }
+        @if (noLogin)
+        {
+            <form asp-action="ChangeStage" asp-route-id="@Model.Id" method="post" class="row g-2 align-items-end">
+                <div class="col-md-6"><label class="form-label small fw-semibold" for="proofAnswerNote">What the client said</label><input id="proofAnswerNote" name="note" class="form-control" maxlength="500" /></div>
+                <div class="col-md-3"><button type="submit" name="stage" value="@OrderStages.AwaitingPayment" class="btn btn-admin-primary w-100">Client approved</button></div>
+                <div class="col-md-3"><button type="submit" name="stage" value="@OrderStages.InDesign" class="btn btn-admin-outline w-100">Client wants changes</button></div>
+            </form>
+        }
+    }
+
+    @if (Model.Stage == OrderStages.AwaitingPayment && canManage)
+    {
+        <div class="d-flex flex-wrap gap-2">
+            @if (Model.Invoice is not null)
+            {
+                <a asp-controller="Invoices" asp-action="Details" asp-route-id="@Model.Invoice.Id" class="btn btn-admin-primary"><i class="bi bi-cash-coin me-1"></i> Record payment</a>
+            }
+            <form asp-action="ChangeStage" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Start printing before the customer has paid?');">
+                <input type="hidden" name="stage" value="@OrderStages.InProduction" />
+                <input type="hidden" name="note" value="Admin started printing without the required payment" />
+                <button type="submit" class="btn btn-admin-outline">Start printing without payment</button>
+            </form>
+        </div>
+    }
+
+    @if (OrderWorkflowService.CanRecordMaterials(Model))
+    {
+        <h4 class="h6 fw-bold">Record materials used</h4>
+        @if (materials.Count == 0)
+        {
+            <p class="small text-muted mb-3">
+                There are no materials in the inventory yet.
+                @if (canManage)
+                {
+                    <a asp-controller="Inventory" asp-action="Create" asp-route-orderId="@Model.Id">Add a material</a>
+                }
+                else
+                {
+                    <span>Please ask the admin to add them.</span>
+                }
+            </p>
+        }
+        else
+        {
+            <form asp-action="UseMaterial" asp-route-id="@Model.Id" method="post" class="row g-2 align-items-end mb-4">
+                <div class="col-md-5">
+                    <label class="form-label small fw-semibold" for="materialId">Material</label>
+                    <select id="materialId" name="materialId" class="form-select" required>
+                        <option value="">Choose</option>
+                        @foreach (var material in materials)
+                        {
+                            <option value="@material.Id" disabled="@(material.QuantityInStock <= 0)">@material.Name (@material.QuantityInStock.ToString("0.##") @material.Unit left)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2"><label class="form-label small fw-semibold" for="quantity">Quantity</label><input id="quantity" name="quantity" type="number" min="0.01" step="0.01" class="form-control" required /></div>
+                <div class="col-md-3"><label class="form-label small fw-semibold" for="materialNote">Note</label><input id="materialNote" name="note" class="form-control" maxlength="200" /></div>
+                <div class="col-md-2"><button type="submit" class="btn btn-admin-outline w-100">Record</button></div>
+            </form>
+        }
+    }
+
+    @if (Model.Stage == OrderStages.InProduction)
+    {
+        <form asp-action="ChangeStage" asp-route-id="@Model.Id" method="post">
+            <input type="hidden" name="stage" value="@OrderStages.QualityCheck" />
+            <button type="submit" class="btn btn-admin-primary"><i class="bi bi-arrow-right me-1"></i> Printing done, send to Quality Check</button>
+        </form>
+    }
+
+    @if (Model.Stage == OrderStages.QualityCheck)
+    {
+        <form asp-action="ChangeStage" asp-route-id="@Model.Id" method="post" class="d-flex flex-wrap gap-2">
+            <button type="submit" name="stage" value="@OrderStages.Ready" class="btn btn-admin-primary"><i class="bi bi-check2 me-1"></i> Passed, ready for pickup</button>
+            <button type="submit" name="stage" value="@OrderStages.InProduction" class="btn btn-admin-outline"><i class="bi bi-arrow-counterclockwise me-1"></i> Send back to printing</button>
+        </form>
+    }
+
+    @if (Model.Stage == OrderStages.Ready && canManage && Model.Invoice?.Balance > 0)
+    {
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-controller="Invoices" asp-action="Details" asp-route-id="@Model.Invoice.Id" class="btn btn-admin-primary"><i class="bi bi-cash-coin me-1"></i> Record payment</a>
+            <form asp-action="ChangeStage" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Deliver this job before it is fully paid?');">
+                <input type="hidden" name="stage" value="@OrderStages.Delivered" />
+                <input type="hidden" name="note" value="Delivered with ₹@Model.Invoice.Balance.ToString("N2") still to be paid" />
+                <button type="submit" class="btn btn-admin-outline">Deliver with balance due</button>
+            </form>
+        </div>
+    }
+    else if (Model.Stage == OrderStages.Ready && canManage)
+    {
+        <form asp-action="ChangeStage" asp-route-id="@Model.Id" method="post">
+            <input type="hidden" name="stage" value="@OrderStages.Delivered" />
+            <button type="submit" class="btn btn-admin-primary"><i class="bi bi-check2-all me-1"></i> Mark delivered</button>
+        </form>
+    }
+</section>
+
+<div class="row g-4 mt-1">
+    <div class="col-lg-8">
+        @if (design is not null || analyses.Count > 0 || !string.IsNullOrEmpty(sourceEnquiry?.DesignFilePath))
+        {
+            <section class="card border-0 shadow-sm rounded-3 p-4 mb-4">
+                <h3 class="h5 fw-bold mb-3">What the customer sent</h3>
+                @if (design is not null)
+                {
+                    <div class="d-flex flex-wrap gap-3 align-items-center mb-3">
+                        @if (!string.IsNullOrEmpty(design.PreviewImagePath))
+                        {
+                            <img src="@Url.Action("Preview", "DesignStudio", new { area = "", id = design.Id })" alt="Customer design" class="rounded border" style="max-width: 200px; max-height: 150px;" />
+                        }
+                        @if (!string.IsNullOrEmpty(design.BackPreviewImagePath))
+                        {
+                            <img src="@Url.Action("Preview", "DesignStudio", new { area = "", id = design.Id, side = "back" })" alt="Back of customer design" class="rounded border" style="max-width: 200px; max-height: 150px;" />
+                        }
+                        <div>
+                            <strong class="d-block">@design.DesignName</strong>
+                            <span class="small text-muted d-block">@design.CanvasWidth.ToString("0.##") × @design.CanvasHeight.ToString("0.##") @DesignUnits.Label(design.Unit)</span>
+                            <span class="badge @StatusBadge.For(design.Status)">@design.Status</span>
+                            @if (!string.IsNullOrEmpty(design.PrintFilePath))
+                            {
+                                <a class="btn btn-sm btn-admin-outline ms-1" href="@Url.Action("PrintFile", "DesignStudio", new { area = "", id = design.Id })"><i class="bi bi-download me-1"></i>Print file</a>
+                            }
+                            @if (!string.IsNullOrEmpty(design.BackPrintFilePath))
+                            {
+                                <a class="btn btn-sm btn-admin-outline ms-1" href="@Url.Action("PrintFile", "DesignStudio", new { area = "", id = design.Id, side = "back" })"><i class="bi bi-download me-1"></i>Back print file</a>
+                            }
+                        </div>
+                    </div>
+                }
+                @foreach (var analysis in analyses)
+                {
+                    <div class="border-top pt-2 mt-2">
+                        <div class="d-flex flex-wrap justify-content-between gap-2 align-items-center">
+                            <span class="small"><strong>Print check:</strong> @analysis.OriginalFileName &bull; Effective DPI @(analysis.EffectiveDpi?.ToString("0") ?? "n/a")</span>
+                            <span>
+                                <span class="badge @AnalysisStatuses.BadgeClass(analysis.AnalysisStatus)">@analysis.AnalysisStatus</span>
+                                <a class="btn btn-sm btn-admin-outline ms-1" asp-area="" asp-controller="DesignChecker" asp-action="Result" asp-route-id="@analysis.Id" target="_blank" rel="noopener">Results</a>
+                                <a class="btn btn-sm btn-admin-outline ms-1" asp-area="" asp-controller="DesignChecker" asp-action="Design" asp-route-id="@analysis.Id" target="_blank" rel="noopener">File</a>
+                            </span>
+                        </div>
+                        @foreach (var warning in analysis.WarningList)
+                        {
+                            <p class="small mb-0 mt-1"><i class="bi bi-exclamation-triangle text-warning me-1"></i>@warning</p>
+                        }
+                    </div>
+                }
+            </section>
+        }
+
+        <section class="card border-0 shadow-sm rounded-3 p-4 mb-4">
+            <h3 class="h5 fw-bold mb-3">Design proofs</h3>
+            @foreach (var proof in Model.Proofs.OrderByDescending(x => x.Version))
+            {
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom pb-3 mb-3">
+                    <div>
+                        <strong>Version @proof.Version</strong>
+                        <span class="badge @StatusBadge.For(proof.Status) ms-1">@proof.Status</span>
+                        <span class="text-muted small d-block">@proof.UploadedBy &bull; @proof.UploadedAt.ToString("dd MMM yyyy, HH:mm")</span>
+                        @if (!string.IsNullOrWhiteSpace(proof.DesignerNote)) { <p class="small mb-1 mt-1">@proof.DesignerNote</p> }
+                        @if (!string.IsNullOrWhiteSpace(proof.CustomerFeedback)) { <p class="small mb-0 mt-1"><strong>Customer:</strong> @proof.CustomerFeedback</p> }
+                    </div>
+                    <a class="btn btn-sm btn-admin-outline" asp-action="ViewProof" asp-route-id="@proof.Id" target="_blank" rel="noopener"><i class="bi bi-eye me-1"></i> View</a>
+                </div>
+            }
+            @if (Model.Proofs.Count == 0)
+            {
+                <p class="text-muted mb-0">No proof has been uploaded yet.</p>
+            }
+        </section>
+
+        <section class="card border-0 shadow-sm rounded-3 p-4 mb-4">
+            <h3 class="h5 fw-bold mb-3">Materials used</h3>
+            @if (Model.MaterialsUsed.Count > 0)
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead><tr><th>Material</th><th class="text-end">Quantity</th><th>By</th><th>Date</th></tr></thead>
+                        <tbody>
+                            @foreach (var used in Model.MaterialsUsed.OrderByDescending(x => x.CreatedAt))
+                            {
+                                <tr><td>@used.Material?.Name</td><td class="text-end">@used.Quantity.ToString("0.##") @used.Material?.Unit</td><td class="small text-muted">@used.RecordedBy</td><td class="small text-nowrap">@used.CreatedAt.ToString("dd MMM yyyy")</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p class="text-muted mb-0">No materials recorded yet. They are recorded while the job is In Production or Quality Check.</p>
+            }
+        </section>
+
+        <section class="card border-0 shadow-sm rounded-3 p-4">
+            <h3 class="h5 fw-bold mb-3">Conversation with the customer</h3>
+            <div class="message-thread d-flex flex-column gap-2 mb-3">
+                @foreach (var message in Model.Messages.OrderBy(x => x.SentAt))
+                {
+                    <div class="message-bubble @(message.FromStaff ? "mine" : "")">@message.Body<small class="text-muted d-block mt-1">@message.SenderName &bull; @message.SentAt.ToString("dd MMM, HH:mm")</small></div>
+                }
+                @if (Model.Messages.Count == 0) { <p class="text-muted mb-0">No messages yet.</p> }
+            </div>
+            <form asp-action="SendMessage" asp-route-id="@Model.Id" method="post" class="input-group">
+                <input name="body" class="form-control" maxlength="1000" placeholder="Write a message" aria-label="Message" required />
+                <button type="submit" class="btn btn-admin-primary">Send</button>
+            </form>
+            @if (noLogin) { <p class="small text-muted mt-2 mb-0">This client has no website login, so they will not see messages here.</p> }
+        </section>
+    </div>
+
+    <div class="col-lg-4">
+        @if (canManage)
+        {
+            <section class="card border-0 shadow-sm rounded-3 p-4 mb-4">
+                <h3 class="h5 fw-bold mb-3">Assignment</h3>
+                <form asp-action="Assign" asp-route-id="@Model.Id" method="post">
+                    <label class="form-label small fw-semibold" for="staffId">Design &amp; Production Staff</label>
+                    <select id="staffId" name="staffId" class="form-select mb-1">
+                        <option value="">Unassigned</option>
+                        @foreach (var staff in staffMembers)
+                        {
+                            <option value="@staff.Id" selected="@(Model.DesignerId == staff.Id || Model.ProductionStaffId == staff.Id)">@staff.Email</option>
+                        }
+                    </select>
+                    @if (Model.Stage == OrderStages.Confirmed) { <div class="form-text mb-2">Assigning someone moves the job to In Design.</div> }
+                    <label class="form-label small fw-semibold mt-2" for="dueDate">Due date</label>
+                    <input id="dueDate" type="date" name="dueDate" value="@Model.DueDate?.ToString("yyyy-MM-dd")" class="form-control mb-2" />
+                    <label class="form-label small fw-semibold" for="confirmedCompletionDate">Confirmed completion date</label>
+                    <input id="confirmedCompletionDate" type="date" name="confirmedCompletionDate" value="@Model.ConfirmedCompletionDate?.ToString("yyyy-MM-dd")" class="form-control mb-1" />
+                    <div class="form-text mb-2">Changing this notifies the customer.</div>
+                    <label class="form-label small fw-semibold" for="priority">Priority override</label>
+                    <select id="priority" name="priority" class="form-select mb-1">
+                        @foreach (var option in OrderPriorities.All)
+                        {
+                            <option value="@option" selected="@(Model.Priority == option)">@option</option>
+                        }
+                    </select>
+                    <div class="form-text mb-3">This changes the production queue only. The agreed price stays the same.</div>
+                    <button type="submit" class="btn btn-admin-outline w-100">Save assignment</button>
+                </form>
+            </section>
+
+            <section class="card border-0 shadow-sm rounded-3 p-4 mb-4">
+                <h3 class="h5 fw-bold mb-3">Client and value</h3>
+                <strong>@Model.ClientName</strong>
+                <a class="d-block mt-1" href="tel:@Model.ClientPhone">@Model.ClientPhone</a>
+                @if (!string.IsNullOrWhiteSpace(Model.ClientEmail)) { <a class="d-block" href="mailto:@Model.ClientEmail">@Model.ClientEmail</a> }
+                <hr />
+                @if (Model.ExpressCharge > 0)
+                {
+                    <div class="d-flex justify-content-between small"><span class="text-muted">Base printing cost</span><span>₹@((Model.Amount - Model.ExpressCharge).ToString("N2"))</span></div>
+                    <div class="d-flex justify-content-between small"><span class="text-muted">Urgent charge (@Model.ExpressChargePercent.ToString("0.##")%)</span><span>₹@Model.ExpressCharge.ToString("N2")</span></div>
+                }
+                <div class="d-flex justify-content-between small"><span class="text-muted">Amount</span><span>₹@Model.Amount.ToString("N2")</span></div>
+                <div class="d-flex justify-content-between small"><span class="text-muted">GST @Model.GstPercent.ToString("0.##")%</span><span>₹@Model.GstAmount.ToString("N2")</span></div>
+                <div class="d-flex justify-content-between fw-bold mt-1"><span>Total</span><span>₹@Model.Total.ToString("N2")</span></div>
+                @if (Model.Quotation is not null)
+                {
+                    <a class="small d-block mt-2" asp-controller="Quotations" asp-action="Details" asp-route-id="@Model.QuotationId">From @Model.Quotation.QuoteNumber</a>
+                }
+            </section>
+        }
+
+        <section class="card border-0 shadow-sm rounded-3 p-4 mb-4">
+            <h3 class="h5 fw-bold mb-3">Priority and dates</h3>
+            <dl class="file-facts mb-0">
+                <dt>Assigned staff</dt><dd>@(assignedStaffEmail ?? "Unassigned")</dd>
+                <dt>Priority</dt><dd><span class="priority-badge @OrderPriorities.BadgeClass(Model.Priority)">@OrderPriorities.Label(Model.Priority)</span></dd>
+                <dt>Requested</dt><dd>@(Model.RequestedCompletionDate?.ToString("dd MMM yyyy") ?? "Not given")</dd>
+                <dt>Confirmed</dt><dd>@(Model.ConfirmedCompletionDate?.ToString("dd MMM yyyy") ?? "Not confirmed")</dd>
+                <dt>Time left</dt><dd class="@(Model.IsOverdue ? "deadline-overdue" : "")">@(Model.IsOpen ? Model.TimeRemainingLabel() : "Closed")</dd>
+            </dl>
+        </section>
+
+        <section class="card border-0 shadow-sm rounded-3 p-4 mb-4">
+            <h3 class="h5 fw-bold mb-3">History</h3>
+            <partial name="_OrderHistory" model="Model" />
+        </section>
+
+        @if (canManage && allowedStages.Length > 0)
+        {
+            <details class="card border-0 shadow-sm rounded-3 p-4">
+                <summary class="fw-semibold">Cancel this job</summary>
+                <p class="small text-muted mt-2">A cancelled job is final and cannot be restarted.</p>
+                <form asp-action="ChangeStage" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Cancel this job? This cannot be undone.');">
+                    <input type="hidden" name="stage" value="@OrderStages.Cancelled" />
+                    <label class="form-label small fw-semibold" for="stageNote">Reason (optional)</label>
+                    <input id="stageNote" name="note" class="form-control mb-3" maxlength="500" />
+                    <button type="submit" class="btn btn-outline-danger w-100">Cancel job</button>
+                </form>
+            </details>
+        }
+    </div>
+</div>

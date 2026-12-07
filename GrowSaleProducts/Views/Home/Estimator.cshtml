@@ -1,0 +1,86 @@
+@{
+    ViewData["Title"] = "Price Estimator";
+    ViewData["MetaDescription"] = "Get an indicative price range for your screen printing job from Grow Sale Products, based on quantity, colours and material.";
+}
+
+<div class="page-head">
+    <div class="container">
+        <span class="eyebrow">PRICE ESTIMATOR</span>
+        <h1>A rough idea, <span>in seconds.</span></h1>
+        <p class="lead text-muted mt-3 col-lg-8">Choose your quantity, colours and material for an indicative range. Your final price comes from a written quotation.</p>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <form id="estimator" class="card border-0 shadow-sm p-4">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="product">Product</label>
+                    <select id="product" class="form-select">
+                        <option value="60">T-shirt or garment</option>
+                        <option value="4">Visiting card</option>
+                        <option value="8">Non-woven bag</option>
+                        <option value="25">Sticker or label sheet</option>
+                        <option value="120">Mug or bottle</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="quantity">Quantity</label>
+                    <input id="quantity" type="number" class="form-control" min="100" max="100000" step="50" value="500" />
+                    <div class="form-text">Minimum 100 pieces. Larger quantities get a lower rate per piece.</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold" for="colours">Number of print colours</label>
+                    <select id="colours" class="form-select">
+                        <option value="1">1 colour</option>
+                        <option value="1.25">2 colours</option>
+                        <option value="1.5">3 colours</option>
+                        <option value="1.8">4 or more colours</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label fw-semibold" for="material">Material quality</label>
+                    <select id="material" class="form-select">
+                        <option value="1">Standard</option>
+                        <option value="1.3">Premium</option>
+                        <option value="1.6">Luxury</option>
+                    </select>
+                </div>
+            </form>
+        </div>
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm p-4 h-100" aria-live="polite">
+                <span class="eyebrow text-brand">INDICATIVE ONLY</span>
+                <strong class="display-6 fw-bold my-2" id="estimate-range"></strong>
+                <p class="text-muted small" id="estimate-rate"></p>
+                <p class="small text-muted">This is not a quotation. It excludes GST and delivery, and the real price depends on your artwork and the current cost of materials.</p>
+                <a class="btn btn-brand mt-auto" asp-controller="Enquiry" asp-action="Create">Get an exact quotation <i class="bi bi-arrow-up-right"></i></a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const form = document.getElementById('estimator');
+        const money = value => '₹' + Math.round(value).toLocaleString('en-IN');
+
+        function updateEstimate() {
+            const quantity = Math.max(100, Number(document.getElementById('quantity').value) || 100);
+            // Quantity discount: the rate falls as the order grows, to at most 30% off.
+            const discount = Math.min(0.3, (quantity / 1000) * 0.1);
+            const rate = Number(document.getElementById('product').value)
+                * Number(document.getElementById('colours').value)
+                * Number(document.getElementById('material').value)
+                * (1 - discount);
+            const estimate = rate * quantity;
+            document.getElementById('estimate-range').textContent = `${money(estimate * 0.85)} to ${money(estimate * 1.15)}`;
+            document.getElementById('estimate-rate').textContent = `About ₹${rate.toFixed(2)} per piece for ${quantity.toLocaleString('en-IN')} pieces.`;
+        }
+
+        form.addEventListener('input', updateEstimate);
+        form.addEventListener('submit', event => event.preventDefault());
+        updateEstimate();
+    </script>
+}

@@ -1,0 +1,99 @@
+@model IEnumerable<GrowSaleProducts.Models.PortfolioWork>
+@{
+    ViewData["Title"] = "Portfolio & Reference Works";
+    ViewData["MetaDescription"] = "Browse print and screen printing work across business stationery, apparel, signage and custom merchandise produced by Grow Sale Products in Ahmedabad.";
+    var works = Model.ToList();
+    var categories = works
+        .Where(work => work.ServiceItem?.Category is not null)
+        .Select(work => work.ServiceItem!.Category!)
+        .GroupBy(category => category.Slug)
+        .Select(group => group.First())
+        .OrderBy(category => category.Name)
+        .ToList();
+}
+
+<div class="page-head">
+    <div class="container">
+        <span class="eyebrow">PORTFOLIO &amp; SAMPLES</span>
+        <h1>Selected print <span>works &amp; samples.</span></h1>
+        <p class="lead text-muted mt-3 col-lg-8">
+            Browse print applications across visiting cards, invitation stationery, carbonless bill books, signage, merchandise, apparel and specialty printing. Ask us about a similar project for your business.
+        </p>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
+        <div>
+            <span class="eyebrow text-brand">PROJECT ARCHIVE</span>
+            <h2 class="h3 fw-bold mb-0">Browse Finished Jobs</h2>
+        </div>
+        <span id="portfolio-count" class="badge bg-dark px-3 py-2" aria-live="polite">
+            @works.Count projects
+        </span>
+    </div>
+
+    <div class="portfolio-toolbar d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4" data-portfolio>
+        <div class="d-flex flex-wrap align-items-center gap-2" role="group" aria-label="Filter projects by category">
+            <button type="button" class="category-nav-pill portfolio-filter active" data-portfolio-filter="all" aria-pressed="true">All projects</button>
+            @foreach (var category in categories)
+            {
+                <button type="button" class="category-nav-pill portfolio-filter" data-portfolio-filter="@category.Slug" aria-pressed="false">@category.Name</button>
+            }
+        </div>
+        <label class="portfolio-search">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <span class="visually-hidden">Search projects</span>
+            <input id="portfolio-search" type="search" class="form-control" placeholder="Search projects, material, industry..." autocomplete="off">
+        </label>
+    </div>
+
+    <div class="row g-4" id="portfolio-grid">
+        @foreach (var work in works)
+        {
+            var categorySlug = work.ServiceItem?.Category?.Slug ?? string.Empty;
+            var searchText = string.Join(" ", new[] { work.ProjectTitle, work.ServiceItem?.Title, work.ServiceItem?.Category?.Name, work.ClientIndustry, work.MaterialType }.Where(value => !string.IsNullOrWhiteSpace(value)));
+            <div class="col-md-6 col-lg-4" data-portfolio-item data-category="@categorySlug" data-search="@searchText">
+                <div class="work-card shadow-sm h-100">
+                    <a asp-action="Details" asp-route-id="@work.Id" class="card-link-overlay" aria-label="View project details for @work.ProjectTitle"></a>
+                    <img src="@(string.IsNullOrWhiteSpace(work.ImagePath) ? "/images/placeholder-print.svg" : work.ImagePath)" alt="@work.ProjectTitle" loading="lazy">
+                    <div>
+                        <strong class="fs-6">@work.ProjectTitle</strong>
+                        <small class="text-muted">
+                            @(work.ServiceItem?.Category?.Name ?? "Commercial Print") · @work.MaterialType
+                        </small>
+                        @if (!string.IsNullOrEmpty(work.ClientIndustry))
+                        {
+                            <span class="badge bg-warning text-dark mt-2 fw-semibold" style="font-size: 0.65rem;">
+                                @work.ClientIndustry
+                            </span>
+                        }
+                        <span class="featured-work-link" aria-hidden="true">View project <i class="bi bi-arrow-up-right"></i></span>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    <div id="portfolio-empty" class="d-none text-center py-5" role="status">
+        <i class="bi bi-search fs-2 text-muted" aria-hidden="true"></i>
+        <h3 class="h5 mt-3">No matching projects</h3>
+        <p class="text-muted mb-0">Try another search or choose a different category.</p>
+    </div>
+
+    <!-- Bottom Contact Section -->
+    <div class="cta my-5">
+        <div>
+            <span class="eyebrow">WANT SOMETHING SIMILAR?</span>
+            <h2>Send us your artwork or product photo.</h2>
+            <p class="mb-0">Whether you need to recreate an existing sample or print a fresh batch, we provide quick prototyping and bulk rates.</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a class="btn btn-light" asp-controller="Enquiry" asp-action="Create">
+                Submit an Inquiry <i class="bi bi-arrow-up-right"></i>
+            </a>
+<a class="btn btn-outline-light" asp-controller="DesignStudio" asp-action="Index">
+                <i class="bi bi-palette me-1"></i> Open Design Studio
+            </a>
+        </div>
+    </div>
+</div>

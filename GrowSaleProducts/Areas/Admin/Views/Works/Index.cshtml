@@ -1,0 +1,85 @@
+@model IEnumerable<GrowSaleProducts.Models.PortfolioWork>
+@{
+    ViewData["Title"] = "Portfolio Works";
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="h3 fw-bold mb-1">Portfolio &amp; Selected Works</h2>
+        <p class="text-muted mb-0">Showcase your commercial screen printing craftsmanship across apparel, packaging, and industrial items.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-admin-primary">
+        <i class="bi bi-plus-lg me-1"></i> Add Portfolio Work
+    </a>
+</div>
+
+<div class="admin-table-card">
+    <div class="table-responsive">
+        <table class="table admin-table align-middle">
+            <thead>
+                <tr>
+                    <th style="width: 100px;">Preview</th>
+                    <th>Project Title</th>
+                    <th>Service</th>
+                    <th>Material Type</th>
+                    <th>Industry / Client</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="rounded border overflow-hidden bg-dark" style="width: 70px; height: 50px;">
+                                <img src="@item.ImagePath" alt="@item.ProjectTitle" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='/images/placeholder-print.svg'" />
+                            </div>
+                        </td>
+                        <td>
+                            <strong class="text-dark fs-6 d-block">@item.ProjectTitle</strong>
+                            <span class="text-muted small">ID: #@item.Id</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-secondary bg-opacity-10 text-dark border">
+                                @(item.ServiceItem?.Title ?? "General Substrate")
+                            </span>
+                        </td>
+                        <td>
+                            <span class="small text-secondary">
+                                <i class="bi bi-layers me-1 text-muted"></i>@(item.MaterialType ?? "Standard")
+                            </span>
+                        </td>
+                        <td>
+                            <span class="small text-secondary">
+                                <i class="bi bi-tag me-1 text-muted"></i>@(item.ClientIndustry ?? "Commercial")
+                            </span>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-admin-outline" title="Edit project">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Delete portfolio project \'@item.ProjectTitle\'?');">
+                                @Html.AntiForgeryToken()
+                                <button class="btn btn-sm btn-outline-danger" title="Delete project">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-5">
+                            <i class="bi bi-images fs-1 d-block mb-2 text-muted opacity-50"></i>
+                            No portfolio works added yet.
+                            <div class="mt-2">
+                                <a asp-action="Create" class="btn btn-sm btn-admin-primary">Add First Portfolio Work</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

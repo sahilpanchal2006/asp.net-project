@@ -1,0 +1,142 @@
+@model Enquiry
+@{
+    ViewData["Title"] = $"Request #{Model.Id}";
+    ViewData["Heading"] = Model.ServiceItem?.Title ?? "Custom request";
+    var analyses = (List<DesignAnalysis>)ViewBag.Analyses;
+    var quotations = (List<Quotation>)ViewBag.Quotations;
+    var isUrgentRequest = Model.ExpressApprovalStatus != ExpressApprovalStatuses.NotRequired;
+    var currentStep = EnquiryStatuses.StepIndex(Model.Status);
+    var order = quotations.Select(x => x.Order).FirstOrDefault(x => x is not null);
+    var openQuote = quotations.FirstOrDefault(x => x.Status == QuoteStatuses.Sent && !x.IsExpired);
+}
+<partial name="_PortalNav" />
+
+<div class="container py-4" style="max-width: 860px;">
+    <p class="small text-muted mb-3">Request #@Model.Id &bull; Sent @Model.CreatedAt.ToString("dd MMM yyyy")</p>
+
+    @if (currentStep >= 0)
+    {
+        <ol class="order-progress mb-3" aria-label="Request progress">
+            @for (var i = 0; i < EnquiryStatuses.Steps.Length; i++)
+            {
+                var done = i < currentStep || Model.Status == EnquiryStatuses.Completed;
+                <li class="@(done ? "done" : i == currentStep ? "current" : "")" aria-current="@(i == currentStep ? "step" : null)">
+                    @if (done) { <i class="bi bi-check-lg me-1" aria-hidden="true"></i> }
+                    @EnquiryStatuses.Steps[i]
+                </li>
+            }
+        </ol>
+    }
+    <div class="alert @(Model.Status == EnquiryStatuses.Quoted ? "alert-warning" : Model.Status is EnquiryStatuses.Rejected or EnquiryStatuses.Closed ? "alert-danger" : "alert-light border") mb-4" role="status">
+        @if (Model.Status == EnquiryStatuses.Quoted && openQuote is null)
+        {
+            <strong>Your quote has expired.</strong> <span>Please contact us and we will send you a new one.</span>
+        }
+        else
+        {
+            <strong>@EnquiryStatuses.CustomerLabel(Model.Status).</strong> @EnquiryStatuses.CustomerMessage(Model.Status)
+        }
+        @if (openQuote is not null)
+        {
+            <a class="btn btn-brand btn-sm d-block d-sm-inline-block mt-2 mt-sm-0 ms-sm-2" asp-controller="Quotes" asp-action="Details" asp-route-id="@openQuote.Id">View quote</a>
+        }
+        else if (order is not null)
+        {
+            <a class="btn btn-brand btn-sm d-block d-sm-inline-block mt-2 mt-sm-0 ms-sm-2" asp-controller="Orders" asp-action="Details" asp-route-id="@order.Id">Follow your order</a>
+        }
+    </div>
+
+    <section class="card border-0 shadow-sm p-4 mb-4">
+        <h2 class="h5 fw-bold mb-3">What you asked for</h2>
+        <dl class="file-facts mb-0">
+            <dt>Service</dt><dd>@(Model.ServiceItem?.Title ?? "Custom request")</dd>
+            <dt>Quantity</dt><dd>@(Model.Quantity?.ToString("N0") ?? "Not given")</dd>
+            @if (!string.IsNullOrWhiteSpace(Model.MaterialType)) { <dt>Material</dt><dd>@Model.MaterialType</dd> }
+        </dl>
+        @if (!string.IsNullOrWhiteSpace(Model.Message))
+        {
+            <p class="small border-top pt-3 mt-3 mb-0" style="white-space: pre-wrap; overflow-wrap: anywhere;">@Model.Message</p>
+        }
+    </section>
+
+    @if (isUrgentRequest)
+    {
+        <section class="card border-0 shadow-sm p-4 mb-4">
+            <div class="d-flex flex-wrap justify-content-between gap-2 mb-2">
+                <h2 class="h5 fw-bold mb-0">Printing priority: @Model.PriorityType</h2>
+                <span class="badge @ExpressApprovalStatuses.BadgeClass(Model.ExpressApprovalStatus) align-self-start">@Model.ExpressApprovalStatus</span>
+            </div>
+            <dl class="file-facts mb-0">
+                @if (Model.RequestedCompletionDate.HasValue) { <dt>Requested completion</dt><dd>@Model.RequestedCompletionDate.Value.ToString("dd MMM yyyy")</dd> }
+                @if (Model.ConfirmedCompletionDate.HasValue) { <dt>Confirmed completion</dt><dd>@Model.ConfirmedCompletionDate.Value.ToString("dd MMM yyyy")</dd> }
+                @if (Model.PreferredPickupDate.HasValue) { <dt>Preferred pickup</dt><dd>@Model.PreferredPickupDate.Value.ToString("dd MMM yyyy")</dd> }
+                @if (Model.RequiredQuantity.HasValue) { <dt>Required quantity</dt><dd>@Model.RequiredQuantity.Value.ToString("N0")</dd> }
+            </dl>
+
+            @if (Model.ExpressApprovalStatus == ExpressApprovalStatuses.Pending)
+            {
+                <p class="small text-muted mt-3 mb-0">Our team is reviewing production capacity and material availability. We will confirm your completion date shortly.</p>
+            }
+            else if (Model.ExpressApprovalStatus == ExpressApprovalStatuses.Rejected)
+            {
+                <div class="alert alert-danger small mt-3 mb-0"><strong>We cannot take this urgent request.</strong> @Model.ExpressRejectionReason</div>
+            }
+            else if (Model.ExpressApprovalStatus == ExpressApprovalStatuses.ConvertedToStandard)
+            {
+                <div class="alert alert-info small mt-3 mb-0">We moved this request to our normal production schedule, so no urgent charge applies.</div>
+            }
+            else if (Model.ExpressApprovalStatus == ExpressApprovalStatuses.AlternativeSuggested)
+            {
+                <div class="priority-summary mt-3">
+                    <p class="mb-2">We cannot meet your requested date, but we can complete this by <strong>@Model.SuggestedCompletionDate?.ToString("dd MMM yyyy")</strong>. Does this work for you?</p>
+                    <form asp-action="RespondToDate" asp-route-id="@Model.Id" method="post" class="d-flex flex-wrap gap-2">
+                        <button type="submit" name="accept" value="true" class="btn btn-brand btn-sm">Yes, this date works</button>
+                        <button type="submit" name="accept" value="false" class="btn btn-outline-dark btn-sm">No, it does not</button>
+                    </form>
+                </div>
+            }
+        </section>
+    }
+
+    @if (Model.CustomerDesign is not null)
+    {
+        <section class="card border-0 shadow-sm p-4 mb-4">
+            <h2 class="h5 fw-bold mb-3">Your design</h2>
+            <div class="d-flex flex-wrap gap-3 align-items-center">
+                <img src="@Url.Action("Preview", "DesignStudio", new { area = "", id = Model.CustomerDesignId })" alt="Your design" style="max-width: 200px; max-height: 150px;" class="rounded border" />
+                <div>
+                    <strong class="d-block">@Model.CustomerDesign.DesignName</strong>
+                    <span class="badge @StatusBadge.For(Model.CustomerDesign.Status)">@Model.CustomerDesign.Status</span>
+                </div>
+            </div>
+        </section>
+    }
+
+    @foreach (var analysis in analyses)
+    {
+        <section class="card border-0 shadow-sm p-4 mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <span><strong class="d-block">Print check: @analysis.OriginalFileName</strong><span class="small text-muted">@analysis.CreatedAt.ToString("dd MMM yyyy")</span></span>
+                <span>
+                    <span class="badge @AnalysisStatuses.BadgeClass(analysis.AnalysisStatus)">@analysis.AnalysisStatus</span>
+                    <a class="btn btn-sm btn-outline-dark ms-1" asp-area="" asp-controller="DesignChecker" asp-action="Result" asp-route-id="@analysis.Id">View</a>
+                </span>
+            </div>
+        </section>
+    }
+
+    @foreach (var quotation in quotations)
+    {
+        <a class="list-row" asp-controller="Quotes" asp-action="Details" asp-route-id="@quotation.Id">
+            <span><strong class="d-block">Quote @quotation.QuoteNumber</strong></span>
+            <span class="badge @StatusBadge.For(quotation.IsExpired ? null : quotation.Status)">@(quotation.IsExpired ? "Expired" : quotation.Status == QuoteStatuses.Sent ? "Waiting for your answer" : quotation.Status)</span>
+        </a>
+        @if (quotation.Order is not null)
+        {
+            <a class="list-row" asp-controller="Orders" asp-action="Details" asp-route-id="@quotation.Order.Id">
+                <span><strong class="d-block">Order @quotation.Order.OrderNumber</strong></span>
+                <span class="badge @StatusBadge.For(quotation.Order.Stage)">@OrderStages.CustomerLabel(quotation.Order.Stage)</span>
+            </a>
+        }
+    }
+</div>

@@ -1,0 +1,60 @@
+@model List<DesignTemplate>
+@{
+    ViewData["Title"] = "Design Templates";
+    var categories = (List<DesignCategory>)ViewBag.Categories;
+    var selected = ViewBag.Category as int?;
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="h3 fw-bold mb-1">Design templates</h2>
+        <p class="text-muted mb-0">Only active templates that have a design appear in the customer gallery.</p>
+    </div>
+    <a class="btn btn-admin-primary" asp-action="TemplateCreate"><i class="bi bi-plus-lg me-1"></i>Add template</a>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a class="filter-pill @(selected is null ? "active" : "")" asp-action="Templates">All</a>
+    @foreach (var category in categories)
+    {
+        <a class="filter-pill @(selected == category.Id ? "active" : "")" asp-action="Templates" asp-route-category="@category.Id">@category.Name</a>
+    }
+</div>
+
+<div class="admin-table-card">
+    <div class="table-responsive">
+        <table class="table admin-table align-middle">
+            <thead><tr><th>Preview</th><th>Template</th><th>Category</th><th>Size</th><th class="text-end">Used</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var template in Model)
+                {
+                    <tr>
+                        <td><img src="@(template.PreviewImagePath ?? "/images/placeholder-print.svg")" alt="" class="rounded border" style="width: 70px; height: 50px; object-fit: contain; background: #fff;" loading="lazy" /></td>
+                        <td class="fw-semibold">@template.Name<span class="d-block small fw-normal text-muted">@template.ServiceItem?.Title</span></td>
+                        <td class="small">@template.Category?.Name</td>
+                        <td class="small text-nowrap">@template.CanvasWidth.ToString("0.##") × @template.CanvasHeight.ToString("0.##") @DesignUnits.Label(template.Unit)</td>
+                        <td class="text-end">@template.UseCount</td>
+                        <td>
+                            <span class="badge @(template.IsActive ? "bg-success" : "bg-secondary")">@(template.IsActive ? "Active" : "Inactive")</span>
+                            @if (string.IsNullOrEmpty(template.DesignJson)) { <span class="badge bg-warning text-dark">Not designed</span> }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-admin-primary" asp-action="TemplateEditor" asp-route-id="@template.Id"><i class="bi bi-brush me-1"></i>Design</a>
+                            <a class="btn btn-sm btn-admin-outline" asp-action="TemplateEdit" asp-route-id="@template.Id">Details</a>
+                            <form asp-action="TemplateToggle" asp-route-id="@template.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-admin-outline">@(template.IsActive ? "Deactivate" : "Activate")</button>
+                            </form>
+                            <form asp-action="TemplateDelete" asp-route-id="@template.Id" method="post" class="d-inline" onsubmit="return confirm('Delete this template?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i><span class="visually-hidden">Delete</span></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-5">No templates here yet.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

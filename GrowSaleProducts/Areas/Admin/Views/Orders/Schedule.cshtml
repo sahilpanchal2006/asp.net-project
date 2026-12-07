@@ -1,0 +1,32 @@
+@model List<Order>
+@{
+    ViewData["Title"] = "Production Schedule";
+    var overdue = Model.Where(x => x.IsOverdue).ToList();
+    var byDate = Model.Where(x => !x.IsOverdue).GroupBy(x => x.Deadline?.Date).OrderBy(x => x.Key ?? DateTime.MaxValue).ToList();
+}
+
+<div class="mb-4">
+    <h2 class="h3 fw-bold mb-1">Production schedule</h2>
+    <p class="text-muted mb-0">@(User.IsInRole(AppRoles.Admin) ? "All open jobs" : "Your open jobs"), by the date they are needed. Within a day, the most urgent come first.</p>
+</div>
+
+@if (overdue.Count > 0)
+{
+    <section class="schedule-day">
+        <h3 class="schedule-day-heading deadline-overdue"><i class="bi bi-exclamation-triangle-fill me-1"></i>Overdue (@overdue.Count)</h3>
+        <partial name="_ScheduleTable" model="overdue" />
+    </section>
+}
+
+@foreach (var day in byDate)
+{
+    <section class="schedule-day">
+        <h3 class="schedule-day-heading">@(day.Key.HasValue ? (day.Key.Value == DateTime.Today ? $"Today, {day.Key:dd MMM yyyy}" : day.Key.Value.ToString("dddd, dd MMM yyyy")) : "No date set")</h3>
+        <partial name="_ScheduleTable" model="day.ToList()" />
+    </section>
+}
+
+@if (Model.Count == 0)
+{
+    <div class="card border-0 shadow-sm p-5 text-center text-muted"><i class="bi bi-check2-circle fs-1 d-block mb-2 opacity-50"></i>No open jobs to schedule.</div>
+}

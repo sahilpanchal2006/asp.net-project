@@ -1,0 +1,47 @@
+@{
+    ViewData["Title"] = "Request Received";
+    var businessPhone = Configuration["Business:Phone"] ?? "9724171394";
+    var businessDisplayPhone = Configuration["Business:DisplayPhone"] ?? businessPhone;
+    var enquiryNumber = TempData["EnquiryNumber"];
+    var isUrgent = TempData["EnquiryIsUrgent"] as bool? == true;
+    var isCustomer = User.IsInRole(AppRoles.Customer);
+}
+
+<div class="container py-5 my-md-4">
+    <div class="col-lg-7 mx-auto card border-0 shadow-sm p-4 p-md-5 bg-white rounded-3">
+        <div class="text-center">
+            <div class="success-icon mb-3">
+                <i class="bi bi-check2"></i>
+            </div>
+            <h1 class="h2 fw-bold mb-2">Thank you, we have your request</h1>
+            @if (enquiryNumber is not null)
+            {
+                <p class="text-muted mb-0">Your reference number is <strong class="text-dark">#@enquiryNumber</strong>.</p>
+            }
+        </div>
+
+        @if (isUrgent)
+        {
+            <div class="alert alert-warning small mt-4 mb-0" role="note"><i class="bi bi-lightning-charge-fill me-1"></i>Your urgent request is waiting for approval. Final completion dates are confirmed after we review production capacity and material availability, and we will notify you of our decision.</div>
+        }
+
+        <h2 class="h6 fw-bold mt-4 mb-3">What happens next</h2>
+        <ol class="how-steps mb-4" style="grid-template-columns: 1fr;">
+            <li><strong>We review your request</strong><span>We contact you if we need more details.</span></li>
+            <li><strong>We send your price</strong><span>You decide whether to go ahead. There is no obligation.</span></li>
+            <li><strong>You approve the design</strong><span>We print only after you say yes.</span></li>
+        </ol>
+
+        <div class="d-grid gap-2">
+            @if (isCustomer)
+            {
+                <a class="btn btn-brand" asp-area="Customer" asp-controller="Dashboard" asp-action="Index">Go to my account</a>
+            }
+            <a class="btn btn-outline-dark" asp-area="" asp-controller="Home" asp-action="Index">Back to home</a>
+        </div>
+
+        <div class="border-top pt-3 mt-4 text-muted small text-center">
+            Or call us on <a href="tel:@businessPhone" class="fw-bold text-dark text-decoration-none">@businessDisplayPhone</a>
+        </div>
+    </div>
+</div>

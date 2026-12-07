@@ -1,0 +1,49 @@
+@model List<ExpressPrintingSetting>
+@{
+    ViewData["Title"] = "Express Printing";
+}
+
+<div class="mb-4">
+    <h2 class="h3 fw-bold mb-1">Express Printing settings</h2>
+    <p class="text-muted mb-0">These values control what customers can choose and what quotations charge. Standard printing never has an additional charge.</p>
+</div>
+
+<div class="row g-4">
+    @foreach (var setting in Model)
+    {
+        var prefix = setting.Id;
+        <div class="col-lg-6">
+            <form asp-action="Save" asp-route-id="@setting.Id" method="post" class="admin-form-card h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3 class="h5 fw-bold mb-0"><span class="priority-badge @OrderPriorities.BadgeClass(setting.PriorityType)">@setting.PriorityType.ToUpperInvariant()</span></h3>
+                    <div class="form-check form-switch mb-0">
+                        <input class="form-check-input" type="checkbox" role="switch" id="enabled-@prefix" name="IsEnabled" value="true" checked="@setting.IsEnabled" />
+                        <input type="hidden" name="IsEnabled" value="false" />
+                        <label class="form-check-label" for="enabled-@prefix">Offer this option</label>
+                    </div>
+                </div>
+                <div class="row g-3">
+                    <div class="col-6"><label for="charge-@prefix">Additional charge (%)</label><input id="charge-@prefix" name="ChargePercent" type="number" min="0" max="100" step="0.01" class="form-control" value="@setting.ChargePercent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" required /></div>
+                    <div class="col-6"><label for="minimum-@prefix">Minimum order amount (₹)</label><input id="minimum-@prefix" name="MinimumOrderAmount" type="number" min="0" step="0.01" class="form-control" value="@setting.MinimumOrderAmount.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" required /></div>
+                    <div class="col-6"><label for="days-@prefix">Estimated processing days</label><input id="days-@prefix" name="EstimatedProcessingDays" type="number" min="0" max="365" class="form-control" value="@setting.EstimatedProcessingDays" required /></div>
+                    <div class="col-6"><label for="lead-@prefix">Earliest date, in days from today</label><input id="lead-@prefix" name="MinimumLeadDays" type="number" min="0" max="365" class="form-control" value="@setting.MinimumLeadDays" required /></div>
+                    <div class="col-6"><label for="capacity-@prefix">Maximum open jobs (0 = no limit)</label><input id="capacity-@prefix" name="MaxActiveOrders" type="number" min="0" max="10000" class="form-control" value="@setting.MaxActiveOrders" required /></div>
+                    <div class="col-6 d-flex align-items-end">
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="sunday-@prefix" name="AllowSundayCompletion" value="true" checked="@setting.AllowSundayCompletion" />
+                            <input type="hidden" name="AllowSundayCompletion" value="false" />
+                            <label class="form-check-label" for="sunday-@prefix">Allow Sunday completion</label>
+                        </div>
+                    </div>
+                    <div class="col-12"><label for="description-@prefix">Description shown to customers</label><textarea id="description-@prefix" name="Description" rows="2" maxlength="300" class="form-control">@setting.Description</textarea></div>
+                </div>
+                <button type="submit" class="btn btn-admin-primary mt-3"><i class="bi bi-check2 me-1"></i>Save @setting.PriorityType settings</button>
+            </form>
+        </div>
+    }
+</div>
+
+<div class="alert alert-info border-0 shadow-sm mt-4 small" role="note">
+    <i class="bi bi-info-circle me-1"></i>
+    Changing a percentage affects new and draft quotations only. Quotations already sent, and orders, keep the price the customer saw. When the number of open jobs reaches the maximum, customers can no longer choose that option until a job finishes.
+</div>

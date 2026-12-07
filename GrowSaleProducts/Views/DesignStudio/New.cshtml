@@ -1,0 +1,199 @@
+@model NewDesignForm
+@{
+    ViewData["Title"] = "Build Your Own Design";
+    var categories = (List<DesignCategory>)ViewBag.Categories;
+    var presets = (CanvasPreset[])ViewBag.Presets;
+}
+
+<div class="container py-4 py-md-5">
+    <div class="col-lg-8 mx-auto">
+        <a asp-action="Index" class="small text-muted text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Design Studio</a>
+        <h1 class="h2 fw-bold mt-2 mb-1">Build your own design</h1>
+        <p class="text-muted mb-4">Tell us what you are making, so your canvas starts at the right size.</p>
+
+        <form asp-action="New" method="post" class="card border-0 shadow-sm p-4" id="new-design-form">
+            <div asp-validation-summary="All" class="alert alert-danger small" role="alert"></div>
+
+            <div class="row g-3">
+                <div class="col-12">
+                    <label asp-for="DesignName" class="form-label"></label>
+                    <input asp-for="DesignName" class="form-control" maxlength="120" required />
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="CategoryId" class="form-label"></label>
+                    <select asp-for="CategoryId" class="form-select" id="category-select" required>
+                        <option value="">Choose a category</option>
+                        @foreach (var category in categories)
+                        {
+                            <option value="@category.Id" data-mockup="@category.MockupType">@category.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="ProductType" class="form-label"></label>
+                    <input asp-for="ProductType" class="form-control" placeholder="For example: Round sticker" maxlength="120" required id="product-type-input" />
+                </div>
+                <div class="col-12">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="form-label mb-0">Common sizes</span>
+                        <small class="text-muted" id="preset-filter-label">Choose a size or category</small>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2" id="preset-list">
+                        @foreach (var preset in presets)
+                        {
+                            <button type="button" class="preset-button" data-mockup="@preset.Mockup" data-name="@preset.Name" data-width="@preset.Width" data-height="@preset.Height" data-unit="@preset.Unit">@preset.Name</button>
+                        }
+                    </div>
+                </div>
+                <div class="col-4">
+                    <label asp-for="CanvasWidth" class="form-label">Width</label>
+                    <input asp-for="CanvasWidth" class="form-control" type="number" min="0.1" max="20000" step="0.01" required inputmode="decimal" id="canvas-width" />
+                </div>
+                <div class="col-4">
+                    <label asp-for="CanvasHeight" class="form-label">Height</label>
+                    <input asp-for="CanvasHeight" class="form-control" type="number" min="0.1" max="20000" step="0.01" required inputmode="decimal" id="canvas-height" />
+                </div>
+                <div class="col-4">
+                    <label asp-for="Unit" class="form-label">Unit</label>
+                    <select asp-for="Unit" class="form-select" id="canvas-unit">
+                        <option value="mm">mm</option>
+                        <option value="cm">cm</option>
+                        <option value="in">inches</option>
+                    </select>
+                </div>
+                <div class="col-12">
+                    <span class="form-label d-block">Orientation</span>
+                    <div class="btn-group" role="group" aria-label="Orientation">
+                        <input type="radio" class="btn-check" name="Orientation" id="orientation-landscape" value="Landscape" checked="@(Model.Orientation == "Landscape")" />
+                        <label class="btn btn-outline-dark" for="orientation-landscape"><i class="bi bi-phone-landscape me-1"></i>Landscape</label>
+                        <input type="radio" class="btn-check" name="Orientation" id="orientation-portrait" value="Portrait" checked="@(Model.Orientation == "Portrait")" />
+                        <label class="btn btn-outline-dark" for="orientation-portrait"><i class="bi bi-phone me-1"></i>Portrait</label>
+                    </div>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-brand btn-lg w-100 mt-4">Open the editor <i class="bi bi-arrow-right"></i></button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (() => {
+            const categorySelect = document.getElementById('category-select');
+            const productTypeInput = document.getElementById('product-type-input');
+            const buttons = [...document.querySelectorAll('#preset-list .preset-button')];
+            const widthInput = document.getElementById('canvas-width');
+            const heightInput = document.getElementById('canvas-height');
+            const unitSelect = document.getElementById('canvas-unit');
+            const filterLabel = document.getElementById('preset-filter-label');
+
+            let currentUnit = unitSelect.value || 'mm';
+
+            // Unit conversions
+            const toMm = (val, unit) => {
+                if (unit === 'cm') return val * 10;
+                if (unit === 'in') return val * 25.4;
+                return val;
+            };
+
+            const fromMm = (mmVal, targetUnit) => {
+                if (targetUnit === 'cm') return parseFloat((mmVal / 10).toFixed(2));
+                if (targetUnit === 'in') return parseFloat((mmVal / 25.4).toFixed(2));
+                return parseFloat(mmVal.toFixed(2));
+            };
+
+            const convertDimensions = (oldUnit, newUnit) => {
+                if (oldUnit === newUnit) return;
+                const w = parseFloat(widthInput.value);
+                const h = parseFloat(heightInput.value);
+                if (!isNaN(w) && w > 0) {
+                    const mmW = toMm(w, oldUnit);
+                    widthInput.value = fromMm(mmW, newUnit);
+                }
+                if (!isNaN(h) && h > 0) {
+                    const mmH = toMm(h, oldUnit);
+                    heightInput.value = fromMm(mmH, newUnit);
+                }
+                currentUnit = newUnit;
+            };
+
+            unitSelect.addEventListener('change', (e) => {
+                convertDimensions(currentUnit, e.target.value);
+            });
+
+            // Apply a preset button
+            const applyPreset = (button, updateCategory = false) => {
+                buttons.forEach(b => b.classList.remove('active'));
+                button.classList.add('active');
+
+                // If starting by choosing common size directly, auto-select category
+                if (updateCategory) {
+                    const mockup = button.dataset.mockup;
+                    const matchingOpt = [...categorySelect.options].find(opt => opt.dataset.mockup === mockup);
+                    if (matchingOpt && categorySelect.value !== matchingOpt.value) {
+                        categorySelect.value = matchingOpt.value;
+                        filterPresetsByCategory(mockup, false);
+                    }
+                }
+
+                // Update product type corresponding to the preset
+                productTypeInput.value = button.dataset.name;
+
+                // Update dimensions and unit
+                widthInput.value = button.dataset.width;
+                heightInput.value = button.dataset.height;
+                unitSelect.value = button.dataset.unit;
+                currentUnit = button.dataset.unit;
+
+                const isLandscape = Number(button.dataset.width) >= Number(button.dataset.height);
+                document.getElementById(isLandscape ? 'orientation-landscape' : 'orientation-portrait').checked = true;
+            };
+
+            // Filter common sizes: only that category's common sizes are visible
+            const filterPresetsByCategory = (mockup, autoSelectFirst = true) => {
+                let firstMatching = null;
+                let visibleCount = 0;
+
+                buttons.forEach(button => {
+                    if (!mockup || button.dataset.mockup === mockup) {
+                        button.style.display = 'inline-block';
+                        visibleCount++;
+                        if (!firstMatching) firstMatching = button;
+                    } else {
+                        button.style.display = 'none';
+                        button.classList.remove('active');
+                    }
+                });
+
+                if (mockup) {
+                    const catName = categorySelect.selectedOptions[0]?.text || '';
+                    if (filterLabel) filterLabel.textContent = `Showing sizes for ${catName}`;
+                    if (autoSelectFirst && firstMatching) {
+                        applyPreset(firstMatching, false);
+                    }
+                } else {
+                    if (filterLabel) filterLabel.textContent = 'All available sizes';
+                }
+            };
+
+            // Category change listener
+            categorySelect.addEventListener('change', () => {
+                const mockup = categorySelect.selectedOptions[0]?.dataset.mockup;
+                filterPresetsByCategory(mockup, true);
+            });
+
+            // Preset button click listener
+            buttons.forEach(button => {
+                button.addEventListener('click', () => {
+                    applyPreset(button, true);
+                });
+            });
+
+            // Initialize on load
+            const initialMockup = categorySelect.selectedOptions[0]?.dataset.mockup;
+            if (categorySelect.value && initialMockup) {
+                filterPresetsByCategory(initialMockup, false);
+            }
+        })();
+    </script>
+}

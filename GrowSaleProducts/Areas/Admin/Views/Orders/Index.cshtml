@@ -1,0 +1,67 @@
+@model List<Order>
+@{
+    ViewData["Title"] = User.IsInRole(AppRoles.Admin) ? "Orders" : "My Jobs";
+    var currentStage = ViewBag.Stage as string;
+    var search = ViewBag.Search as string;
+    var sort = ViewBag.Sort as string;
+}
+
+<div class="mb-4">
+    <h2 class="h3 fw-bold mb-1">@ViewData["Title"]</h2>
+    <p class="text-muted mb-0">@(User.IsInRole(AppRoles.Admin) ? "Every job from confirmation to delivery." : "Only the jobs assigned to you appear here.")</p>
+</div>
+
+<div class="card border-0 shadow-sm p-3 mb-4 rounded-3">
+    <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+        <a class="filter-pill @(string.IsNullOrEmpty(currentStage) ? "active" : "")" asp-action="Index" asp-route-search="@search">All</a>
+        @foreach (var stage in OrderStages.All)
+        {
+            <a class="filter-pill @(currentStage == stage ? "active" : "")" asp-action="Index" asp-route-stage="@stage" asp-route-search="@search">@stage</a>
+        }
+    </div>
+    <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
+        <form method="get" asp-action="Index" class="input-group" style="max-width: 420px;">
+            <input type="hidden" name="stage" value="@currentStage" />
+            <input type="hidden" name="sort" value="@sort" />
+            <input type="search" name="search" value="@search" class="form-control" placeholder="Order number, client or job" aria-label="Search orders" />
+            <button class="btn btn-admin-outline" type="submit">Search</button>
+        </form>
+        <div class="btn-group btn-group-sm" role="group" aria-label="Sort orders">
+            <a class="btn @(sort != "newest" ? "btn-dark" : "btn-outline-dark")" asp-action="Index" asp-route-stage="@currentStage" asp-route-search="@search">Most urgent first</a>
+            <a class="btn @(sort == "newest" ? "btn-dark" : "btn-outline-dark")" asp-action="Index" asp-route-stage="@currentStage" asp-route-search="@search" asp-route-sort="newest">Newest first</a>
+        </div>
+    </div>
+</div>
+
+<div class="admin-table-card">
+    <div class="table-responsive">
+        <table class="table admin-table align-middle">
+            <thead><tr><th>Order</th><th>Job</th><th>Stage</th><th>Priority</th><th>Required by</th><th>Assigned Staff</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var order in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold text-nowrap">@order.OrderNumber</td>
+                        <td>@order.Title<span class="text-muted small d-block">@order.ClientName</span></td>
+                        <td><span class="badge @StatusBadge.For(order.Stage)">@order.Stage</span></td>
+                        <td><span class="priority-badge @OrderPriorities.BadgeClass(order.Priority)">@OrderPriorities.Label(order.Priority)</span></td>
+                        <td class="text-nowrap @(order.IsOverdue ? "deadline-overdue" : "")">
+                            @order.Deadline?.ToString("dd MMM yyyy")
+                            @if (order.IsOpen && order.Deadline.HasValue) { <span class="small d-block @(order.IsOverdue ? "" : "text-muted")">@order.TimeRemainingLabel()</span> }
+                        </td>
+                        <td class="small text-muted">
+                            <i class="bi bi-person-badge me-1"></i>@(order.Designer?.Email ?? order.ProductionStaff?.Email ?? "Unassigned")
+
+                        </td>
+                        <td class="text-end"><a class="btn btn-sm btn-admin-outline" asp-action="Details" asp-route-id="@order.Id">Open</a></td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-5"><i class="bi bi-kanban fs-1 d-block mb-2 opacity-50"></i>No orders match this filter.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<partial name="_Pager" />

@@ -1,0 +1,8 @@
+bin/
+obj/
+*.db
+wwwroot/uploads/
+uploads/
+.dataprotection-keys/
+.vs/
+*.user

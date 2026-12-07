@@ -1,0 +1,12 @@
+@{
+    var code = ViewBag.Code as int? ?? 404;
+    var heading = code == 404 ? "Page not found" : "Something went wrong";
+    ViewData["Title"] = heading;
+}
+
+<div class="container py-5 text-center">
+    <p class="display-1 fw-bold text-brand mb-0">@code</p>
+    <h1 class="h3 fw-bold">@heading</h1>
+    <p class="text-muted">@(code == 404 ? "The page you are looking for may have moved or no longer exists." : "Please go back and try again.")</p>
+    <a class="btn btn-brand" asp-area="" asp-controller="Home" asp-action="Index">Back to home</a>
+</div>

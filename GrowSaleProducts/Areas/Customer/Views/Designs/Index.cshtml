@@ -1,0 +1,113 @@
+@model List<CustomerDesign>
+@{
+    ViewData["Title"] = "My Designs";
+    ViewData["Heading"] = "My Designs";
+    var counts = (Dictionary<string, int>)ViewBag.Counts;
+    var current = ViewBag.Status as string;
+    var latestChecks = (Dictionary<int, (int Id, string AnalysisStatus)>)ViewBag.LatestChecks;
+    var recentChecks = (List<DesignAnalysis>)ViewBag.RecentChecks;
+    string TabLabel(string status) => status == DesignStatuses.Draft ? "Saved Designs" : $"{status} Designs";
+    string Encoded(string text) => System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(text);
+}
+<partial name="_PortalNav" />
+
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div class="d-flex flex-wrap gap-2">
+            <a class="filter-pill @(current is null ? "active" : "")" asp-action="Index">All (@counts.Values.Sum())</a>
+            @foreach (var status in DesignStatuses.All)
+            {
+                <a class="filter-pill @(current == status ? "active" : "")" asp-action="Index" asp-route-status="@status">@TabLabel(status) (@counts[status])</a>
+            }
+        </div>
+        <a class="btn btn-brand btn-sm" asp-area="" asp-controller="DesignStudio" asp-action="Index"><i class="bi bi-plus-lg me-1"></i>New design</a>
+    </div>
+
+    <div class="row g-4">
+        @foreach (var design in Model)
+        {
+            var hasCheck = latestChecks.TryGetValue(design.Id, out var check);
+            <div class="col-sm-6 col-lg-4 col-xl-3">
+                <article class="design-card">
+                    <div class="design-card-media">
+                        @if (!string.IsNullOrEmpty(design.PreviewImagePath))
+                        {
+                            <img src="@Url.Action("Preview", "DesignStudio", new { area = "", id = design.Id })" alt="Preview of @design.DesignName" loading="lazy" />
+                        }
+                        else
+                        {
+                            <i class="bi bi-image fs-1 text-muted opacity-50" aria-hidden="true"></i>
+                        }
+                    </div>
+                    <div class="design-card-body">
+                        <div class="d-flex justify-content-between gap-2 align-items-start">
+                            <strong class="text-break">@design.DesignName</strong>
+                            <span class="badge @StatusBadge.For(design.Status)">@design.Status</span>
+                        </div>
+                        <span class="small text-muted">@(design.Category?.Name ?? design.ProductType) &bull; @design.CanvasWidth.ToString("0.##") × @design.CanvasHeight.ToString("0.##") @DesignUnits.Label(design.Unit)</span>
+                        <span class="small text-muted">Updated @design.UpdatedAt.ToString("dd MMM yyyy")@(design.Revision > 1 ? $" • Revision {design.Revision}" : "")</span>
+                        @if (hasCheck)
+                        {
+                            <a class="small text-decoration-none" asp-area="" asp-controller="DesignChecker" asp-action="Result" asp-route-id="@check.Id"><span class="badge @AnalysisStatuses.BadgeClass(check.AnalysisStatus)">@check.AnalysisStatus</span> View print check</a>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(design.ReviewNote))
+                        {
+                            <p class="small mb-0"><strong>Our team says:</strong> @design.ReviewNote</p>
+                        }
+
+                        <div class="d-flex flex-wrap gap-1 mt-auto pt-2">
+                            @if (design.IsEditable)
+                            {
+                                <a class="btn btn-sm btn-brand" asp-area="" asp-controller="DesignStudio" asp-action="Editor" asp-route-id="@design.Id"><i class="bi bi-pencil me-1"></i>Edit</a>
+                                <a class="btn btn-sm btn-outline-dark" href="@Url.Action("Editor", "DesignStudio", new { area = "", id = design.Id })#submit"><i class="bi bi-send me-1"></i>Submit</a>
+                            }
+                            else
+                            {
+                                <form asp-action="Revise" asp-route-id="@design.Id" method="post">
+                                    <button type="submit" class="btn btn-sm btn-brand"><i class="bi bi-pencil-square me-1"></i>New revision</button>
+                                </form>
+                            }
+                            <form asp-action="Duplicate" asp-route-id="@design.Id" method="post">
+                                <button type="submit" class="btn btn-sm btn-outline-dark" title="Duplicate"><i class="bi bi-files"></i><span class="visually-hidden">Duplicate</span></button>
+                            </form>
+                            @if (!string.IsNullOrEmpty(design.PreviewImagePath))
+                            {
+                                <a class="btn btn-sm btn-outline-dark" title="Download preview" href="@Url.Action("Preview", "DesignStudio", new { area = "", id = design.Id, download = true })"><i class="bi bi-download"></i><span class="visually-hidden">Download preview</span></a>
+                            }
+                            @if (design.IsEditable)
+                            {
+                                <form asp-action="Delete" asp-route-id="@design.Id" method="post" onsubmit="return confirm('Delete @Encoded(design.DesignName)? This cannot be undone.');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i><span class="visually-hidden">Delete</span></button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="card border-0 shadow-sm p-5 text-center">
+            <i class="bi bi-palette fs-1 text-muted opacity-50 d-block mb-2" aria-hidden="true"></i>
+            <h2 class="h5 fw-bold">Nothing here yet</h2>
+            <p class="text-muted">Start from a template or build your own design.</p>
+            <a class="btn btn-brand align-self-center" asp-area="" asp-controller="DesignStudio" asp-action="Index">Open Design Studio</a>
+        </div>
+    }
+
+    @if (recentChecks.Count > 0)
+    {
+        <section class="card border-0 shadow-sm p-4 mt-4">
+            <h2 class="h5 fw-bold mb-2">Your recent print checks</h2>
+            @foreach (var analysis in recentChecks)
+            {
+                <a class="list-row" asp-area="" asp-controller="DesignChecker" asp-action="Result" asp-route-id="@analysis.Id">
+                    <span><strong class="d-block text-break">@analysis.OriginalFileName</strong><span class="small text-muted">@analysis.CreatedAt.ToString("dd MMM yyyy")</span></span>
+                    <span class="badge @AnalysisStatuses.BadgeClass(analysis.AnalysisStatus)">@analysis.AnalysisStatus</span>
+                </a>
+            }
+        </section>
+    }
+</div>

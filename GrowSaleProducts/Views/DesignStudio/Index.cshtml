@@ -1,0 +1,55 @@
+@{
+    ViewData["Title"] = "Design Studio";
+    ViewData["MetaDescription"] = "Create your own print design online. Start from a ready-made template or build your own, then check it and send it for printing.";
+    var categories = (List<DesignCategory>)ViewBag.Categories;
+}
+
+<div class="page-head">
+    <div class="container">
+        <span class="eyebrow">DESIGN STUDIO</span>
+        <h1>Create your own <span>print design.</span></h1>
+        <p class="lead text-muted mt-3 col-lg-8">No design software needed. Choose how you would like to start, and we will review your design with you before anything is printed.</p>
+    </div>
+</div>
+
+<div class="container py-4 py-md-5">
+    <div class="row g-4">
+        <div class="col-md-6 fade-up">
+            <a class="studio-option" asp-action="Templates">
+                <span class="studio-option-icon"><i class="bi bi-grid-1x2-fill" aria-hidden="true"></i></span>
+                <span class="studio-option-label">OPTION A</span>
+                <h2 class="h3 fw-bold mt-1">Choose a Predefined Design</h2>
+                <p class="text-muted">Pick a ready-made template for your product, then change the words, colours and images to make it yours.</p>
+                <span class="fw-semibold text-brand mt-auto">Browse templates <i class="bi bi-arrow-right"></i></span>
+            </a>
+        </div>
+        <div class="col-md-6 fade-up fade-up-2">
+            <a class="studio-option" asp-action="New">
+                <span class="studio-option-icon is-cyan"><i class="bi bi-pencil-square" aria-hidden="true"></i></span>
+                <span class="studio-option-label">OPTION B</span>
+                <h2 class="h3 fw-bold mt-1">Build Your Own Design</h2>
+                <p class="text-muted">Start with a blank canvas in the size you need. Add your own text, images and shapes in a simple editor.</p>
+                <span class="fw-semibold text-brand mt-auto">Start from scratch <i class="bi bi-arrow-right"></i></span>
+            </a>
+        </div>
+    </div>
+
+    @if (categories.Count > 0)
+    {
+        <h2 class="h5 fw-bold mt-5 mb-3">Browse by product</h2>
+        <div class="d-flex flex-wrap gap-2">
+            @foreach (var category in categories)
+            {
+                <a class="filter-pill" asp-action="Templates" asp-route-category="@category.Id"><i class="bi @category.Icon me-1" aria-hidden="true"></i>@category.Name</a>
+            }
+        </div>
+    }
+
+    <section class="card border-0 shadow-sm p-4 mt-5 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div>
+            <h2 class="h5 fw-bold mb-1">Already have your own artwork?</h2>
+            <p class="text-muted mb-0">Check that it is ready for professional printing before you send it to us.</p>
+        </div>
+        <a class="btn btn-outline-dark flex-shrink-0" asp-controller="DesignChecker" asp-action="Index"><i class="bi bi-patch-check me-1"></i>Check My Design Before Printing</a>
+    </section>
+</div>

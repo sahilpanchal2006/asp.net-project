@@ -1,0 +1,119 @@
+@model GrowSaleProducts.Models.ServiceItem
+@{
+    ViewData["Title"] = Model.Title;
+    ViewData["MetaDescription"] = Model.ShortDescription;
+    var works = ViewBag.Works as List<GrowSaleProducts.Models.PortfolioWork> ?? [];
+}
+
+<div class="page-head py-5">
+    <div class="container">
+        <a asp-action="Index" class="under-link mb-3 d-inline-block">
+            <i class="bi bi-arrow-left me-1"></i> Back to All Services &amp; Catalog
+        </a>
+        <div class="row align-items-center g-4 mt-1">
+            <div class="col-lg-7">
+                <span class="eyebrow text-brand">@(Model.Category?.Name ?? "COMMERCIAL PRINTING")</span>
+                <h1 class="display-4 fw-bold mt-2">@Model.Title</h1>
+                <p class="lead text-dark col-lg-11 mt-3">@(string.IsNullOrWhiteSpace(Model.FullDescription) ? Model.ShortDescription : Model.FullDescription)</p>
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <a class="btn btn-brand btn-lg" asp-controller="Enquiry" asp-action="Create" asp-route-service="@Model.Id">
+                        Request a quote <i class="bi bi-arrow-up-right"></i>
+                    </a>
+                    <a class="btn btn-outline-dark btn-lg" asp-controller="DesignStudio" asp-action="Index">
+                        <i class="bi bi-palette me-1"></i> Create Your Own Design
+                    </a>
+                    <a class="btn btn-outline-dark btn-lg" asp-controller="DesignChecker" asp-action="Index" asp-route-service="@Model.Id">
+                        <i class="bi bi-patch-check me-1"></i> Check My Design Before Printing
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="service-hero-art">
+                    <img src="@(string.IsNullOrEmpty(Model.ImagePath) ? "/images/placeholder-print.svg" : Model.ImagePath)" alt="@Model.Title" class="img-fluid w-100">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+    <!-- Specifications & Capabilities -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="p-4 border bg-white h-100">
+                <div class="display-6 text-brand mb-2"><i class="bi bi-palette"></i></div>
+                <h3 class="h5 fw-bold">Custom Finishes</h3>
+                <p class="text-muted small mb-0">Thermal matte &amp; gloss lamination, raised spot UV, hot gold/silver foil stamping, embossing, and custom die cuts.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-4 border bg-white h-100">
+                <div class="display-6 text-brand mb-2"><i class="bi bi-layers"></i></div>
+                <h3 class="h5 fw-bold">Commercial Substrates</h3>
+                <p class="text-muted small mb-0">Cardstocks (350-450 GSM), carbonless NCR paper, imported shimmer boards, heavy frontlit/backlit flex, textiles, and acrylic.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-4 border bg-white h-100">
+                <div class="display-6 text-brand mb-2"><i class="bi bi-truck"></i></div>
+                <h3 class="h5 fw-bold">Production Planning</h3>
+                <p class="text-muted small mb-0">We confirm production and dispatch timelines with your quote based on the materials, quantity and finishing required.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Work & Samples -->
+    <div class="d-flex justify-content-between align-items-end mb-4 border-bottom pb-3">
+        <div>
+            <span class="eyebrow text-brand">PORTFOLIO EXAMPLES</span>
+            <h2 class="h2 fw-bold mb-0">Reference work &amp; samples.</h2>
+        </div>
+        <a asp-controller="Works" asp-action="Index" class="under-link">View all works <i class="bi bi-arrow-right"></i></a>
+    </div>
+
+    @if (works.Any())
+    {
+        <div class="row g-4">
+            @foreach (var work in works)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="work-card">
+                        <a asp-controller="Works" asp-action="Details" asp-route-id="@work.Id" class="card-link-overlay" aria-label="View project details for @work.ProjectTitle"></a>
+                        <img src="@(string.IsNullOrWhiteSpace(work.ImagePath) ? "/images/placeholder-print.svg" : work.ImagePath)" alt="@work.ProjectTitle" loading="lazy">
+                        <div>
+                            <strong>@work.ProjectTitle</strong>
+                            <small>@work.ClientIndustry · @work.MaterialType</small>
+                            <span class="featured-work-link" aria-hidden="true">View project <i class="bi bi-arrow-up-right"></i></span>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="p-5 text-center bg-light border">
+            <p class="text-muted mb-2">We handle custom batch runs and bespoke prototypes for this category.</p>
+            <a class="btn btn-sm btn-brand" asp-controller="Enquiry" asp-action="Create" asp-route-service="@Model.Id">
+                Enquire for a custom prototype
+            </a>
+        </div>
+    }
+
+    <!-- Call to action block -->
+    <div class="cta my-5">
+        <div>
+            <span class="eyebrow">ORDER IN BULK OR GET A SAMPLE</span>
+            <h2>Ready to start with @Model.Title?</h2>
+            <p class="mb-0">Share your artwork, dimensions and quantity so our team can prepare a tailored quote.</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a class="btn btn-light" asp-controller="Enquiry" asp-action="Create" asp-route-service="@Model.Id">
+                Get a Quote <i class="bi bi-arrow-up-right"></i>
+            </a>
+<a class="btn btn-outline-light" asp-controller="DesignStudio" asp-action="Index">
+                <i class="bi bi-palette me-1"></i> Open Design Studio
+            </a>
+        </div>
+    </div>
+</div>

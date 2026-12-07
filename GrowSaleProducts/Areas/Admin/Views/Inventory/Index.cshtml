@@ -1,0 +1,63 @@
+@model List<Material>
+@{
+    ViewData["Title"] = "Inventory";
+    var isAdmin = User.IsInRole(AppRoles.Admin);
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h2 class="h3 fw-bold mb-1">Raw material inventory</h2>
+        <p class="text-muted mb-0">Stock goes up on purchase and down when production records usage on a job.</p>
+    </div>
+    @if (isAdmin)
+    {
+        <a asp-action="Create" class="btn btn-admin-primary"><i class="bi bi-plus-lg me-1"></i> Add material</a>
+    }
+</div>
+
+<div class="admin-table-card">
+    <div class="table-responsive">
+        <table class="table admin-table align-middle">
+            <thead><tr><th>Material</th><th class="text-end">In stock</th><th class="text-end">Reorder at</th><th>Adjust stock</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var material in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">
+                            @material.Name
+                            @if (material.IsLow) { <span class="badge bg-danger ms-1">Low</span> }
+                            @if (isAdmin) { <span class="text-muted small fw-normal d-block">₹@material.CostPerUnit.ToString("N2") per @material.Unit</span> }
+                        </td>
+                        <td class="text-end text-nowrap">@material.QuantityInStock.ToString("0.##") @material.Unit</td>
+                        <td class="text-end text-nowrap">@material.ReorderLevel.ToString("0.##") @material.Unit</td>
+                        <td style="min-width: 300px;">
+                            <form asp-action="Adjust" asp-route-id="@material.Id" method="post" class="input-group input-group-sm">
+                                <select name="isStockIn" class="form-select" style="max-width: 90px;" aria-label="Direction">
+                                    <option value="true">In</option>
+                                    <option value="false">Out</option>
+                                </select>
+                                <input name="quantity" type="number" min="0.01" step="0.01" class="form-control" placeholder="Qty" aria-label="Quantity" required />
+                                <input name="note" class="form-control" maxlength="200" placeholder="Note" aria-label="Note" />
+                                <button type="submit" class="btn btn-admin-outline">Save</button>
+                            </form>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-admin-outline" asp-action="History" asp-route-id="@material.Id" title="Stock history"><i class="bi bi-clock-history"></i></a>
+                            @if (isAdmin)
+                            {
+                                <a class="btn btn-sm btn-admin-outline" asp-action="Edit" asp-route-id="@material.Id" title="Edit"><i class="bi bi-pencil"></i></a>
+                                <form asp-action="Delete" asp-route-id="@material.Id" method="post" class="d-inline" onsubmit="return confirm('Delete this material?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="5" class="text-center text-muted py-5"><i class="bi bi-box-seam fs-1 d-block mb-2 opacity-50"></i>No materials added yet.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

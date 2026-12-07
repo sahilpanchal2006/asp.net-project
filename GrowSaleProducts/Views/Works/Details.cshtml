@@ -1,0 +1,77 @@
+@model GrowSaleProducts.Models.PortfolioWork
+@{
+    ViewData["Title"] = Model.ProjectTitle;
+    ViewData["MetaDescription"] = $"Print project reference: {Model.ProjectTitle}. View the material and service details, then request a similar print job from Grow Sale Products.";
+    var service = Model.ServiceItem;
+}
+
+<div class="page-head">
+    <div class="container">
+        <a asp-action="Index" class="under-link mb-3 d-inline-flex">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> Back to all projects
+        </a>
+        <span class="eyebrow d-block mt-3">PROJECT DETAILS</span>
+        <h1>@Model.ProjectTitle</h1>
+    </div>
+</div>
+
+<main class="container py-5">
+    <div class="row g-4 g-lg-5 align-items-start">
+        <div class="col-lg-7">
+            <div class="work-detail-image">
+                <img src="@(string.IsNullOrWhiteSpace(Model.ImagePath) ? "/images/placeholder-print.svg" : Model.ImagePath)" alt="@Model.ProjectTitle" fetchpriority="high">
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="work-detail-info">
+                <span class="eyebrow">PROJECT INFORMATION</span>
+                <h2 class="h3 mt-2">About this project</h2>
+                <dl class="work-detail-list mb-4">
+                    <div>
+                        <dt>Category</dt>
+                        <dd>@(service?.Category?.Name ?? "Commercial print")</dd>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(Model.MaterialType))
+                    {
+                        <div>
+                            <dt>Material</dt>
+                            <dd>@Model.MaterialType</dd>
+                        </div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(Model.ClientIndustry))
+                    {
+                        <div>
+                            <dt>Industry</dt>
+                            <dd>@Model.ClientIndustry</dd>
+                        </div>
+                    }
+                    @if (Model.CompletionDate.HasValue)
+                    {
+                        <div>
+                            <dt>Completed</dt>
+                            <dd>@Model.CompletionDate.Value.ToString("MMMM yyyy")</dd>
+                        </div>
+                    }
+                </dl>
+
+                <div class="d-flex flex-wrap gap-2">
+                    @if (service is not null)
+                    {
+                        <a class="btn btn-brand" asp-controller="Enquiry" asp-action="Create" asp-route-service="@service.Id">
+                            Request a similar project <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                        </a>
+                        <a class="btn btn-outline-dark" asp-controller="Services" asp-action="Details" asp-route-slug="@service.Slug">
+                            View service
+                        </a>
+                    }
+                    else
+                    {
+                        <a class="btn btn-brand" asp-controller="Enquiry" asp-action="Create">
+                            Request a similar project <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
